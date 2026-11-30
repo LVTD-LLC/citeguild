@@ -2,7 +2,7 @@
 title: "Find Sources for AI Writing"
 description: "Find sources for AI writing, check what each article supports, and give your agent a practical evidence checklist before it adds a citation."
 published_at: "2026-10-10"
-updated_at: "2026-11-04"
+updated_at: "2026-11-30"
 author: "CiteGuild"
 keywords: ["find sources for AI writing", "AI source verification", "editorial source discovery"]
 topics: ["AI writing agents", "source selection", "editorial workflows"]
@@ -135,7 +135,7 @@ Once connected, ask the agent to call `search_member_articles` with these argume
 
 ```json
 {
-  "query": "How do Django transaction commit hooks work?",
+  "query": "Which hosting and deployment tools does a Django maintainer use for their own projects?",
   "limit": 10,
   "language": "en",
   "excluded_domains": ["your-site.example"]
@@ -144,7 +144,14 @@ Once connected, ask the agent to call `search_member_articles` with these argume
 
 Replace the example question with your research question. Replace `your-site.example` with the exact hostname you want to exclude, or omit `excluded_domains` if you need no exclusion. Excluding `example.com` does not also exclude `blog.example.com`; list both when needed.
 
-The arguments follow [CiteGuild's MCP search implementation](https://github.com/LVTD-LLC/citeguild/blob/9279ee50f7a57cc91dbf4ede9b6ac24098736e26/apps/mcp_server/server.py#L108) and its v1 search contract, checked October 15, 2026. The JSON is a usage example, not a claimed search result. A successful call returns `contract_version: "v1"` and a `results` list. An empty list is a valid search outcome: revise the question or use another source route. If the tool is unavailable or authentication fails, finish the connection setup before asking the agent to search again. An unauthenticated HTTP `401` from the MCP address is an authentication challenge, not an empty search result. Do not let the agent substitute remembered titles for retrieved sources.
+The arguments follow [CiteGuild's MCP search implementation](https://github.com/LVTD-LLC/citeguild/blob/9279ee50f7a57cc91dbf4ede9b6ac24098736e26/apps/mcp_server/server.py#L108) and its v1 search contract, checked October 15, 2026. The JSON is a usage example, not a claimed search result.
+
+Read the outcome before changing your setup:
+
+- **Candidates returned:** Open the original page. A maintainer’s stack list may name a hosting provider and deployment tool without explaining why they chose either one. Cite it for the tools they use, not for a cost saving or performance gain they never reported.
+- **Empty results list:** A v1 response with `results: []` means the search ran. Revise the question or try another source; do not fill the gap with remembered titles.
+- **`search_index_unavailable`:** The search did not complete. Wait briefly and retry the same query once. If it persists, use another source for this draft. Changing credentials is not the remedy for an unavailable index.
+- **HTTP `401`:** This is an authentication challenge, not an empty search result. Complete member sign-in or check the client’s credentials before retrying.
 
 No account yet? [Membership is free and invitation-only](/pricing); ask an existing member for an invitation. You can still apply this article's source-checking method to ordinary web research.
 
@@ -156,7 +163,7 @@ For a CiteGuild member using a shell-based agent, this is a focused search examp
 citeguild search --api-base https://citeguild.com/api \
   --json --limit 10 --language en \
   --exclude-domain your-site.example \
-  "How do Django transaction commit hooks work?"
+  "Which hosting and deployment tools does a Django maintainer use for their own projects?"
 ```
 
 Replace `your-site.example` with your own site's hostname if you want to exclude it. Put options before the query. The explicit API address makes the destination clear instead of relying on the default in your installed CLI version.
@@ -175,7 +182,7 @@ curl --silent --show-error --fail-with-body --include \
   --header "Authorization: Bearer ${CITEGUILD_API_KEY:?Set CITEGUILD_API_KEY securely}" \
   --header 'Content-Type: application/json' \
   --data '{
-    "query": "How do Django transaction commit hooks work?",
+    "query": "Which hosting and deployment tools does a Django maintainer use for their own projects?",
     "limit": 10,
     "language": "en",
     "excluded_domains": ["your-site.example"]

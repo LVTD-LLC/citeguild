@@ -1,3 +1,7 @@
+## 2026-11-30
+
+- Use a practitioner question across the source-search walkthroughs and distinguish an unavailable index from an empty result or missing authentication.
+
 ## 2026-11-27
 
 - Show the latest sitemap sync state in site details instead of labeling a newly queued request as updated. Point publishers to Pages after processing or to the dashboard for recovery.
