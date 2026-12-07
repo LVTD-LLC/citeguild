@@ -27,7 +27,7 @@ faqs:
   - question: "Is CiteGuild a web-search MCP server?"
     answer: "No. CiteGuild searches articles that participating publishers have submitted through their sitemaps. Use a web-search server for pages outside that member network and read the original source whichever route you use."
   - question: "Do I need an account to use these servers?"
-    answer: "It varies. On December 7, 2026, CiteMe documented anonymous use with daily quotas, Exa allowed a keyless trial of search and fetch, Tavily documented keyless search and extract, OpenAlex required sign-in and ran queries on your own API key, and CiteGuild required free, invitation-only membership."
+    answer: "It varies. On December 7, 2026, CiteMe documented anonymous use with daily quotas, Exa allowed a keyless trial of search and fetch, Tavily documented keyless search and extract for clients that send its keyless header, OpenAlex required sign-in and ran queries on your own API key, and CiteGuild required free, invitation-only membership."
 ---
 
 An MCP server for finding sources is only as useful as the corpus behind it. Before you connect another one to your writing agent, decide what kind of evidence the sentence needs: a peer-reviewed paper, a check on a reference you already have, a current page on the open web, or a practitioner's published write-up. Each of those is a different job, and the servers that do them well are different too.
@@ -42,7 +42,7 @@ On this page: [the four jobs at a glance](#jobs-at-a-glance), [scholarly literat
 | --- | --- | --- | --- | --- |
 | Find scholarly papers and trace citations | OpenAlex | `https://mcp.openalex.org/mcp` | Sign-in required; queries run on your OpenAlex API key | Whether a paper supports the sentence you wrote |
 | Check references you already have | CiteMe | `https://citeme.app/api/mcp` | Anonymous use with daily quotas; API keys available | Whether a matched record's year, journal, or pages are correct |
-| Find current pages on the open web | Exa or Tavily | `https://mcp.exa.ai/mcp`, `https://mcp.tavily.com/mcp/` | Keyless trial of search; sign in for more | Whether a page is original reporting or a copy of it |
+| Find current pages on the open web | Exa or Tavily | `https://mcp.exa.ai/mcp`, `https://mcp.tavily.com/mcp/` | Keyless search with conditions; API key or sign-in for more | Whether a page is original reporting or a copy of it |
 | Find practitioners' published articles | CiteGuild | `https://citeguild.com/mcp/` | Free, invitation-only membership | Anything outside participating publishers' sites |
 
 Every row has the same caveat: retrieval finds candidates. Your agent still has to open the original and read the passage before it attaches a citation.
@@ -59,24 +59,24 @@ Its access model is worth knowing before you plan a workflow around it. The serv
 
 Use a reference checker after a draft, a model, or a contributor has already produced citations. [CiteMe's MCP server](https://citeme.app/mcp) offers three tools: `check_references` verifies raw bibliography text, `search_citations` finds a work by topic, title, author, DOI, or ISBN, and `format_citation` styles metadata you already have. OpenAlex's `resolve_references` tool covers a similar check for up to 25 citations per call.
 
-CiteMe documents anonymous access with limits: 20 tool calls a day per client, 50 a day per IP address, and a smaller shared budget for `check_references`. Read its result labels before you automate on them. CiteMe states that a `NOT FOUND` reference needs human review and is not proof of fabrication, because grey literature, regional journals, and very recent work are often missing from scholarly indexes. In its own [benchmark on a public profile](https://citeme.app/datasets/citation-verification-benchmark), 117 of 160 correct references were verified, so a miss on a real source is expected, not exceptional.
+CiteMe documents anonymous access with limits: 20 tool calls a day per client, 50 a day per IP address, and a smaller shared budget for `check_references`. Read its result labels before you automate on them. CiteMe states that a `NOT FOUND` reference needs human review and is not proof of fabrication, because grey literature, regional journals, and very recent work are often missing from scholarly indexes. In its own [test of the anonymous MCP setup](https://citeme.app/mcp) on August 9, 2026, 117 of 160 correct references were verified, so a miss on a real source is expected, not exceptional.
 
 **The mistake to avoid:** treating a match as a clean citation. CiteMe notes that a wrong year, journal, volume, or page range on a real source usually still comes back matched. A match tells you the work exists; it does not check the details, or whether the work supports the sentence.
 
 <h2 id="open-web">The open web: Exa or Tavily</h2>
 
-Use a web-search server when the source is outside any curated corpus: a vendor announcement, a government page, this week's release notes, or a publication you know by name. Both major hosted options are easy to try.
+Use a web-search server when the source is outside any curated corpus: a vendor announcement, a government page, this week's release notes, or a publication you know by name. Both offer a hosted endpoint you can try without an API key.
 
-- **[Exa MCP](https://exa.ai/docs/get-started/exa-mcp)** connects at `https://mcp.exa.ai/mcp` and provides web search, page fetching, and code search, plus Exa Agent for signed-in users. Exa documents that search and fetch work without an API key at a free rate limit.
-- **[Tavily MCP](https://docs.tavily.com/documentation/mcp)** connects at `https://mcp.tavily.com/mcp/` and provides `tavily_search`, `tavily_extract`, `tavily_crawl`, `tavily_map`, and `tavily_research`. Tavily documents keyless access to search and extract.
+- **[Exa MCP](https://exa.ai/docs/get-started/exa-mcp)** connects at `https://mcp.exa.ai/mcp` and provides web search and page fetching by default, plus Exa Agent tools when you sign in or use an API key. Exa documents that search and fetch work without an API key at a free rate limit.
+- **[Tavily MCP](https://docs.tavily.com/documentation/mcp)** connects at `https://mcp.tavily.com/mcp/` and provides `tavily_search`, `tavily_extract`, `tavily_crawl`, `tavily_map`, and `tavily_research`. Tavily documents keyless access to search and extract when the client sends the `X-Tavily-Access-Mode: keyless` header; clients that only accept a URL need an API key or sign-in.
 
-Both reach far beyond a member network, and both document date and domain controls in their search APIs. That makes them the right route for time-sensitive claims and for organizations that will never be in a member corpus.
+Both reach far beyond a member network. Both document date and domain filters in their search APIs; on Exa's MCP server they are in the opt-in `web_search_advanced_exa` tool. That makes them the right route for time-sensitive claims and for organizations that will never be in a member corpus.
 
 **The mistake to avoid:** citing the first page that repeats a fact. The open web is full of articles rewriting the same press release. Have the agent follow the chain back to the original announcement, filing, or data, and cite that.
 
 <h2 id="practitioner-articles">Practitioners' published articles: CiteGuild</h2>
 
-Some claims need a practitioner's experience rather than a paper or a press release: how a team migrated a database, what broke when they rolled out a feature, or how they set up an evaluation. Those sources are usually independent blogs and engineering write-ups that general web search ranks unevenly.
+Some claims need a practitioner's experience rather than a paper or a press release: how a team migrated a database, what broke when they rolled out a feature, or how they set up an evaluation. Those sources are usually independent blogs and engineering write-ups.
 
 CiteGuild indexes whole articles from sites that members submit through their XML sitemaps. Its MCP server, at `https://citeguild.com/mcp/`, has a `search_member_articles` tool that accepts a question or draft passage, a result limit of up to 50, an optional language, and up to 20 excluded domains. Each result returns the article's title, canonical URL, domain, excerpt, relevance score, language, and when CiteGuild last saw the page. Connect with a client that supports OAuth or a member API key; the [MCP walkthrough](/blog/find-sources-ai-writing#search-with-mcp) covers both. Searching requires free, [invitation-only membership](/pricing), but you do not need to submit your own site first.
 
@@ -132,4 +132,4 @@ No. CiteGuild searches articles that participating publishers have submitted thr
 
 ### Do I need an account to use these servers?
 
-It varies. On December 7, 2026, CiteMe documented anonymous use with daily quotas, Exa allowed a keyless trial of search and fetch, Tavily documented keyless search and extract, OpenAlex required sign-in and ran queries on your own API key, and CiteGuild required free, invitation-only membership. Check each provider's documentation for current limits before you build on them.
+It varies. On December 7, 2026, CiteMe documented anonymous use with daily quotas, Exa allowed a keyless trial of search and fetch, Tavily documented keyless search and extract for clients that send its keyless header, OpenAlex required sign-in and ran queries on your own API key, and CiteGuild required free, invitation-only membership. Check each provider's documentation for current limits before you build on them.
