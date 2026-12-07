@@ -1,3 +1,8 @@
+## 2026-12-07
+
+- Publish a comparison of source MCP servers by job: scholarly records (OpenAlex), reference checks (CiteMe), open-web search (Exa, Tavily) and member articles (CiteGuild), with access rules checked against each provider's documentation, honest cases where CiteGuild is the wrong choice and routing rules for writing agents. Link it from the source-selection guide.
+- Patch the locked lxml-html-clean dependency from 0.4.5 to 0.4.7 to clear CVE-2026-141555 without weakening the dependency audit gate.
+
 ## 2026-11-30
 
 - Use a practitioner question across the source-search walkthroughs and distinguish an unavailable index from an empty result or missing authentication.
