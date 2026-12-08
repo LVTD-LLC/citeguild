@@ -1,3 +1,7 @@
+## 2026-12-08
+
+- Keep MCP clients on HTTPS when they connect to the advertised `https://citeguild.com/mcp` resource. The trailing-slash redirect is now relative, so it no longer sends requests, including any API key header, through a cleartext `http://` hop behind the TLS proxy.
+
 ## 2026-12-07
 
 - Publish a comparison of source MCP servers by job: scholarly records (OpenAlex), reference checks (CiteMe), open-web search (Exa, Tavily) and member articles (CiteGuild), with access rules checked against each provider's documentation, honest cases where CiteGuild is the wrong choice and routing rules for writing agents. Link it from the source-selection guide.

@@ -30,7 +30,12 @@ mcp_application = McpAuthMiddleware(raw_mcp_application)
 
 
 def redirect_mcp(request: Request) -> RedirectResponse:
-    return RedirectResponse(str(request.url.replace(path="/mcp/")), status_code=307)
+    # Behind the TLS-terminating proxy the ASGI scheme is plain HTTP. A relative
+    # target keeps clients on the origin they used, so an advertised HTTPS
+    # resource URL never redirects credentials through cleartext HTTP.
+    query = request.url.query
+    location = f"/mcp/?{query}" if query else "/mcp/"
+    return RedirectResponse(location, status_code=307)
 
 
 @asynccontextmanager
