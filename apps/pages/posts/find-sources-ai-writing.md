@@ -2,7 +2,7 @@
 title: "Find Sources for AI Writing"
 description: "Find sources for AI writing, check what each article supports, and give your agent a practical evidence checklist before it adds a citation."
 published_at: "2026-10-10"
-updated_at: "2026-12-07"
+updated_at: "2026-12-09"
 author: "CiteGuild"
 keywords: ["find sources for AI writing", "AI source verification", "editorial source discovery"]
 topics: ["AI writing agents", "source selection", "editorial workflows"]
@@ -131,7 +131,9 @@ Choose the interface your agent already uses. CiteGuild recommends MCP for Codex
 
 These steps follow [CiteGuild's hosted MCP and authentication contract](https://github.com/LVTD-LLC/citeguild/blob/0d671b9af3a25c55fb4e385fedc846edddadc9ee/apps/pages/content/docs/features/mcp.md) and the [MCP remote-connection guide](https://modelcontextprotocol.io/docs/2026-07-28/develop/connect-remote-servers), checked October 31, 2026. They do not require publishing a server, creating an OAuth application, or sharing a key in chat.
 
-**Need the plugin or API-key setup instead?** Sign in to your [dashboard](/home) and use **Copy prompt** under **Connect an AI agent**. The copied setup prompt contains your account API key: share it only with a trusted agent, never in a public issue or chat. Follow the linked installation instructions for your client. The [member MCP setup guide](/docs/features/mcp/) requires sign-in and covers the supported credential options. Do not put a key in the MCP URL.
+**Using Claude Code?** [Install the CiteGuild plugin](/blog/claude-code-blog-sources#install-the-plugin) instead of adding the URL by hand. It bundles this connection, signs in with OAuth on first use, and adds a source-finding skill; the guide also shows [where the search belongs in a blog workflow](/blog/claude-code-blog-sources#where-it-fits).
+
+**Need the Codex plugin or API-key setup instead?** Sign in to your [dashboard](/home) and use **Copy prompt** under **Connect an AI agent**. The copied setup prompt contains your account API key: share it only with a trusted agent, never in a public issue or chat. Follow the linked installation instructions for your client. The [member MCP setup guide](/docs/features/mcp/) requires sign-in and covers the supported credential options. Do not put a key in the MCP URL.
 
 Once connected, ask the agent to call `search_member_articles` with these arguments. This is a tool call, not text to paste into a terminal:
 

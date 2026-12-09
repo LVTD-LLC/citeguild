@@ -1,3 +1,7 @@
+## 2026-12-09
+
+- Publish a guide to adding source search to a Claude Code blog workflow: install the public CiteGuild plugin, sign in with OAuth, search member articles after claims are drafted, keep results as unverified candidates, and note what changes in `claude -p` runs and when to skip the step. Link it from the MCP section of the source-selection guide.
+
 ## 2026-12-08
 
 - Keep MCP clients on HTTPS when they connect to the advertised `https://citeguild.com/mcp` resource. The trailing-slash redirect is now relative, so it no longer sends requests, including any API key header, through a cleartext `http://` hop behind the TLS proxy.
