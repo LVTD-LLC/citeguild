@@ -472,7 +472,7 @@ def test_source_selection_guide_renders_indexable_metadata(settings, client, sit
     assert article["url"] == expected_url
     assert article["mainEntityOfPage"]["@id"] == expected_url
     assert article["datePublished"].startswith("2026-10-10")
-    assert article["dateModified"].startswith("2026-12-07")
+    assert article["dateModified"].startswith("2026-12-09")
     assert 'id="choose-search-route"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered
     assert '<th scope="col">Where to start</th>' in rendered
@@ -538,6 +538,47 @@ def test_mcp_source_servers_comparison_meets_content_contract(settings, client):
 
     guide = client.get(reverse("blog_post", kwargs={"slug": "find-sources-ai-writing"}))
     assert f'href="{post_path}"' in guide.content.decode()
+    assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
+    sitemap = client.get("/sitemap.xml").content.decode()
+    assert f"<loc>{expected_url}</loc>" in sitemap
+
+
+def test_claude_code_source_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    path = Path(__file__).parent / "posts" / "claude-code-blog-sources.md"
+    post = load_blog_post(path, content_dir=path.parent)
+    schema = blog_post_schema(post)
+    expected_url = "https://citeguild.com/blog/claude-code-blog-sources"
+
+    assert len(post.description) <= 155
+    assert len(post.content.split()) >= 1500
+    assert post.content.count("](/") >= 3
+    assert post.canonical_url == expected_url
+    assert {item["@type"] for item in schema["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    # Plugin commands and the plugin-scoped tool name must match the published plugin.
+    assert "/plugin marketplace add LVTD-LLC/citeguild-skills" in post.content
+    assert "/plugin install citeguild@citeguild-skills" in post.content
+    assert "mcp__plugin_citeguild_citeguild__search_member_articles" in post.content
+    assert "/citeguild:find-editorial-citations" in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    response = client.get(post_path)
+    assert response.status_code == 200
+    rendered = response.content.decode()
+    assert f'<link rel="canonical" href="{expected_url}"' in rendered
+    assert '<meta name="robots" content="index, follow"' in rendered
+    assert '<th scope="col">Where CiteGuild fits</th>' in rendered
+    for anchor_id in ("install-the-plugin", "where-it-fits", "when-to-skip"):
+        assert f'id="{anchor_id}"' in rendered
+
+    guide = client.get(reverse("blog_post", kwargs={"slug": "find-sources-ai-writing"}))
+    assert f'href="{post_path}#install-the-plugin"' in guide.content.decode()
     assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
     sitemap = client.get("/sitemap.xml").content.decode()
     assert f"<loc>{expected_url}</loc>" in sitemap
