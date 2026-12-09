@@ -12,6 +12,7 @@ from apps.core.domain_ratings import (
     refresh_due_project_domain_ratings,
     refresh_project_domain_rating,
 )
+from apps.core.metric_history import capture_daily_metrics
 from apps.core.projects import ProjectService
 
 
@@ -127,7 +128,7 @@ def test_retryable_failure_preserves_last_successful_rating(profile):
 
 
 @pytest.mark.django_db
-def test_daily_sweep_refreshes_missing_and_month_old_values_only(profile, settings):
+def test_daily_sweep_refreshes_missing_and_previous_utc_day_values_only(profile, settings):
     settings.AHREFS_API_KEY = "test-key"
     subscribe(profile)
     missing = create_project(profile, "missing.example")
@@ -135,11 +136,12 @@ def test_daily_sweep_refreshes_missing_and_month_old_values_only(profile, settin
     recent = create_project(profile, "recent.example")
     now = timezone.now()
     stale.ahrefs_domain_rating = Decimal("10.0")
-    stale.ahrefs_domain_rating_updated_at = now - timedelta(days=30)
+    stale.ahrefs_domain_rating_updated_at = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(seconds=1)
     stale.save()
     recent.ahrefs_domain_rating = Decimal("20.0")
-    recent.ahrefs_domain_rating_updated_at = now - timedelta(days=29)
+    recent.ahrefs_domain_rating_updated_at = now
     recent.save()
+    capture_daily_metrics(now=now)
     fetcher = FakeFetcher(
         {
             "missing.example": Decimal("11.0"),
@@ -157,6 +159,7 @@ def test_daily_sweep_refreshes_missing_and_month_old_values_only(profile, settin
     assert result == {"due_projects": 2, "updated_projects": 2, "failed_projects": 0}
     assert fetcher.targets == ["missing.example", "stale.example"]
     assert sleeps == [1.0]
+    assert stale.metric_snapshots.get().domain_rating == Decimal("12.0")
     missing.refresh_from_db()
     stale.refresh_from_db()
     recent.refresh_from_db()

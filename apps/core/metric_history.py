@@ -3,6 +3,7 @@
 from datetime import UTC, timedelta
 from itertools import batched
 
+from django.db import transaction
 from django.utils import timezone
 
 from apps.core.dashboard import DashboardService
@@ -29,22 +30,27 @@ def capture_daily_metrics(*, now=None):
         for project in projects:
             outgoing = given.get(project.pk, {})
             incoming = received.get(project.pk, {})
-            _, created = ProjectMetricSnapshot.objects.get_or_create(
-                project=project,
-                date=day,
-                defaults={
-                    "captured_at": now,
-                    "domain_rating": project.ahrefs_domain_rating
-                    if project.ahrefs_domain_rating_updated_at
-                    else None,
-                    "domain_rating_updated_at": project.ahrefs_domain_rating_updated_at,
-                    "indexed_pages": project.active_article_count,
-                    "links_out": outgoing.get("link_count", 0),
-                    "domains_out": outgoing.get("domain_count", 0),
-                    "links_in": incoming.get("link_count", 0),
-                    "domains_in": incoming.get("domain_count", 0),
-                },
-            )
+            with transaction.atomic():
+                # Serialize snapshot creation with an in-flight rating refresh.
+                project = Project.objects.select_for_update().filter(pk=project.pk).first()
+                if project is None:
+                    continue
+                _, created = ProjectMetricSnapshot.objects.get_or_create(
+                    project=project,
+                    date=day,
+                    defaults={
+                        "captured_at": now,
+                        "domain_rating": project.ahrefs_domain_rating
+                        if project.ahrefs_domain_rating_updated_at
+                        else None,
+                        "domain_rating_updated_at": project.ahrefs_domain_rating_updated_at,
+                        "indexed_pages": project.active_article_count,
+                        "links_out": outgoing.get("link_count", 0),
+                        "domains_out": outgoing.get("domain_count", 0),
+                        "links_in": incoming.get("link_count", 0),
+                        "domains_in": incoming.get("domain_count", 0),
+                    },
+                )
             captured += created
     return captured
 

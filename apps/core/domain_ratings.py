@@ -4,25 +4,24 @@ from __future__ import annotations
 
 import logging
 import time
-from datetime import timedelta
+from datetime import UTC
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Protocol
 
 import httpx
 from django.conf import settings
+from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 from django_q.tasks import async_task
 
-from apps.core.models import Project
+from apps.core.models import Project, ProjectMetricSnapshot
 
 logger = logging.getLogger(__name__)
 
 AHREFS_DOMAIN_RATING_URL = "https://api.ahrefs.com/v3/public/domain-rating-free"
 DOMAIN_RATING_REFRESH_TASK = "apps.core.domain_ratings.refresh_project_domain_rating"
 DOMAIN_RATING_REFRESH_SWEEP_TASK = "apps.core.domain_ratings.refresh_due_project_domain_ratings"
-DOMAIN_RATING_REFRESH_INTERVAL = timedelta(days=30)
-DOMAIN_RATING_REFRESH_BATCH_SIZE = 50
 DOMAIN_RATING_REQUEST_SPACING_SECONDS = 1.0
 DOMAIN_RATING_QUANTUM = Decimal("0.1")
 DOMAIN_RATING_REFRESH_UPDATED = "updated"
@@ -142,15 +141,20 @@ def refresh_project_domain_rating(
             raise
         return f"failed:{error.code}"
 
-    updated = Project.objects.filter(  # ty: ignore[unresolved-attribute]
-        pk=project.pk,
-        normalized_host=project.normalized_host,
-    ).update(
-        ahrefs_domain_rating=rating,
-        ahrefs_domain_rating_updated_at=timezone.now(),
-    )
-    if not updated:
-        return "stale"
+    observed_at = timezone.now()
+    with transaction.atomic():
+        updated = Project.objects.filter(  # ty: ignore[unresolved-attribute]
+            pk=project.pk,
+            normalized_host=project.normalized_host,
+        ).update(
+            ahrefs_domain_rating=rating,
+            ahrefs_domain_rating_updated_at=observed_at,
+        )
+        if not updated:
+            return "stale"
+        ProjectMetricSnapshot.objects.filter(
+            project_id=project.pk, date=observed_at.astimezone(UTC).date()
+        ).update(domain_rating=rating, domain_rating_updated_at=observed_at)
     logger.info(
         "Domain Rating refresh completed.",
         extra={
@@ -186,7 +190,7 @@ def queue_project_domain_rating_refresh(project_id: int) -> str | None:
 def refresh_due_project_domain_ratings(
     *,
     now=None,
-    limit: int = DOMAIN_RATING_REFRESH_BATCH_SIZE,
+    limit: int | None = None,
     fetcher: DomainRatingFetcher | None = None,
     sleep=time.sleep,
 ) -> dict[str, int]:
@@ -194,11 +198,13 @@ def refresh_due_project_domain_ratings(
         return {"due_projects": 0, "updated_projects": 0, "failed_projects": 0}
 
     now = now or timezone.now()
-    limit = max(1, min(limit, 100))
+    start_of_day = now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    if limit is not None:
+        limit = max(1, min(limit, 100))
     due_ids = list(
         Project.objects.filter(  # ty: ignore[unresolved-attribute]
             Q(ahrefs_domain_rating_updated_at__isnull=True)
-            | Q(ahrefs_domain_rating_updated_at__lte=(now - DOMAIN_RATING_REFRESH_INTERVAL))
+            | Q(ahrefs_domain_rating_updated_at__lt=start_of_day)
         )
         .order_by(F("ahrefs_domain_rating_updated_at").asc(nulls_first=True), "id")
         .values_list("id", flat=True)[:limit]

@@ -1,5 +1,7 @@
 ## 2026-12-09
 
+- Refresh Ahrefs Domain Rating daily and reflect successful checks in the same UTC day’s site history.
+
 - Publish a guide to adding source search to a Claude Code blog workflow: install the public CiteGuild plugin, sign in with OAuth, search member articles after claims are drafted, keep results as unverified candidates, and note what changes in `claude -p` runs and when to skip the step. Link it from the MCP section of the source-selection guide.
 
 ## 2026-12-08
