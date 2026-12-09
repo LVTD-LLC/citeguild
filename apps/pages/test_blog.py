@@ -566,6 +566,12 @@ def test_claude_code_source_guide_meets_content_contract(settings, client):
     assert "/plugin install citeguild@citeguild-skills" in post.content
     assert "mcp__plugin_citeguild_citeguild__search_member_articles" in post.content
     assert "/citeguild:find-editorial-citations" in post.content
+    # Duplicate MCP servers connect once; a manual `claude mcp add` entry wins over the plugin.
+    assert "two connections" not in post.content
+    assert "connects to a duplicated server only once" in post.content
+    assert "once per clone" in post.content
+    assert "--scope project" in post.content
+    assert "system/init" in post.content
 
     post_path = reverse("blog_post", kwargs={"slug": post.slug})
     response = client.get(post_path)

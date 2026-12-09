@@ -25,7 +25,7 @@ faqs:
   - question: "Does CiteGuild replace web research in a Claude Code blog pipeline?"
     answer: "No. CiteGuild searches whole articles that members have submitted through their sitemaps, not the open web. Keep your web research and fact-check steps for statistics, studies, news and sites outside the network."
   - question: "Will the plugin work in claude -p or scheduled runs?"
-    answer: "Installed plugins load in non-interactive runs, but claude -p has no /mcp panel, so it cannot complete an OAuth sign-in. Sign in first from an interactive session with /mcp, or with claude mcp login in your shell, then run the automation."
+    answer: "A claude -p run without --bare loads what an interactive session would, and its system/init event lists the plugins that loaded. It has no /mcp panel, so it cannot complete an OAuth sign-in. Sign in first from an interactive session with /mcp, or with claude mcp login in your shell, then run the automation."
   - question: "Does citing a CiteGuild result earn a backlink or require one?"
     answer: "No. A result is a candidate for the writer to judge. CiteGuild does not require, buy or guarantee links, and citing a member article creates no obligation in either direction."
 ---
@@ -146,7 +146,7 @@ Two failure patterns are worth naming in your review:
 
 <h2 id="unattended-runs">Running it unattended</h2>
 
-Plugins you have installed also load in `claude -p` and other non-interactive runs. Signing in is the part that does not: a `claude -p` run has no `/mcp` panel, so it cannot complete an OAuth flow. Sign in on the same machine first, from an interactive session with `/mcp` or from your shell with `claude mcp login` and the server name that `claude mcp list` shows, then start the automation.
+A `claude -p` run without `--bare` discovers what an interactive session would, and the run's `system/init` event lists the plugins that loaded, so you can check that `citeguild` is there. (`--bare` skips installed plugins.) Signing in is the part that does not carry over: a `claude -p` run has no `/mcp` panel, so it cannot complete an OAuth flow. Sign in on the same machine first, from an interactive session with `/mcp` or from your shell with `claude mcp login` and the server name that `claude mcp list` shows, then start the automation.
 
 If a scheduled run reports that CiteGuild needs authentication, open an interactive session and sign in again from `/mcp`. Do not let the run fall back to inventing sources: the project rule above tells Claude to narrow or remove an unsupported claim, which is the right outcome when the source step could not run.
 
@@ -174,7 +174,7 @@ No. CiteGuild searches whole articles that members have submitted through their 
 
 ### Will the plugin work in claude -p or scheduled runs?
 
-Installed plugins load in non-interactive runs, but `claude -p` has no `/mcp` panel, so it cannot complete an OAuth sign-in. Sign in first from an interactive session with `/mcp`, or with `claude mcp login` in your shell, then run the automation.
+A `claude -p` run without `--bare` loads what an interactive session would, and its `system/init` event lists the plugins that loaded. It has no `/mcp` panel, so it cannot complete an OAuth sign-in. Sign in first from an interactive session with `/mcp`, or with `claude mcp login` in your shell, then run the automation.
 
 ### Does citing a CiteGuild result earn a backlink or require one?
 
