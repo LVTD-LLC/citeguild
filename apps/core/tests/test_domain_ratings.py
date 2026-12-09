@@ -136,7 +136,9 @@ def test_daily_sweep_refreshes_missing_and_previous_utc_day_values_only(profile,
     recent = create_project(profile, "recent.example")
     now = timezone.now()
     stale.ahrefs_domain_rating = Decimal("10.0")
-    stale.ahrefs_domain_rating_updated_at = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(seconds=1)
+    stale.ahrefs_domain_rating_updated_at = now.replace(
+        hour=0, minute=0, second=0, microsecond=0
+    ) - timedelta(seconds=1)
     stale.save()
     recent.ahrefs_domain_rating = Decimal("20.0")
     recent.ahrefs_domain_rating_updated_at = now
