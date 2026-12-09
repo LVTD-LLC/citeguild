@@ -12,8 +12,7 @@ Links use the same active cross-project network query as the dashboard, excludin
 self-links. Indexed pages use the dashboard's persisted active article count.
 
 Domain Rating is the latest cached Ahrefs observation, with its original update
-timestamp retained. This does not change provider refresh frequency or initiate
-extra paid requests. Unknown ratings remain NULL, not zero.
+timestamp retained. The daily Ahrefs refresh also updates the DR fields of that UTC day’s snapshot if it already exists; other metrics and prior days remain unchanged. Unknown ratings remain NULL, not zero.
 
 Site details show six independent server-rendered SVG charts and an accessible
 values table. Ranges are allowlisted to 30, 90 (default), or 365 days. Only the
