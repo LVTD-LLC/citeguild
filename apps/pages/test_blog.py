@@ -472,7 +472,7 @@ def test_source_selection_guide_renders_indexable_metadata(settings, client, sit
     assert article["url"] == expected_url
     assert article["mainEntityOfPage"]["@id"] == expected_url
     assert article["datePublished"].startswith("2026-10-10")
-    assert article["dateModified"].startswith("2026-12-09")
+    assert article["dateModified"].startswith("2026-12-11")
     assert 'id="choose-search-route"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered
     assert '<th scope="col">Where to start</th>' in rendered
@@ -585,6 +585,52 @@ def test_claude_code_source_guide_meets_content_contract(settings, client):
 
     guide = client.get(reverse("blog_post", kwargs={"slug": "find-sources-ai-writing"}))
     assert f'href="{post_path}#install-the-plugin"' in guide.content.decode()
+    assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
+    sitemap = client.get("/sitemap.xml").content.decode()
+    assert f"<loc>{expected_url}</loc>" in sitemap
+
+
+def test_codex_source_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    path = Path(__file__).parent / "posts" / "codex-writing-sources.md"
+    post = load_blog_post(path, content_dir=path.parent)
+    schema = blog_post_schema(post)
+    expected_url = "https://citeguild.com/blog/codex-writing-sources"
+
+    assert len(post.description) <= 155
+    assert len(post.content.split()) >= 1500
+    assert post.content.count("](/") >= 3
+    assert post.canonical_url == expected_url
+    assert {item["@type"] for item in schema["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    # Install commands, env var and skill name must match the published Codex plugin.
+    assert "codex plugin marketplace add LVTD-LLC/citeguild-skills" in post.content
+    assert "codex plugin add citeguild@citeguild-skills" in post.content
+    assert "CITEGUILD_API_KEY" in post.content
+    assert "~/.codex/.env" in post.content
+    assert "$citeguild:find-editorial-citations" in post.content
+    # The key never belongs in TOML config or a URL.
+    assert "keep the key out of `config.toml`" in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    response = client.get(post_path)
+    assert response.status_code == 200
+    rendered = response.content.decode()
+    assert f'<link rel="canonical" href="{expected_url}"' in rendered
+    assert '<meta name="robots" content="index, follow"' in rendered
+    assert '<th scope="col">Tool in a Codex session</th>' in rendered
+    for anchor_id in ("install-the-plugin", "api-key", "codex-exec", "when-to-skip"):
+        assert f'id="{anchor_id}"' in rendered
+
+    guide = client.get(reverse("blog_post", kwargs={"slug": "find-sources-ai-writing"}))
+    assert f'href="{post_path}#install-the-plugin"' in guide.content.decode()
+    claude_guide = client.get(reverse("blog_post", kwargs={"slug": "claude-code-blog-sources"}))
+    assert f'href="{post_path}"' in claude_guide.content.decode()
     assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
     sitemap = client.get("/sitemap.xml").content.decode()
     assert f"<loc>{expected_url}</loc>" in sitemap
