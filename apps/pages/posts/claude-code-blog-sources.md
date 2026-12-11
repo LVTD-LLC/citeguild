@@ -2,7 +2,7 @@
 title: "How to Add Source Search to a Claude Code Blog Workflow"
 description: "Install CiteGuild's Claude Code plugin, sign in once, and add a source step that keeps search results separate from verified citations."
 published_at: "2026-12-09"
-updated_at: "2026-12-09"
+updated_at: "2026-12-11"
 author: "CiteGuild"
 keywords: ["Claude Code plugin for citations", "find sources in Claude Code", "Claude Code blog writing sources", "Claude Code citation workflow"]
 topics: ["AI writing agents", "Claude Code", "MCP", "source selection"]
@@ -157,6 +157,8 @@ CiteGuild is the wrong tool for some posts, and adding it anyway slows the workf
 1. **The post rests on statistics or research.** Survey numbers, benchmarks, and study findings should come from the original publisher or a scholarly index. Member articles that repeat a number are not the source of it.
 2. **The topic is breaking or very recent.** CiteGuild only knows articles that participating publishers have submitted and it has indexed. For this week's release notes or an announcement, use web search and cite the original.
 3. **You do not have an invitation yet.** Searching requires an active member account. Until you have one, keep your existing research step; web search servers such as Exa or Tavily offer limited keyless access, as our [MCP server comparison](/blog/mcp-servers-for-finding-sources#open-web) notes.
+
+Using Codex instead? The [Codex version of this guide](/blog/codex-writing-sources) covers its API-key setup, the `AGENTS.md` rule, and running the search from `codex exec`.
 
 <h2 id="questions">Questions</h2>
 

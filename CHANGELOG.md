@@ -1,3 +1,7 @@
+## 2026-12-11
+
+- Publish a guide to adding source search to a Codex writing workflow: install the public CiteGuild plugin with `codex plugin add`, give Codex the API key through `CITEGUILD_API_KEY` in `~/.codex/.env` without pasting it into chat, check the connection, route claims to the right tool, add an `AGENTS.md` source rule and run the search from `codex exec`. Link it from the MCP section of the source-selection guide.
+
 ## 2026-12-09
 
 - Refresh Ahrefs Domain Rating daily and reflect successful checks in the same UTC day’s site history.
