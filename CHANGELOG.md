@@ -1,3 +1,7 @@
+## 2026-12-12
+
+- Tighten the Codex source-search guide after its fact-check: say CiteGuild does not accept API keys in query strings, follow OpenAI's wording on `~/.codex/.env` (restart after editing), add the run-once-by-hand approval caveat to the `codex exec` FAQ, note that a Copy prompt key is saved in Codex's local session files and when Copy prompt issues a new key, and soften untested claims about `codex mcp list` and per-machine setup.
+
 ## 2026-12-11
 
 - Publish a guide to adding source search to a Codex writing workflow: install the public CiteGuild plugin with `codex plugin add`, give Codex the API key through `CITEGUILD_API_KEY` in `~/.codex/.env` without pasting it into chat, check the connection, route claims to the right tool, add an `AGENTS.md` source rule and run the search from `codex exec`. Link it from the MCP section of the source-selection guide.
