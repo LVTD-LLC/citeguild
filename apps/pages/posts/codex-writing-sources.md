@@ -2,7 +2,7 @@
 title: "How to Add Source Search to a Codex Writing Workflow"
 description: "Install CiteGuild's Codex plugin, give it an API key without pasting it into chat, and add a member-article search for practitioner claims."
 published_at: "2026-12-11"
-updated_at: "2026-12-11"
+updated_at: "2026-12-12"
 author: "CiteGuild"
 keywords: ["Codex plugin for citations", "find sources in Codex", "Codex blog writing sources", "Codex MCP citations"]
 topics: ["AI writing agents", "Codex", "MCP", "source selection"]
@@ -25,7 +25,7 @@ faqs:
   - question: "Where should I put the CiteGuild API key for Codex?"
     answer: "In ~/.codex/.env as CITEGUILD_API_KEY, or in the environment of the shell that starts Codex. Keep it out of config.toml, AGENTS.md, URLs and anything you commit. The desktop app and IDE extension may not inherit shell variables, so the .env file is the dependable choice."
   - question: "Can codex exec search CiteGuild in a scheduled job?"
-    answer: "Yes, if Codex itself is signed in and CITEGUILD_API_KEY is available to the run. Because the plugin authenticates with the key rather than a browser sign-in, there is no OAuth step to complete before the job runs."
+    answer: "Yes, if Codex itself is signed in and CITEGUILD_API_KEY is available to the run. Because the plugin authenticates with the key rather than a browser sign-in, there is no OAuth step to complete before the job runs. Run the command once by hand first: in a non-interactive run, a tool call that needs a new approval fails instead of waiting, so allow search_member_articles deliberately before you schedule it."
   - question: "Does citing a CiteGuild result earn a backlink or require one?"
     answer: "No. A result is a candidate for the writer to judge. CiteGuild does not require, buy or guarantee links, and citing a member article creates no obligation in either direction."
 ---
@@ -50,7 +50,7 @@ They are weaker at a different question: has someone who did this work written a
 
 You need three things:
 
-- **Codex** in the CLI, the IDE extension, or the ChatGPT desktop app. They share one MCP configuration, so you set this up once per machine.
+- **Codex** in the CLI, the IDE extension, or the ChatGPT desktop app. They read the same Codex configuration in `~/.codex` by default, so one setup normally covers all three on the computer where Codex runs.
 - **A CiteGuild member account.** Membership is free and invitation-only: a new account needs an invitation link or code from an existing member. If you have an invitation, [the membership page](/pricing) explains how to use it.
 - **Access to your CiteGuild API key.** The **Copy prompt** action in your member [dashboard](/home) includes it, and **Settings** can generate a key or rotate the existing one. You do not need to submit a site of your own before you search member articles.
 
@@ -79,7 +79,9 @@ There are two ways to get the key into that variable.
 | Copy prompt | Paste the dashboard's **Copy prompt** text into a trusted Codex session. The prompt points Codex to the plugin repository, whose instructions tell it to install the plugin and save the key as `CITEGUILD_API_KEY` in `~/.codex/.env` | The key appears in that conversation |
 | By hand | Add one line to `~/.codex/.env` yourself, then restart Codex | Only the variable name, never the value |
 
-The copied prompt is the quicker route, and it is what the dashboard is designed for. Its trade-off is that the key becomes part of that Codex conversation. Use it only in a session you trust, not in a shared or logged one.
+The copied prompt is the quicker route, and it is what the dashboard is designed for. Its trade-off is that the key becomes part of that Codex conversation, which Codex saves in its local session files. Use it only in a session you trust, not in a shared or logged one, and rotate the key if that transcript is ever shared.
+
+Copy prompt normally reuses your current key. If the account has no stored key it can recover, it generates a new one, which replaces the old key, so update `~/.codex/.env` as well.
 
 To keep the key out of the transcript, get the key without going through Codex. The copied prompt ends with the key, so you can paste it into an unsaved local editor window instead of a chat, take the value, and discard the rest. Alternatively, **Settings** shows a newly generated or rotated key once; rotating replaces the key in every client that used the old one. Then add the line yourself:
 
@@ -87,7 +89,7 @@ To keep the key out of the transcript, get the key without going through Codex. 
 CITEGUILD_API_KEY=<your key from the CiteGuild dashboard>
 ```
 
-On macOS and Linux, `chmod 600 ~/.codex/.env` keeps the file readable only by you. Codex loads `~/.codex/.env` at startup, and OpenAI's documentation recommends that file for values the desktop app and IDE extension need, because they may not inherit variables from your shell. If you only use the CLI, exporting `CITEGUILD_API_KEY` in the shell that starts Codex also works. Either way, keep the key out of `config.toml`, `AGENTS.md`, URLs, and anything you commit. CiteGuild rejects keys in query strings.
+On macOS and Linux, `chmod 600 ~/.codex/.env` keeps the file readable only by you. OpenAI's documentation recommends `~/.codex/.env` for values the desktop app and IDE extension need, because they may not inherit variables from your shell, and says to restart Codex after you edit it. If you only use the CLI, exporting `CITEGUILD_API_KEY` in the shell that starts Codex also works. Either way, keep the key out of `config.toml`, `AGENTS.md`, URLs, and anything you commit. CiteGuild does not accept keys in query strings.
 
 If you rotate the key in CiteGuild's settings, the old value stops working immediately. Update `~/.codex/.env` and restart Codex.
 
@@ -99,7 +101,7 @@ Run:
 codex mcp list
 ```
 
-On a clean Codex CLI 0.169.1 install with only this plugin, the output listed one server: `citeguild` at `https://citeguild.com/mcp/`, with `CITEGUILD_API_KEY` in the bearer token column, status `enabled`, and auth `Bearer token`. That confirms the plugin's server is configured. It does not confirm the key works, because `codex mcp list` does not call the server.
+On a clean Codex CLI 0.169.1 install with only this plugin, the output listed one server: `citeguild` at `https://citeguild.com/mcp/`, with `CITEGUILD_API_KEY` in the bearer token column, status `enabled`, and auth `Bearer token`. That confirms the plugin's server is configured. It does not show whether the key works.
 
 For that, start a new session and ask: `Call the CiteGuild get_user_info tool and confirm it returns my account details.` Inside a session, `/mcp` also shows the connected servers.
 
@@ -192,7 +194,7 @@ In `~/.codex/.env` as `CITEGUILD_API_KEY`, or in the environment of the shell th
 
 ### Can codex exec search CiteGuild in a scheduled job?
 
-Yes, if Codex itself is signed in and `CITEGUILD_API_KEY` is available to the run. Because the plugin authenticates with the key rather than a browser sign-in, there is no OAuth step to complete before the job runs.
+Yes, if Codex itself is signed in and `CITEGUILD_API_KEY` is available to the run. Because the plugin authenticates with the key rather than a browser sign-in, there is no OAuth step to complete before the job runs. Run the command once by hand first: in a non-interactive run, a tool call that needs a new approval fails instead of waiting, so allow `search_member_articles` deliberately before you schedule it.
 
 ### Does citing a CiteGuild result earn a backlink or require one?
 

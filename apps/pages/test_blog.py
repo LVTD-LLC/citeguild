@@ -616,6 +616,18 @@ def test_codex_source_guide_meets_content_contract(settings, client):
     assert "$citeguild:find-editorial-citations" in post.content
     # The key never belongs in TOML config or a URL.
     assert "keep the key out of `config.toml`" in post.content
+    # Fact-check corrections: match the API's behavior and OpenAI's documented wording.
+    assert "does not accept keys in query strings" in post.content
+    assert "rejects keys in query strings" not in post.content
+    assert "loads `~/.codex/.env` at startup" not in post.content
+    assert "once per machine" not in post.content
+    faq = next(item for item in schema["@graph"] if item["@type"] == "FAQPage")
+    exec_answer = next(
+        question["acceptedAnswer"]["text"]
+        for question in faq["mainEntity"]
+        if question["name"].startswith("Can codex exec")
+    )
+    assert "Run the command once by hand first" in exec_answer
 
     post_path = reverse("blog_post", kwargs={"slug": post.slug})
     response = client.get(post_path)
