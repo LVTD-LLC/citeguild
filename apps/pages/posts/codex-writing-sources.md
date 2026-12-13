@@ -2,7 +2,7 @@
 title: "How to Add Source Search to a Codex Writing Workflow"
 description: "Install CiteGuild's Codex plugin, give it an API key without pasting it into chat, and add a member-article search for practitioner claims."
 published_at: "2026-12-11"
-updated_at: "2026-12-12"
+updated_at: "2026-12-13"
 author: "CiteGuild"
 keywords: ["Codex plugin for citations", "find sources in Codex", "Codex blog writing sources", "Codex MCP citations"]
 topics: ["AI writing agents", "Codex", "MCP", "source selection"]
@@ -25,7 +25,7 @@ faqs:
   - question: "Where should I put the CiteGuild API key for Codex?"
     answer: "In ~/.codex/.env as CITEGUILD_API_KEY, or in the environment of the shell that starts Codex. Keep it out of config.toml, AGENTS.md, URLs and anything you commit. The desktop app and IDE extension may not inherit shell variables, so the .env file is the dependable choice."
   - question: "Can codex exec search CiteGuild in a scheduled job?"
-    answer: "Yes, if Codex itself is signed in and CITEGUILD_API_KEY is available to the run. Because the plugin authenticates with the key rather than a browser sign-in, there is no OAuth step to complete before the job runs. Run the command once by hand first: in a non-interactive run, a tool call that needs a new approval fails instead of waiting, so allow search_member_articles deliberately before you schedule it."
+    answer: "Yes, if Codex itself is signed in and CITEGUILD_API_KEY is available to the run. Because the plugin authenticates with the key rather than a browser sign-in, there is no OAuth step to complete before the job runs. Run the command once by hand first. CiteGuild marks its tools as read-only, so Codex's default approval mode runs them without asking, but in a non-interactive run a tool call that still needs a new approval fails instead of waiting."
   - question: "Does citing a CiteGuild result earn a backlink or require one?"
     answer: "No. A result is a candidate for the writer to judge. CiteGuild does not require, buy or guarantee links, and citing a member article creates no obligation in either direction."
 ---
@@ -164,7 +164,7 @@ codex exec --ephemeral 'Use $citeguild:find-editorial-citations to find member a
 
 `--ephemeral` keeps the run from saving its session files to disk. Drop it if you want a record of what the agent searched.
 
-Run the command once by hand before you schedule it. OpenAI's documentation notes that in non-interactive flows, an action that needs a new approval fails and the error is reported, rather than waiting for you. Approval behavior for a plugin's tools can be set in `config.toml` under `[plugins."citeguild@citeguild-skills".mcp_servers.citeguild]`, with `default_tools_approval_mode` or a per-tool `approval_mode`. If the first run reports an approval error for `search_member_articles`, set the policy there deliberately rather than loosening approvals for everything.
+Run the command once by hand before you schedule it. OpenAI's documentation notes that in non-interactive flows, an action that needs a new approval fails and the error is reported, rather than waiting for you. CiteGuild marks both of its tools, `get_user_info` and `search_member_articles`, as read-only. In [Codex's source](https://github.com/openai/codex/blob/91424c4884a2e1ce5772602d39444d7501ab3c74/codex-rs/core/src/mcp_tool_call.rs), checked December 13, 2026, the default `auto` approval mode and the `writes` mode both let read-only MCP tools run without a new approval, while `prompt` mode asks every time. Approval behavior for a plugin's tools is set in `config.toml` under `[plugins."citeguild@citeguild-skills".mcp_servers.citeguild]`, with `default_tools_approval_mode` or a per-tool `approval_mode`. If the first run still reports an approval error for `search_member_articles`, check that setting and any policy your organization applies, and change it deliberately rather than loosening approvals for everything.
 
 If a scheduled run reports a `401`, check that the key was in its environment and is still current. Do not let the run fall back to inventing sources: the `AGENTS.md` rule above tells Codex to narrow or remove an unsupported claim, which is the right outcome when the source step could not run.
 
@@ -194,7 +194,7 @@ In `~/.codex/.env` as `CITEGUILD_API_KEY`, or in the environment of the shell th
 
 ### Can codex exec search CiteGuild in a scheduled job?
 
-Yes, if Codex itself is signed in and `CITEGUILD_API_KEY` is available to the run. Because the plugin authenticates with the key rather than a browser sign-in, there is no OAuth step to complete before the job runs. Run the command once by hand first: in a non-interactive run, a tool call that needs a new approval fails instead of waiting, so allow `search_member_articles` deliberately before you schedule it.
+Yes, if Codex itself is signed in and `CITEGUILD_API_KEY` is available to the run. Because the plugin authenticates with the key rather than a browser sign-in, there is no OAuth step to complete before the job runs. Run the command once by hand first. CiteGuild marks its tools as read-only, so Codex's default approval mode runs them without asking, but in a non-interactive run a tool call that still needs a new approval fails instead of waiting.
 
 ### Does citing a CiteGuild result earn a backlink or require one?
 

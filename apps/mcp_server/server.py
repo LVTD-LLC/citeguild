@@ -5,6 +5,7 @@ from django.db import close_old_connections
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from fastmcp.server.dependencies import get_http_request
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from apps.api.services import serialize_user_info
@@ -54,6 +55,16 @@ mcp = FastMCP(
 
 mcp_analytics = configure_mcp_analytics(mcp)
 
+# Both tools only read the authenticated account or the closed member corpus.
+# Declaring that lets clients such as Codex skip write-approval prompts and run
+# several searches in parallel. Keep these hints accurate if a tool gains writes.
+READ_ONLY_TOOL = ToolAnnotations(
+    readOnlyHint=True,
+    destructiveHint=False,
+    idempotentHint=True,
+    openWorldHint=False,
+)
+
 
 def _get_request_profile() -> Profile | None:
     try:
@@ -77,6 +88,7 @@ def _authenticate_profile() -> Profile:
 @mcp.tool(
     name="get_user_info",
     description=("Return safe account and profile details for the authenticated CiteGuild user."),
+    annotations=READ_ONLY_TOOL,
 )
 def get_user_info() -> dict:
     """Return safe user/profile details for the authenticated MCP user."""
@@ -111,6 +123,7 @@ def _search_payload(response) -> dict:
         "Use results as candidate sources and verify them before citing; relevance is not "
         "an endorsement or a requirement to link."
     ),
+    annotations=READ_ONLY_TOOL,
     timeout=30,
 )
 def search_member_articles(
