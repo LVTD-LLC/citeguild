@@ -11,6 +11,8 @@ The server exposes two focused tools:
 - `get_user_info` returns safe account/profile details for the authenticated user.
 - `search_member_articles` finds relevant active member articles for a query or draft passage. It accepts `query`, `limit` (1–50), optional `language`, and up to 20 exact `excluded_domains`. Results match the versioned REST search contract and contain public citation fields only.
 
+Both tools declare MCP read-only annotations (`readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`). Clients that honor them, such as Codex in its default `auto` approval mode, can call the tools without a write-approval prompt and run several searches in parallel.
+
 Search relevance identifies candidate sources; it is not an endorsement or a requirement to link. Read and verify a result before citing it.
 
 ## Install the official plugin

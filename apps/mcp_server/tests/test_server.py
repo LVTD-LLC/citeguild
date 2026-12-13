@@ -156,6 +156,22 @@ def test_mcp_protocol_discovers_and_calls_search_tool_with_shared_contract(monke
     anyio.run(run)
 
 
+def test_mcp_tools_declare_read_only_annotations():
+    async def run():
+        async with Client(mcp) as client:
+            return await client.list_tools()
+
+    tools = {tool.name: tool for tool in anyio.run(run)}
+
+    assert set(tools) == {"get_user_info", "search_member_articles"}
+    for tool in tools.values():
+        assert tool.annotations is not None
+        assert tool.annotations.readOnlyHint is True
+        assert tool.annotations.destructiveHint is False
+        assert tool.annotations.idempotentHint is True
+        assert tool.annotations.openWorldHint is False
+
+
 def test_mcp_search_maps_service_errors_without_leaking_query(monkeypatch):
     query = "private draft passage must not enter MCP errors"
 

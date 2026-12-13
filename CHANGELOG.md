@@ -1,3 +1,8 @@
+## 2026-12-13
+
+- Mark the hosted MCP tools `get_user_info` and `search_member_articles` as read-only with MCP tool annotations, so clients that honor them (Codex in its default `auto` approval mode) can run CiteGuild searches without a write-approval prompt, including in `codex exec`. Update the Codex guide's approval section and FAQ and the MCP docs to match.
+- Patch the locked Django from 6.0.8 to 6.0.11 to clear nine newly published CVEs flagged by the dependency audit, without weakening the audit gate.
+
 ## 2026-12-12
 
 - Tighten the Codex source-search guide after its fact-check: say CiteGuild does not accept API keys in query strings, follow OpenAI's wording on `~/.codex/.env` (restart after editing), add the run-once-by-hand approval caveat to the `codex exec` FAQ, note that a Copy prompt key is saved in Codex's local session files and when Copy prompt issues a new key, and soften untested claims about `codex mcp list` and per-machine setup.

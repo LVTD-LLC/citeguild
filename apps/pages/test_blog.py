@@ -628,6 +628,13 @@ def test_codex_source_guide_meets_content_contract(settings, client):
         if question["name"].startswith("Can codex exec")
     )
     assert "Run the command once by hand first" in exec_answer
+    # The hosted MCP tools declare readOnlyHint; the guide describes that, not a manual allow step.
+    read_only_claim = (
+        "marks both of its tools, `get_user_info` and `search_member_articles`, as read-only"
+    )
+    assert read_only_claim in post.content
+    assert "CiteGuild marks its tools as read-only" in exec_answer
+    assert "so allow search_member_articles deliberately" not in exec_answer
 
     post_path = reverse("blog_post", kwargs={"slug": post.slug})
     response = client.get(post_path)
