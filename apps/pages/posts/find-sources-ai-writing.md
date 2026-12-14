@@ -2,7 +2,7 @@
 title: "Find Sources for AI Writing"
 description: "Find sources for AI writing, check what each article supports, and give your agent a practical evidence checklist before it adds a citation."
 published_at: "2026-10-10"
-updated_at: "2026-12-11"
+updated_at: "2026-12-14"
 author: "CiteGuild"
 keywords: ["find sources for AI writing", "AI source verification", "editorial source discovery"]
 topics: ["AI writing agents", "source selection", "editorial workflows"]
@@ -313,6 +313,8 @@ Watch for these common failures:
 - Requiring a citation quota, which encourages marginal sources when none are needed.
 
 A useful stop condition is straightforward: every factual claim you intend to substantiate has support at the scope you wrote, and unresolved claims have been narrowed, removed, or marked for further checking. Keep private notes private; publish the reader-facing explanation and appropriate source links, not your internal research exports.
+
+If an agent publishes without a person reading every link, make the mechanical part of this review a gate. The [pre-publish citation check](/blog/stop-ai-inventing-citations#pre-publish-check) blocks links the agent never retrieved, quoted passages that are not on the cited page, and numbers the quote does not contain. It does not replace the judgment calls above.
 
 ## Questions before your first search
 

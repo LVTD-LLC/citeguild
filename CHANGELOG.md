@@ -1,3 +1,7 @@
+## 2026-12-14
+
+- Publish a guide to stopping AI writing agents from inventing citations: keep a `sources.json` of what the agent actually retrieved, write an evidence row with a copied passage for every link, add a no-source agent rule, and run a copyable standard-library `check_citations.py` that blocks links never retrieved, missing evidence rows, 404s, passages not on the live page and claim numbers the passage does not contain, while reporting pages it could not check as unchecked rather than passed. Tests run the exact published script against local pages. Link it from the review section of the source-selection guide.
+
 ## 2026-12-13
 
 - Mark the hosted MCP tools `get_user_info` and `search_member_articles` as read-only with MCP tool annotations, so clients that honor them (Codex in its default `auto` approval mode) can run CiteGuild searches without a write-approval prompt, including in `codex exec`. Update the Codex guide's approval section and FAQ and the MCP docs to match.
