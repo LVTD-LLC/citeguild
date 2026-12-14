@@ -472,7 +472,7 @@ def test_source_selection_guide_renders_indexable_metadata(settings, client, sit
     assert article["url"] == expected_url
     assert article["mainEntityOfPage"]["@id"] == expected_url
     assert article["datePublished"].startswith("2026-10-10")
-    assert article["dateModified"].startswith("2026-12-11")
+    assert article["dateModified"].startswith("2026-12-14")
     assert 'id="choose-search-route"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered
     assert '<th scope="col">Where to start</th>' in rendered
@@ -653,6 +653,175 @@ def test_codex_source_guide_meets_content_contract(settings, client):
     assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
     sitemap = client.get("/sitemap.xml").content.decode()
     assert f"<loc>{expected_url}</loc>" in sitemap
+
+
+def test_citation_check_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    path = Path(__file__).parent / "posts" / "stop-ai-inventing-citations.md"
+    post = load_blog_post(path, content_dir=path.parent)
+    schema = blog_post_schema(post)
+    expected_url = "https://citeguild.com/blog/stop-ai-inventing-citations"
+
+    assert len(post.description) <= 155
+    assert len(post.content.split()) >= 1500
+    assert post.content.count("](/") >= 3
+    assert post.canonical_url == expected_url
+    assert {item["@type"] for item in schema["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    # Field names must match the CLI's v1 JSON search response.
+    assert "jq '[.results[] | {url: .canonical_url, title, found_via: \"citeguild\"}]'" in (
+        post.content
+    )
+    # A check that could not run is never reported as a pass.
+    assert "`UNCHECKED` blocks publishing on purpose" in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    response = client.get(post_path)
+    assert response.status_code == 200
+    rendered = response.content.decode()
+    assert f'<link rel="canonical" href="{expected_url}"' in rendered
+    assert '<meta name="robots" content="index, follow"' in rendered
+    for anchor_id in ("three-records", "pre-publish-check", "reading-results", "limits"):
+        assert f'id="{anchor_id}"' in rendered
+
+    guide = client.get(reverse("blog_post", kwargs={"slug": "find-sources-ai-writing"}))
+    assert f'href="{post_path}#pre-publish-check"' in guide.content.decode()
+    assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
+    sitemap = client.get("/sitemap.xml").content.decode()
+    assert f"<loc>{expected_url}</loc>" in sitemap
+
+
+def test_published_citation_check_script_blocks_invented_and_drifted_citations(tmp_path):
+    """Run the exact script printed in the guide against local pages."""
+    import gzip
+    import re
+    import subprocess
+    import sys
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    post = (Path(__file__).parent / "posts" / "stop-ai-inventing-citations.md").read_text()
+    script = re.search(r"```python\n(.*?)```", post, re.S).group(1)
+    (tmp_path / "check_citations.py").write_text(script)
+
+    pages = {
+        "/guide": (
+            "text/html; charset=utf-8",
+            "<html><head><script>var x = 'only inside a script';</script></head><body>"
+            "<p>Python 3.12 brings an  estimated 5% overall\n performance improvement.</p>"
+            "<p>We stopped losing retries &mdash; after the \u201cmigration\u201d.</p>"
+            "</body></html>",
+            False,
+        ),
+        "/zipped": (
+            "text/html",
+            "<html><body><article>Teams that write the claim first search less."
+            "</article></body></html>",
+            True,
+        ),
+        "/report.pdf": ("application/pdf", "%PDF-1.4", False),
+    }
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path not in pages:
+                self.send_error(404)
+                return
+            content_type, body, compressed = pages[self.path]
+            data = gzip.compress(body.encode()) if compressed else body.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            if compressed:
+                self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+
+    def run(draft, sources, evidence):
+        (tmp_path / "draft.md").write_text(draft)
+        (tmp_path / "sources.json").write_text(json.dumps(sources))
+        (tmp_path / "evidence.json").write_text(json.dumps(evidence))
+        return subprocess.run(
+            [sys.executable, "-I", "check_citations.py"]
+            + ["draft.md", "sources.json", "evidence.json"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+
+    try:
+        sources = [{"url": f"{base}{p}"} for p in ("/guide", "/zipped", "/missing", "/report.pdf")]
+        good_rows = [
+            {
+                "claim": "Python 3.12 is about 5% faster",
+                "url": f"{base}/guide",
+                "passage": "Python 3.12 brings an estimated 5% overall performance improvement",
+            },
+            {
+                "claim": "Moving the queue stopped lost retries",
+                "url": f"{base}/guide/",
+                "passage": 'stopped losing retries - after the "migration"',
+            },
+            {
+                "claim": "Writing the claim first saves searching",
+                "url": f"{base}/zipped",
+                "passage": "Teams that write the claim first search less.",
+            },
+        ]
+        passing = run(
+            f"[5% faster]({base}/guide#perf) and <{base}/zipped> and "
+            f'<a href="{base}/guide">html</a>',
+            sources,
+            good_rows,
+        )
+        assert passing.returncode == 0, passing.stdout + passing.stderr
+        assert passing.stdout.count("OK ") == 3
+
+        failing = run(
+            "\n".join(
+                [
+                    f"[25% faster]({base}/guide)",
+                    "[a study](https://example.org/invented-study)",
+                    f"[gone]({base}/missing)",
+                    f"[pdf]({base}/report.pdf)",
+                ]
+            ),
+            sources,
+            [
+                {
+                    "claim": "Python 3.12 is 25% faster",
+                    "url": f"{base}/guide",
+                    "passage": "Python 3.12 brings an estimated 5% overall performance improvement",
+                },
+                {"claim": "hidden", "url": f"{base}/guide", "passage": "only inside a script"},
+                {"claim": "gone", "url": f"{base}/missing", "passage": "x"},
+                {"claim": "pdf", "url": f"{base}/report.pdf", "passage": "x"},
+            ],
+        )
+    finally:
+        server.shutdown()
+
+    out = failing.stdout
+    assert failing.returncode == 1
+    assert "claim numbers ['25%'] not in passage" in out
+    assert "passage not on page for: hidden" in out
+    assert "https://example.org/invented-study: cited but never retrieved in this run" in out
+    assert f"FAIL {base}/missing: HTTP 404" in out
+    assert f"UNCHECKED {base}/report.pdf: not an HTML page" in out
+    assert "OK " not in out
 
 
 def post_schema_json(post):
