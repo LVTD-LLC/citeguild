@@ -472,7 +472,7 @@ def test_source_selection_guide_renders_indexable_metadata(settings, client, sit
     assert article["url"] == expected_url
     assert article["mainEntityOfPage"]["@id"] == expected_url
     assert article["datePublished"].startswith("2026-10-10")
-    assert article["dateModified"].startswith("2026-12-14")
+    assert article["dateModified"].startswith("2026-12-15")
     assert 'id="choose-search-route"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered
     assert '<th scope="col">Where to start</th>' in rendered
@@ -822,6 +822,137 @@ def test_published_citation_check_script_blocks_invented_and_drifted_citations(t
     assert f"FAIL {base}/missing: HTTP 404" in out
     assert f"UNCHECKED {base}/report.pdf: not an HTML page" in out
     assert "OK " not in out
+
+
+def test_outbound_link_policy_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    path = Path(__file__).parent / "posts" / "outbound-links-ai-writing.md"
+    post = load_blog_post(path, content_dir=path.parent)
+    schema = blog_post_schema(post)
+    expected_url = "https://citeguild.com/blog/outbound-links-ai-writing"
+
+    assert len(post.description) <= 155
+    assert len(post.content.split()) >= 1500
+    assert post.content.count("](/") >= 3
+    assert post.canonical_url == expected_url
+    assert {item["@type"] for item in schema["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    # Quotes must match Google's link documentation checked on 2026-12-15.
+    assert '"no magical ideal number of links a given page should contain."' in post.content
+    assert '"only when you don\'t trust the source, and not for every external link."' in (
+        post.content
+    )
+    # The published script's tracking list must cover the parameters CiteGuild strips.
+    from apps.core.projects import OUTBOUND_TRACKING_QUERY_PARAMETERS
+
+    for key in OUTBOUND_TRACKING_QUERY_PARAMETERS:
+        assert key.startswith("utm_") or f'"{key}"' in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    response = client.get(post_path)
+    assert response.status_code == 200
+    rendered = response.content.decode()
+    assert f'<link rel="canonical" href="{expected_url}"' in rendered
+    assert '<meta name="robots" content="index, follow"' in rendered
+    for anchor_id in ("when-to-link", "rel-values", "agent-policy", "link-check"):
+        assert f'id="{anchor_id}"' in rendered
+    # The whole script must render inside one code block.
+    assert "FENCES = (&quot;`&quot; * 3" in rendered or 'FENCES = ("`" * 3' in rendered
+
+    guide = client.get(reverse("blog_post", kwargs={"slug": "find-sources-ai-writing"}))
+    assert f'href="{post_path}#agent-policy"' in guide.content.decode()
+    checker = client.get(reverse("blog_post", kwargs={"slug": "stop-ai-inventing-citations"}))
+    assert f'href="{post_path}#link-check"' in checker.content.decode()
+    assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
+    sitemap = client.get("/sitemap.xml").content.decode()
+    assert f"<loc>{expected_url}</loc>" in sitemap
+
+
+def test_published_link_check_script_flags_weak_links(tmp_path):
+    """Run the exact script printed in the guide against sample drafts."""
+    import re
+    import subprocess
+    import sys
+
+    path = Path(__file__).parent / "posts" / "outbound-links-ai-writing.md"
+    post = path.read_text()
+    script = re.search(r"```python\n(.*?)```", post, re.S).group(1)
+    (tmp_path / "check_links.py").write_text(script)
+
+    def run(draft, *extra):
+        (tmp_path / "draft.md").write_text(draft)
+        return subprocess.run(
+            [sys.executable, "-I", "check_links.py", "draft.md", *extra],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+
+    fence = "`" * 3
+    failing = run(
+        "\n".join(
+            [
+                "For more, [click here](https://example.com/guide).",
+                "See <https://example.org/report>.",
+                "We use [Acme](https://acme.example/) for this.",
+                "Acme [pricing page](https://acme.example/pricing?utm_source=x&gclid=1).",
+                "[first source](https://a.example/1) [second source](https://a.example/2)",
+                "[](https://empty.example/x)",
+                '<a href="https://b.example/report">read more</a>',
+                "[Old benchmark results](http://old.example/bench) and "
+                "[old benchmark again](http://old.example/bench#table).",
+                "Named in a list: [Acme](https://acme.example/) <!-- link-ok -->",
+                "Inline `[click here](https://ignored.example/x)` is code.",
+                fence,
+                "[here](https://ignored.example/y)",
+                fence,
+                "![chart](https://img.example/a.png)",
+                "[home](https://www.oursite.example/) and [our guide](/blog/x).",
+            ]
+        ),
+        "--site",
+        "oursite.example",
+    )
+    out = failing.stdout
+    assert failing.returncode == 1, out + failing.stderr
+    assert "https://example.com/guide: generic link text 'click here'" in out
+    assert "https://example.org/report: the URL is the link text" in out
+    assert "line 3: https://acme.example/: links a homepage" in out
+    assert "remove tracking parameters" in out
+    assert "line 5: https://a.example/2: chained to the previous link" in out
+    assert "https://b.example/report: generic link text 'read more'" in out
+    assert "https://empty.example/x: empty link text" in out
+    assert "NOTE line 8: http://old.example/bench: plain http" in out
+    assert "http://old.example/bench: linked 2 times" in out
+    assert "ignored.example" not in out
+    assert "img.example" not in out
+    assert "oursite.example" not in out
+    assert "line 9" not in out
+    assert "The count is not a target." in out
+
+    passing = run(
+        "Google's [anchor text guidance](https://developers.google.com/search/docs/"
+        "crawling-indexing/links-crawlable#write-good-anchor-text) asks for descriptive links.",
+    )
+    assert passing.returncode == 0, passing.stdout + passing.stderr
+    assert "To fix: 0." in passing.stdout
+
+    # The guide follows its own policy.
+    (tmp_path / "guide.md").write_text(post)
+    own = subprocess.run(
+        [sys.executable, "-I", "check_links.py", "guide.md", "--site", "citeguild.com"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert own.returncode == 0, own.stdout
 
 
 def post_schema_json(post):

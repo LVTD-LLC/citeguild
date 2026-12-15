@@ -1,3 +1,7 @@
+## 2026-12-15
+
+- Publish an outbound link policy for AI writing agents: link only where a sentence needs support, cite the page that supports it rather than a homepage, write anchor text that names the destination, choose `rel` values by relationship (none for editorial citations, `sponsored` for paid or affiliate links, `ugc` for user links, `nofollow` only for untrusted pages) and avoid the link patterns in Google's spam policies. Includes a copyable agent policy block and a standard-library `check_links.py` that flags generic or URL anchor text, empty and chained links, homepage citations and tracking parameters in a Markdown draft, and reports the link count without treating it as a target. Tests run the exact published script. Link it from the source-selection guide and the citation-check guide.
+
 ## 2026-12-14
 
 - Publish a guide to stopping AI writing agents from inventing citations: keep a `sources.json` of what the agent actually retrieved, write an evidence row with a copied passage for every link, add a no-source agent rule, and run a copyable standard-library `check_citations.py` that blocks links never retrieved, missing evidence rows, 404s, passages not on the live page and claim numbers the passage does not contain, while reporting pages it could not check as unchecked rather than passed. Tests run the exact published script against local pages. Link it from the review section of the source-selection guide.
