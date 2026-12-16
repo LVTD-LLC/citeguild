@@ -1,3 +1,7 @@
+## 2026-12-16
+
+- Retry a member-article search once when the vector index times out or drops the connection, instead of returning `search_index_unavailable` on the first slow query. In production, a vector query that had to read from disk took 2–9 seconds against a 5-second client timeout, while the same query a moment later took milliseconds; over the previous 45 days, 42 of 134 MCP searches failed this way, mostly the first search after a quiet period. HTTP error responses and index contract failures are still not retried, and the retry is bounded to one extra attempt.
+
 ## 2026-12-15
 
 - Publish an outbound link policy for AI writing agents: link only where a sentence needs support, cite the page that supports it rather than a homepage, write anchor text that names the destination, choose `rel` values by relationship (none for editorial citations, `sponsored` for paid or affiliate links, `ugc` for user links, `nofollow` only for untrusted pages) and avoid the link patterns in Google's spam policies. Includes a copyable agent policy block and a standard-library `check_links.py` that flags generic or URL anchor text, empty and chained links, homepage citations and tracking parameters in a Markdown draft, and reports the link count without treating it as a target. Tests run the exact published script. Link it from the source-selection guide and the citation-check guide.
