@@ -18,7 +18,7 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.db.models import Q
 from qdrant_client import QdrantClient
-from qdrant_client.http.exceptions import ApiException
+from qdrant_client.http.exceptions import ApiException, ResponseHandlingException
 
 from apps.core.article_embeddings import (
     EmbeddingClient,
@@ -38,6 +38,11 @@ MAX_QUERY_CHARS = 8_000
 MAX_SEARCH_LIMIT = 50
 MAX_EXCLUDED_DOMAINS = 20
 MAX_EXCERPT_CHARS = 320
+# A vector query that misses the host page cache can exceed the Qdrant client
+# timeout; Qdrant still finishes it, so one immediate retry is usually warm.
+# Only transport failures (timeouts, dropped connections) are retried, never
+# HTTP error responses or contract failures.
+SEARCH_INDEX_TRANSPORT_RETRIES = 1
 SEARCH_METRICS = Counter()
 
 _DOMAIN_RE = re.compile(
@@ -240,6 +245,29 @@ class SearchService:
             source_function="SearchService.search",
         )
 
+    def _semantic_search_with_retry(self, vector: list[float], **kwargs):
+        for attempt in range(SEARCH_INDEX_TRANSPORT_RETRIES + 1):
+            try:
+                return semantic_search(vector, client=self.qdrant_client, **kwargs)
+            except QdrantContractError as error:
+                raise SearchError("search_index_invalid") from error
+            except ResponseHandlingException as error:
+                if attempt < SEARCH_INDEX_TRANSPORT_RETRIES:
+                    SEARCH_METRICS["index_transport_retry"] += 1
+                    logger.warning(
+                        "search.index_transport_retry",
+                        extra={
+                            "event.name": "search.index_transport_retry",
+                            "search.attempt": attempt + 1,
+                            "error.type": type(error.source).__name__,
+                        },
+                    )
+                    continue
+                raise SearchError("search_index_unavailable", retryable=True) from error
+            except (ApiException, ImproperlyConfigured) as error:
+                raise SearchError("search_index_unavailable", retryable=True) from error
+        raise SearchError("search_index_unavailable", retryable=True)
+
     def search(
         self,
         *,
@@ -306,19 +334,13 @@ class SearchService:
             ):
                 raise SearchError("query_embedding_invalid")
 
-            try:
-                hits = semantic_search(
-                    vector,
-                    authorized_project_uuids=project_uuids,
-                    language=normalized_language,
-                    excluded_site_hosts=normalized_exclusions,
-                    limit=limit,
-                    client=self.qdrant_client,
-                )
-            except QdrantContractError as error:
-                raise SearchError("search_index_invalid") from error
-            except (ApiException, ImproperlyConfigured) as error:
-                raise SearchError("search_index_unavailable", retryable=True) from error
+            hits = self._semantic_search_with_retry(
+                vector,
+                authorized_project_uuids=project_uuids,
+                language=normalized_language,
+                excluded_site_hosts=normalized_exclusions,
+                limit=limit,
+            )
 
             results = tuple(
                 SearchResult(

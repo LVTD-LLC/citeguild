@@ -330,3 +330,71 @@ def test_search_index_failures_have_stable_retry_classification(
         "search_index_unavailable",
         True,
     )
+
+
+@pytest.mark.django_db
+def test_search_retries_one_index_transport_timeout(profile, search_client, monkeypatch):
+    from qdrant_client.http.exceptions import ResponseHandlingException
+
+    from apps.search.service import SEARCH_METRICS, SearchService
+
+    create_project(profile, "cold-index.example")
+    service = SearchService(
+        embedding_client=FakeQueryEmbedder(vector=[1.0, 0.0, 0.0]),
+        qdrant_client=search_client,
+    )
+    calls = []
+
+    def cold_then_warm(*_args, **_kwargs):
+        calls.append(_kwargs["client"])
+        if len(calls) == 1:
+            raise ResponseHandlingException(TimeoutError("timed out"))
+        return []
+
+    retries_before = SEARCH_METRICS["index_transport_retry"]
+    monkeypatch.setattr("apps.search.service.semantic_search", cold_then_warm)
+    response = service.search(profile=profile, query="valid query")
+
+    assert response.results == ()
+    assert calls == [search_client, search_client]
+    assert SEARCH_METRICS["index_transport_retry"] == retries_before + 1
+
+
+@pytest.mark.django_db
+def test_search_index_retry_is_bounded_and_skips_http_errors(profile, search_client, monkeypatch):
+    from qdrant_client.http.exceptions import (
+        ResponseHandlingException,
+        UnexpectedResponse,
+    )
+
+    from apps.search.service import SearchError, SearchService
+
+    create_project(profile, "unavailable-index.example")
+    service = SearchService(
+        embedding_client=FakeQueryEmbedder(vector=[1.0, 0.0, 0.0]),
+        qdrant_client=search_client,
+    )
+
+    transport_calls = []
+
+    def always_times_out(*_args, **_kwargs):
+        transport_calls.append(1)
+        raise ResponseHandlingException(TimeoutError("timed out"))
+
+    monkeypatch.setattr("apps.search.service.semantic_search", always_times_out)
+    with pytest.raises(SearchError) as raised:
+        service.search(profile=profile, query="valid query")
+    assert (raised.value.code, raised.value.retryable) == ("search_index_unavailable", True)
+    assert len(transport_calls) == 2
+
+    http_calls = []
+
+    def server_error(*_args, **_kwargs):
+        http_calls.append(1)
+        raise UnexpectedResponse(503, "Service Unavailable", b"{}", {})
+
+    monkeypatch.setattr("apps.search.service.semantic_search", server_error)
+    with pytest.raises(SearchError) as raised:
+        service.search(profile=profile, query="valid query")
+    assert (raised.value.code, raised.value.retryable) == ("search_index_unavailable", True)
+    assert len(http_calls) == 1
