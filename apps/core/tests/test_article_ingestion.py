@@ -422,3 +422,44 @@ def test_owner_repository_cannot_cross_tenant_boundaries(profile):
 
     assert ArticleRepository.for_owner(profile).get(uuid=article.uuid) == article
     assert not ArticleRepository.for_owner(other_user.profile).filter(uuid=article.uuid).exists()
+
+
+@pytest.mark.django_db
+def test_prune_links_only_after_two_distinct_inventories(profile):
+    from apps.core.crawl_jobs import _finalize_sync
+    from apps.core.network_graph import DetectedNetworkLinkService
+    from apps.core.sitemap_details import SitemapDetailsService
+
+    project = create_project(profile)
+    other = create_project(profile, "other.example")
+    first, [work] = create_sync(project, "a", "https://example.com/post")
+    extraction_for(
+        work, links=({"url": "https://other.example/post"}, {"url": "https://external.example/"})
+    )
+    removed = ArticleIngestionService.ingest(work=work)
+    _, [other_work] = create_sync(other, "b", "https://other.example/post")
+    extraction_for(other_work, links=({"url": "https://example.com/post"},))
+    kept = ArticleIngestionService.ingest(work=other_work)
+    for article in [removed, kept]:
+        article.state = ArticleStates.ACTIVE
+        article.is_active = True
+        article.save()
+    DetectedNetworkLinkService.reconcile_article(removed)
+    first.state = ProjectSyncStates.SUCCEEDED
+    first.save()
+    project.active_article_count = 1
+    project.save(update_fields=["active_article_count"])
+    missing, _ = create_sync(project, "missing")
+    _finalize_sync(missing.uuid)
+    _finalize_sync(missing.uuid)
+    assert removed.detected_links_given.get().is_active
+    assert removed.detected_links_received.get().is_active
+    confirmed, _ = create_sync(project, "confirmed")
+    _finalize_sync(confirmed.uuid)
+    assert not removed.outbound_links.filter(is_active=True).exists()
+    assert not removed.detected_links_given.get().is_active
+    assert not removed.detected_links_received.get().is_active
+    assert not SitemapDetailsService._links_given(project).exists()
+    assert not SitemapDetailsService._links_received(project).exists()
+    project.refresh_from_db()
+    assert project.active_article_count == 0

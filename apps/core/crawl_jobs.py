@@ -899,7 +899,7 @@ def _refresh_sync_counts(sync_uuid) -> None:
 def _finalize_sync(sync_uuid) -> str:
     with transaction.atomic():
         sync_request = ProjectSyncRequest.objects.select_for_update().get(uuid=sync_uuid)
-        if sync_request.state == ProjectSyncStates.CANCELLED:
+        if sync_request.state != ProjectSyncStates.RUNNING:
             return sync_request.state
         if not hasattr(sync_request, "sitemap_inventory"):
             return sync_request.state
@@ -919,6 +919,7 @@ def _finalize_sync(sync_uuid) -> str:
         sync_request.save(update_fields=["state", "completed_at", "broker_task_id", "updated_at"])
         project = Project.objects.select_for_update().get(pk=sync_request.project_id)
         ArticleLifecycleService.reconcile_sitemap(sync_request=sync_request)
+        project.refresh_from_db(fields=["article_count", "active_article_count"])
         project.last_sync_uuid = sync_request.uuid
         project.last_sync_at = sync_request.completed_at
         project.current_sync_uuid = None
@@ -939,7 +940,9 @@ def recover_crawl_jobs() -> dict[str, int]:
     """Requeue due/stale durable work after broker loss or worker restarts."""
     now = timezone.now()
     cutoff = now - timedelta(seconds=settings.CRAWL_STALE_AFTER_SECONDS)
+    # Once dispatched, page leases govern recovery, not the age of the sitemap.
     stale_syncs = ProjectSyncRequest.objects.filter(
+        total_count=0,
         state=ProjectSyncStates.RUNNING,
         started_at__lt=cutoff,
     ).update(

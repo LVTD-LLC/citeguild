@@ -27,20 +27,16 @@ from apps.core.projects import normalize_sitemap_url
 class DetectedNetworkLinkService:
     @staticmethod
     def _track_transition(edge: DetectedNetworkLink, event_name: str, *, occurred_at) -> None:
-        source_project = Project.objects.only("uuid", "owner_id").get(
-            pk=edge.source_article.project_id
-        )
-        target_project = Project.objects.only("uuid", "owner_id").get(pk=edge.target_project_id)
-        for owner_id, site_id, direction in (
-            (source_project.owner_id, source_project.uuid, "given"),
-            (target_project.owner_id, target_project.uuid, "received"),
+        for project, direction in (
+            (edge.source_article.project, "given"),
+            (edge.target_project, "received"),
         ):
             track_funnel_event(
-                Profile.objects.get(pk=owner_id),
+                project.owner,
                 event_name,
                 {
                     "direction": direction,
-                    "site_id": str(site_id),
+                    "site_id": str(project.uuid),
                     "matched_page": edge.target_article_id is not None,
                     "active": edge.is_active,
                 },
@@ -175,6 +171,30 @@ class DetectedNetworkLinkService:
         elif was_active and not active:
             cls._track_transition(edge, CITATION_REMOVED, occurred_at=now)
         return edge
+
+    @classmethod
+    def retire_articles(cls, article_ids, *, now) -> None:
+        """Inside the lifecycle transaction, retire both directions without re-resolving URLs."""
+        OutboundLinkObservation.objects.filter(
+            source_article_id__in=article_ids, is_active=True
+        ).update(is_active=False, inactive_at=now, updated_at=now)
+        # Keep the observation on a surviving source: the target may return.
+        edges = list(
+            DetectedNetworkLink.objects.select_for_update(of=("self",))
+            .select_related("source_article__project__owner", "target_project__owner")
+            .defer("source_article__content")
+            .filter(
+                Q(source_article_id__in=article_ids) | Q(target_article_id__in=article_ids),
+                is_active=True,
+            )
+            .order_by("pk")
+        )
+        DetectedNetworkLink.objects.filter(pk__in=[edge.pk for edge in edges]).update(
+            is_active=False, inactive_at=now, updated_at=now
+        )
+        for edge in edges:
+            edge.is_active = False
+            cls._track_transition(edge, CITATION_REMOVED, occurred_at=now)
 
     @classmethod
     def reconcile_article(cls, article: Article, *, now=None) -> None:

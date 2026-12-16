@@ -78,7 +78,7 @@ class SitemapDetailsService:
 
     @staticmethod
     def _cross_site_links():
-        return DetectedNetworkLink.objects.exclude(
+        return DetectedNetworkLink.objects.filter(is_active=True).exclude(
             source_article__project_id=F("target_project_id")
         )
 
@@ -103,7 +103,7 @@ class SitemapDetailsService:
     @staticmethod
     def _article_counts(project: Project) -> dict[str, int]:
         return Article.objects.filter(project=project).aggregate(
-            total=Count("id"),
+            total=Count("id", filter=~Q(inactivity_reason="sitemap_removed")),
             searchable=Count("id", filter=Q(is_active=True)),
             waiting=Count("id", filter=Q(state=ArticleStates.DISCOVERED)),
             inactive=Count("id", filter=Q(state=ArticleStates.INACTIVE)),

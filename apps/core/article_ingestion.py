@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+from itertools import batched
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -332,18 +333,18 @@ class ArticleLifecycleService:
     def _queue_deactivations(article_uuids) -> None:
         if not article_uuids:
             return
-        from apps.search.qdrant import queue_article_deactivation
+        from apps.search.qdrant import queue_article_removals
 
         def queue_articles():
-            for value in article_uuids:
+            for batch in batched(article_uuids, 400, strict=False):
                 try:
-                    queue_article_deactivation(value)
+                    queue_article_removals(batch)
                 except Exception:
                     # PostgreSQL has already made the page unsearchable; the
                     # collection rebuild is the durable repair path.
                     logger.exception(
                         "article.deactivation_enqueue_failed",
-                        extra={"article_uuid": str(value)},
+                        extra={"article_count": len(batch)},
                     )
 
         transaction.on_commit(queue_articles)
@@ -392,22 +393,37 @@ class ArticleLifecycleService:
         stale_articles = (
             Article.objects.select_for_update()
             .filter(project=project)
-            .exclude(state=ArticleStates.INACTIVE)
+            .filter(
+                pk__in=ArticleSourceURL.objects.filter(
+                    project=project,
+                    consecutive_missing_syncs__gte=cls.SITEMAP_ABSENCE_THRESHOLD,
+                    is_active=False,
+                ).values("article_id")
+            )
+            .exclude(inactivity_reason="sitemap_removed")
             .exclude(pk__in=source_backed)
-        )
-        stale_article_uuids = list(stale_articles.values_list("uuid", flat=True))
-        stale_articles.update(
-            state=ArticleStates.INACTIVE,
-            is_active=False,
-            inactivity_reason="sitemap_removed",
-            inactive_at=now,
         )
         from apps.core.network_graph import DetectedNetworkLinkService
 
-        for stale_article in Article.objects.filter(uuid__in=stale_article_uuids):
-            DetectedNetworkLinkService.reconcile_article(stale_article, now=now)
+        # Repair observations left active by previous per-article cleanup runs.
+        OutboundLinkObservation.objects.filter(
+            source_article__project=project,
+            source_article__inactivity_reason="sitemap_removed",
+            is_active=True,
+        ).update(is_active=False, inactive_at=now, updated_at=now)
+        stale = list(stale_articles.order_by("pk").values_list("pk", "uuid"))
+        for batch in batched(stale, 400, strict=False):
+            ids = [pk for pk, _ in batch]
+            Article.objects.filter(pk__in=ids).update(
+                state=ArticleStates.INACTIVE,
+                is_active=False,
+                inactivity_reason="sitemap_removed",
+                inactive_at=now,
+                updated_at=now,
+            )
+            DetectedNetworkLinkService.retire_articles(ids, now=now)
         _refresh_project_counts(project)
-        cls._queue_deactivations(stale_article_uuids)
+        cls._queue_deactivations([uuid for _, uuid in stale])
 
     @classmethod
     @transaction.atomic

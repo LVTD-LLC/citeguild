@@ -923,3 +923,17 @@ def test_recovery_schedule_is_named_and_idempotent(monkeypatch, schedules_only):
     assert snapshots.func == "apps.core.metric_history.capture_daily_metrics"
     assert snapshots.schedule_type == Schedule.HOURLY
     assert snapshots.repeats == -1
+
+
+@pytest.mark.django_db
+def test_recovery_finalizes_old_dispatched_inventory_without_reparsing(sync_request):
+    work = _page_work(sync_request)
+    work.state = PageCrawlStates.SUCCEEDED
+    work.save()
+    sync_request.started_at = timezone.now() - timedelta(days=2)
+    sync_request.total_count = 1
+    sync_request.save()
+    result = recover_crawl_jobs()
+    sync_request.refresh_from_db()
+    assert result["stale_syncs"] == 0
+    assert sync_request.state == ProjectSyncStates.SUCCEEDED
