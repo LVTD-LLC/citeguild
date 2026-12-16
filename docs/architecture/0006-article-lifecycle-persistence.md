@@ -32,3 +32,12 @@ inactive and reappearance reuses it. Target resolution is an internal corpus
 operation. Caller-facing repositories always derive article scope from the
 authenticated profile through `Project.owner`; caller-supplied tenant IDs are
 not accepted.
+
+## 2026-12-16 retention amendment
+
+The stable identity guarantee for sitemap removals lasts 30 days. An hourly
+worker locks the project and rechecks the promoted, completed inventory (at
+most 72 hours old), source aliases and article state before purging in bounded
+transactions. Vector deletion precedes database deletion so failures can retry.
+Keep immutable sitemap inventories, work status and aggregate snapshots.
+If a page returns after purge it receives a new identity.

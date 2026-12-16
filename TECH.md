@@ -72,8 +72,9 @@ public-safe retrieval contract and must not grant management/content access.
 6. Upsert one whole-article vector with a stable point ID and the minimum
    metadata required for filtering and result display.
 7. Reconcile approximately daily. New pages are indexed; removed or confirmed
-   unavailable pages become inactive in PostgreSQL and Qdrant search without
-   erasing history; returning pages can reactivate.
+   unavailable pages become inactive in PostgreSQL and Qdrant search. An hourly
+   sweep purges confirmed sitemap removals after 30 days; before then a
+   returning page can reactivate.
 
 Retries must be idempotent. Partial failure must not publish a vector detached
 from authorized, active PostgreSQL state.

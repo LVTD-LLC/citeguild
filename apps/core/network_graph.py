@@ -86,6 +86,22 @@ class DetectedNetworkLinkService:
         )
 
     @classmethod
+    def _network_destination(cls, observation):
+        url = observation.normalized_destination_url
+        resolved = cls.resolve_destination(url)
+        if resolved is None:
+            return None
+        project, article = resolved
+        # A purged URL must not come back as a host-only citation on recrawl.
+        if (
+            article is None
+            and project.pk != observation.source_article.project_id
+            and project.inventories.filter(candidates__normalized_url=url).exists()
+        ):
+            return None
+        return resolved
+
+    @classmethod
     @transaction.atomic
     def reconcile_observation(
         cls,
@@ -99,7 +115,7 @@ class DetectedNetworkLinkService:
             .select_related("source_article__project")
             .get(pk=observation.pk)
         )
-        resolved = cls.resolve_destination(observation.normalized_destination_url)
+        resolved = cls._network_destination(observation)
         existing = (
             DetectedNetworkLink.objects.select_for_update().filter(observation=observation).first()
         )

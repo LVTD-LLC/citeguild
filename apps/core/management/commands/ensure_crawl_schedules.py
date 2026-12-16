@@ -66,6 +66,14 @@ class Command(BaseCommand):
                 "repeats": -1,
             },
         )
+        Schedule.objects.update_or_create(
+            name="citeguild-retired-page-purge",
+            defaults={
+                "func": "apps.core.article_retention.purge_retired_pages",
+                "schedule_type": Schedule.HOURLY,
+                "repeats": -1,
+            },
+        )
         if options["schedules_only"]:
             self.stdout.write(
                 self.style.SUCCESS("Worker schedules ensured; sweeps run on cadence.")
