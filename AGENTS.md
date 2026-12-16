@@ -35,7 +35,8 @@ tested, and aligned with the MVP contract below.
   a source helps the reader. Never promise, force, or automatically insert a
   backlink.
 - Reconcile active sitemaps approximately daily. Mark removed or confirmed
-  unavailable articles inactive; preserve article and relationship history.
+  unavailable articles inactive; purge confirmed sitemap removals and related
+  links after the 30-day recovery period described in PRODUCT.md.
 - Record observed member-to-member links as detected citations. Do not claim
   that CiteGuild caused or guaranteed them.
 - MCP is the preferred Codex/Claude Code surface, CLI is preferred for

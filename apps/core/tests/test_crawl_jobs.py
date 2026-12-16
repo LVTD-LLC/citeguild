@@ -907,7 +907,11 @@ def test_recovery_schedule_is_named_and_idempotent(monkeypatch, schedules_only):
     call_command("ensure_crawl_schedules", schedules_only=schedules_only)
 
     assert len(sweeps) == (0 if schedules_only else 8)
-    assert Schedule.objects.count() == 5
+    assert Schedule.objects.count() == 6
+    purge = Schedule.objects.get(name="citeguild-retired-page-purge")
+    assert purge.func == "apps.core.article_retention.purge_retired_pages"
+    assert purge.schedule_type == Schedule.HOURLY
+    assert purge.repeats == -1
 
     schedule = Schedule.objects.get(name="citeguild-crawl-recovery")
     assert schedule.func == "apps.core.crawl_jobs.recover_crawl_jobs"

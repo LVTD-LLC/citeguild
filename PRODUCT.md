@@ -54,7 +54,7 @@ useful sources; it does not buy, require, or guarantee a link.
    judge usefulness; the caller chooses whether to cite one.
 7. Approximately daily reconciliation discovers new URLs, refreshes changed or
    stale pages, and marks disappeared or confirmed unavailable pages inactive
-   without deleting history.
+   with a 30-day recovery window for confirmed sitemap removals.
 8. Crawling observes outbound links. Cross-site member-to-member relationships
    are stored as detected citations with source, target, anchor, first/last
    seen, and active state. External and same-site links do not count as network
@@ -118,7 +118,10 @@ whether customers pay to submit a sitemap.
 - Optimize for reader usefulness and factual fit, not forced link volume.
 - Label observed links as detected citations; never attribute causation without
   an explicit future signal.
-- Preserve historical records when content becomes inactive.
+- After 30 days continuously retired for sitemap removal, purge the article,
+  aliases, embeddings, linked crawl payloads and relationships only after a
+  fresh sitemap confirms absence. Retain sync inventories and aggregate
+  snapshots. Other inactivity reasons do not trigger this purge.
 - Treat corpus quality, hostile content, weak retrieval, passive supply, and
   unlimited-account economics as first-order risks.
 - Any proposal that changes pricing, scope, embedding granularity, data
