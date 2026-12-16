@@ -427,10 +427,40 @@ def queue_article_index(article_uuid) -> str | None:
     )
 
 
+@transaction.atomic
+def remove_inactive_points(article_uuids: list[str]) -> int:
+    """Never let delayed cleanup deactivate a page that has since returned."""
+    points = [
+        str(point)
+        for point in ARTICLE_OBJECTS.select_for_update()
+        .filter(uuid__in=article_uuids, state=ArticleStates.INACTIVE, is_active=False)
+        .order_by("pk")
+        .values_list("qdrant_point_id", flat=True)
+    ]
+    if points:
+        client = get_qdrant_client()
+        if client.collection_exists(settings.QDRANT_COLLECTION):
+            client.delete(
+                collection_name=settings.QDRANT_COLLECTION,
+                points_selector=models.PointIdsList(points=points),
+                wait=True,
+            )
+    return len(points)
+
+
+def queue_article_removals(article_uuids) -> str | None:
+    if not settings.CITEGUILD_INDEXING_ENABLED:
+        return None
+    return async_task(
+        "apps.search.qdrant.remove_inactive_points",
+        [str(value) for value in article_uuids],
+        group="article-cleanup",
+    )
+
+
 def remove_article_point(article_uuid: str) -> str:
-    article = ARTICLE_OBJECTS.get(uuid=article_uuid)
-    deactivate_article(article=article)
-    return str(article.uuid)
+    remove_inactive_points([article_uuid])
+    return article_uuid
 
 
 def queue_article_deactivation(article_uuid) -> str | None:

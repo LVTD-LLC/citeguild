@@ -430,3 +430,29 @@ def test_rebuild_indexes_eligible_articles_and_removes_stale_points(profile):
     assert result.removed == 1
     assert client.retrieve("test-articles", ids=[stale_id]) == []
     assert len(client.retrieve("test-articles", ids=[str(article.qdrant_point_id)])) == 1
+
+
+@pytest.mark.django_db
+def test_late_vector_cleanup_skips_returned_article(profile):
+    from apps.search.qdrant import remove_article_point
+
+    article = create_article(profile)
+    with patch("apps.search.qdrant.get_qdrant_client") as client:
+        remove_article_point(str(article.uuid))
+        client.assert_not_called()
+    article.refresh_from_db()
+    assert article.state == ArticleStates.DISCOVERED
+
+
+@pytest.mark.django_db
+def test_cleanup_removes_only_inactive_points(profile):
+    from apps.search.qdrant import remove_inactive_points
+
+    article = create_article(profile)
+    article.state = ArticleStates.INACTIVE
+    article.save()
+    with patch("apps.search.qdrant.get_qdrant_client") as client:
+        assert remove_inactive_points([str(article.uuid)]) == 1
+        delete = client.return_value.delete
+        delete.assert_called_once()
+        assert delete.call_args.kwargs["points_selector"].points == [str(article.qdrant_point_id)]
