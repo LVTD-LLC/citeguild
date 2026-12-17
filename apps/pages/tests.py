@@ -110,7 +110,7 @@ def test_saas_link_building_page_meets_use_case_contract(client, settings):
     graph = {item["@type"]: item for item in schema["@graph"]}
     assert set(graph) == {"SoftwareApplication", "BreadcrumbList", "FAQPage"}
     assert graph["SoftwareApplication"]["url"].endswith("/for/saas-link-building")
-    assert len(graph["FAQPage"]["mainEntity"]) == 6
+    assert len(graph["FAQPage"]["mainEntity"]) == 7
 
 
 def test_saas_source_example_has_matching_free_membership_and_content_dates(client, settings):
@@ -158,8 +158,21 @@ def test_saas_source_example_has_matching_free_membership_and_content_dates(clie
     assert f'href="{writer_guide}#search-with-an-agent"' in content
     assert "https://ghost.org/help/post-settings/" in content
     assert "Do not remove a correct canonical" in visible_text
-    assert faq["dateModified"] == "2026-11-19"
-    assert '<time datetime="2026-11-19">November 19, 2026</time>' in content
+    assert 'href="#removed-from-sitemap"' in content
+    assert content.count('id="removed-from-sitemap"') == 1
+    assert "Missing from two consecutive checks:" in visible_text
+    assert "Back in the sitemap within 30 days:" in visible_text
+    assert "Still missing after 30 days:" in visible_text
+    assert "Pages that are Inactive because they returned a 404" in visible_text
+    removal = next(
+        item["acceptedAnswer"]["text"]
+        for item in faq["mainEntity"]
+        if item["name"] == "What happens if I remove a page from my sitemap?"
+    )
+    assert removal in visible_text
+    assert "30 days" in removal
+    assert faq["dateModified"] == "2026-12-17"
+    assert '<time datetime="2026-12-17">December 17, 2026</time>' in content
 
     sitemap = client.get(reverse("django.contrib.sitemaps.views.sitemap"))
     root = ElementTree.fromstring(sitemap.content)
@@ -169,7 +182,7 @@ def test_saas_source_example_has_matching_free_membership_and_content_dates(clie
         for item in root.findall("sm:url", ns)
     }
     target = next(url for url in dates if url.endswith("/for/saas-link-building"))
-    assert dates[target].text == "2026-11-19"
+    assert dates[target].text == "2026-12-17"
     homepage = next(url for url in dates if url.rstrip("/").endswith("testserver"))
     assert dates[homepage].text == "2026-11-10"
 
