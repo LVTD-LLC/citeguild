@@ -190,6 +190,14 @@ class SaasLinkBuildingView(TemplateView):
             "evidence private; a public preview is not the full protected article.",
         ),
         (
+            "What happens if I remove a page from my sitemap?",
+            "After two consecutive sitemap checks without the URL, CiteGuild marks "
+            "the page Inactive and removes it from source search and active "
+            "detected citations. Put it back within 30 days to restore it. After "
+            "30 days, and once a recent sitemap check confirms it is still absent, "
+            "CiteGuild permanently deletes the page and its detected-link records.",
+        ),
+        (
             "Does CiteGuild automatically insert or publish a source?",
             "No. CiteGuild returns source candidates and context for evaluation. "
             "The writing agent or publisher decides whether a citation helps and "

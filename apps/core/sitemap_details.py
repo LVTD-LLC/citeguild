@@ -52,7 +52,8 @@ class SitemapDetailsService:
         ),
         "sitemap_removed": (
             "This page is no longer in the active sitemap inventory. "
-            "If you want it included, check that it is still in your sitemap."
+            "If you want it included, add it back to your sitemap within 30 days; "
+            "after that, CiteGuild permanently deletes it and its detected-link records."
         ),
         "http_404": "The page returned 404. Restore it only if it should still be available.",
         "http_410": "The page returned 410. Restore it only if it should still be available.",

@@ -1,3 +1,7 @@
+## 2026-12-17
+
+- Explain what happens when a page leaves a member's sitemap on the SaaS publisher guide: nothing after one missed check, Inactive and out of search after two, recoverable for 30 days, then permanently deleted with its detected-link records. Add migration guidance and a matching FAQ answer, and point the Pages "Inactive" step and the URL-change step to it.
+
 ## 2026-12-16
 
 - Purge pages and linked records after 30 days of confirmed sitemap removal. Recheck aliases and a recent completed inventory before deleting; retry failed vector cleanup without losing the database record.
