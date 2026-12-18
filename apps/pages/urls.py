@@ -1,6 +1,7 @@
 from django.urls import path
 
 from apps.pages import views
+from apps.pages.feeds import BlogFeed
 
 urlpatterns = [
     path("", views.LandingPageView.as_view(), name="landing"),
@@ -13,6 +14,7 @@ urlpatterns = [
         name="saas_link_building",
     ),
     path("blog/", views.blog_posts_view, name="blog_posts"),
+    path("blog/feed.xml", BlogFeed(), name="blog_feed"),
     path(
         "blog/find-sources-ai-writing/worksheet.md",
         views.source_evidence_worksheet_view,

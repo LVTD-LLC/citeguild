@@ -1,4 +1,6 @@
 import json
+import re
+import xml.etree.ElementTree as ET
 from html import escape
 from pathlib import Path
 
@@ -1019,3 +1021,81 @@ def test_only_loaded_public_blog_exposes_content_id(client, settings):
     for url in ("/", "/blog/", "/pricing", "/blog/not-a-published-post", "/docs/"):
         response = client.get(url)
         assert b"data-posthog-public-content-id=" not in response.content
+
+
+def test_blog_feed_lists_indexable_posts_with_absolute_site_urls(client, blog_posts_dir):
+    write_post(
+        blog_posts_dir,
+        "older-post",
+        {
+            "title": "Older post",
+            "description": "Older description.",
+            "published_at": "2026-07-01",
+            "updated_at": "2026-07-05",
+            "topics": "[sources]",
+        },
+        "Older body.",
+    )
+    write_post(
+        blog_posts_dir,
+        "newer-post",
+        {
+            "title": "Newer post",
+            "description": "Newer description.",
+            "published_at": "2026-07-03",
+        },
+        "Newer body.",
+    )
+    write_post(
+        blog_posts_dir,
+        "hidden-post",
+        {
+            "title": "Hidden post",
+            "description": "Hidden description.",
+            "published_at": "2026-07-04",
+            "robots": "noindex, follow",
+        },
+        "Hidden body.",
+    )
+
+    response = client.get(reverse("blog_feed"))
+
+    assert response.status_code == 200
+    assert response["Content-Type"].startswith("application/rss+xml")
+    channel = ET.fromstring(response.content).find("channel")
+    assert channel.findtext("link") == "https://canonical.example/blog/"
+    atom_link = channel.find("{http://www.w3.org/2005/Atom}link")
+    assert atom_link.get("href") == "https://canonical.example/blog/feed.xml"
+    items = channel.findall("item")
+    assert [item.findtext("title") for item in items] == ["Newer post", "Older post"]
+    assert items[0].findtext("link") == "https://canonical.example/blog/newer-post"
+    assert items[0].findtext("guid") == "https://canonical.example/blog/newer-post"
+    assert items[0].findtext("description") == "Newer description."
+    assert items[0].findtext("pubDate").startswith("Fri, 03 Jul 2026")
+    assert [category.text for category in items[1].findall("category")] == ["sources"]
+    assert b"Hidden post" not in response.content
+    assert b"testserver" not in response.content
+
+
+def test_blog_pages_advertise_feed(client, blog_posts_dir):
+    write_post(
+        blog_posts_dir,
+        "feed-post",
+        {
+            "title": "Feed post",
+            "description": "Feed description.",
+            "published_at": "2026-07-03",
+        },
+        "Feed body.",
+    )
+    alternate = re.compile(
+        r'<link rel="alternate"\s+type="application/rss\+xml"\s+title="CiteGuild Blog"'
+        r'\s+href="https://canonical\.example/blog/feed\.xml" />'
+    )
+
+    index = client.get(reverse("blog_posts")).content.decode()
+    post = client.get(reverse("blog_post", kwargs={"slug": "feed-post"})).content.decode()
+
+    assert alternate.search(index)
+    assert alternate.search(post)
+    assert '<a href="https://canonical.example/blog/feed.xml"' in index

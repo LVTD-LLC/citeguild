@@ -19,6 +19,7 @@ from apps.core.analytics import SIGNUP_COMPLETED, has_analytics_consent, track_e
 from apps.core.choices import ProfileStates
 from apps.core.models import Profile
 from apps.core.views import REDACTED_API_KEY, build_absolute_public_url, build_agent_setup_prompt
+from apps.pages.feeds import blog_feed_url
 from apps.pages.services import (
     BLOG_DEFAULT_IMAGE_URL,
     BLOG_DESCRIPTION,
@@ -237,6 +238,7 @@ def blog_posts_view(request):
             "blog_description": BLOG_DESCRIPTION,
             "blog_image_url": BLOG_DEFAULT_IMAGE_URL,
             "blog_posts": blog_posts,
+            "blog_feed_url": blog_feed_url(),
             "canonical_url": blog_index_url(),
             "schema_json": json_ld(blog_index_schema(blog_posts)),
         },
@@ -254,6 +256,7 @@ def blog_post_view(request, slug):
         "pages/blog/blog_post.html",
         {
             "blog_post": blog_post,
+            "blog_feed_url": blog_feed_url(),
             "posthog_public_content_id": f"blog:{blog_post.slug}",
             "canonical_url": blog_post.canonical_url,
             "schema_json": json_ld(blog_post_schema(blog_post)),

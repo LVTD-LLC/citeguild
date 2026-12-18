@@ -4,6 +4,10 @@
     <meta name="description" content="{{ blog_description }}" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="{{ canonical_url }}" />
+    <link rel="alternate"
+          type="application/rss+xml"
+          title="CiteGuild Blog"
+          href="{{ blog_feed_url }}" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="{{ blog_title }}" />
     <meta property="og:url" content="{{ canonical_url }}" />
@@ -20,7 +24,10 @@
     <div class="container px-4 py-8 mx-auto md:relative">
         <div class="mx-auto max-w-3xl">
             <h1 class="mb-4 text-3xl font-bold text-center">{{ blog_title }}</h1>
-            <p class="mb-8 text-center text-gray-600">{{ blog_description }}</p>
+            <p class="mb-2 text-center text-gray-600">{{ blog_description }}</p>
+            <p class="mb-8 text-sm text-center text-gray-500">
+                Follow new guides with the <a href="{{ blog_feed_url }}" class="underline hover:text-gray-900">RSS feed</a>.
+            </p>
             {% if blog_posts %}
                 <div class="space-y-4">
                     {% for post in blog_posts %}
