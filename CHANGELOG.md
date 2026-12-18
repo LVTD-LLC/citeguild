@@ -1,3 +1,7 @@
+## 2026-12-18
+
+- Publish an RSS feed of the blog at `/blog/feed.xml` with the 20 newest indexable guides, each with its title, description, publication date, author and topics. Every URL in the feed comes from the configured site URL, never the request host. The blog index and every post advertise the feed with an autodiscovery link, and the blog index links to it so readers can follow new guides in a feed reader.
+
 ## 2026-12-17
 
 - Explain what happens when a page leaves a member's sitemap on the SaaS publisher guide: nothing after one missed check, Inactive and out of search after two, recoverable for 30 days, then permanently deleted with its detected-link records. Add migration guidance and a matching FAQ answer, and point the Pages "Inactive" step and the URL-change step to it.

@@ -7,6 +7,10 @@
     {% endif %}
     <meta name="robots" content="{{ blog_post.robots }}" />
     <link rel="canonical" href="{{ canonical_url }}" />
+    <link rel="alternate"
+          type="application/rss+xml"
+          title="CiteGuild Blog"
+          href="{{ blog_feed_url }}" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="{{ blog_post.title }}" />
     <meta property="og:url" content="{{ canonical_url }}" />
