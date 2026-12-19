@@ -1,3 +1,7 @@
+## 2026-12-19
+
+- Publish a guide to restricting an AI agent's web search to trusted domains. It compares the domain filters in Claude's web search tool, OpenAI's Responses `web_search` tool, Perplexity's Search API, Tavily and Exa (parameter names, whether allow and block lists combine, subdomain and path matching, documented limits, checked December 19, 2026), and notes where Claude Code's WebFetch rules differ. Includes one `policy.json` format and a standard-library `check_source_policy.py` that prints the policy as each API's filter, warning about rules an API cannot express, and fails draft or retrieval-log links outside the allow list, inside the block list or on a non-ASCII hostname. It also documents CiteGuild's 20 exact `excluded_domains` and the absence of an allow list. Tests run the exact published script. Link it from the source-selection guide and the MCP source-server comparison.
+
 ## 2026-12-18
 
 - Publish an RSS feed of the blog at `/blog/feed.xml` with the 20 newest indexable guides, each with its title, description, publication date, author and topics. Every URL in the feed comes from the configured site URL, never the request host. The blog index and every post advertise the feed with an autodiscovery link, and the blog index links to it so readers can follow new guides in a feed reader.
