@@ -296,9 +296,12 @@ def emit(policy_path, api):
     else:
         sys.exit("Unknown API. Use claude, openai, perplexity, tavily, exa or citeguild.")
     lists = config.get("filters", config) if api == "openai" else config
-    for key, value in lists.items():
-        if api != "claude" and isinstance(value, list) and len(value) > LIMITS[key]:
-            warn(f"{key} has {len(value)} entries; the documented maximum is {LIMITS[key]}.")
+    too_long = [f"{key} has {len(value)} entries; the documented maximum is {LIMITS[key]}."
+                for key, value in lists.items()
+                if api != "claude" and isinstance(value, list) and len(value) > LIMITS[key]]
+    if too_long:
+        print("ERROR: " + " ".join(too_long) + " Shorten the policy.", file=sys.stderr)
+        return 1
     print(json.dumps(config, indent=2))
     return 0
 
@@ -306,7 +309,7 @@ def emit(policy_path, api):
 def main(argv):
     if len(argv) == 4 and argv[2] == "--emit":
         return emit(argv[1], argv[3])
-    if len(argv) >= 3 and "--emit" not in argv:
+    if len(argv) >= 3 and not any(arg.startswith("-") for arg in argv[1:]):
         return check(argv[1], argv[2:])
     sys.exit(__doc__)
 
@@ -339,7 +342,7 @@ WARNING: Claude accepts allowed_domains or blocked_domains, not both. Only the a
 }
 ```
 
-Warnings go to standard error, so `--emit openai > filter.json` writes clean JSON while the warnings still show in the terminal. Read every warning: each one names a rule the API cannot express. With this policy, an allow list makes the block list redundant at search time, so dropping it from Claude loses nothing; with a policy that allows `example.com` and blocks `example.com/sponsored`, the block entry only takes effect in the draft check.
+If a list is longer than the API's documented maximum, the script prints an error and exits with status 1 instead of printing a filter the API would reject. Warnings go to standard error, so `--emit openai > filter.json` writes clean JSON while the warnings still show in the terminal. Read every warning: each one names a rule the API cannot express. With this policy, an allow list makes the block list redundant at search time, so dropping it from Claude loses nothing; with a policy that allows `example.com` and blocks `example.com/sponsored`, the block entry only takes effect in the draft check.
 
 Then apply the same domains to the tools the filter does not cover. On Claude Code that means `WebFetch(domain:...)` permission rules plus a deny rule for `curl` and `wget`; on Claude's API, the web fetch tool takes its own `allowed_domains`, matched on the domain only. A fetch tool that can open any URL makes the search filter advisory.
 
@@ -386,7 +389,7 @@ A domain filter answers "which sites can search return?" It does not answer:
 
 CiteGuild is a different kind of restriction. Its search covers only articles that members have submitted through their own sitemaps, so an agent searching it never sees the open web. It does not replace a web search API for news, statistics or official documentation.
 
-As of December 19, 2026, CiteGuild search accepts up to 20 exact domains to exclude, through `excluded_domains` in MCP and the REST API or a repeated `--exclude-domain` flag in the CLI, typically your own site. It has no allow list. `--emit citeguild` prints your block list in that form, with a `www.` variant for each domain, and warns that the allow list is left to the draft check.
+As of December 19, 2026, CiteGuild search accepts up to 20 exact domains to exclude, through `excluded_domains` in MCP and the REST API or a repeated `--exclude-domain` flag in the CLI, typically your own site. It has no allow list. `--emit citeguild` prints your block list in that form and warns that the allow list is left to the draft check. Exclusions match the host in a member's sitemap URL exactly, so the script sends each domain with and without `www.`, which leaves room for 10 domains; a longer block list fails rather than printing a filter CiteGuild would reject.
 
 CiteGuild results link to each member's own site, not to citeguild.com. A strict allow list will flag them, which is correct: a person should read the article and decide whether that publisher belongs in the policy. A result is a candidate, not an approved source. The [first-search guide](/blog/find-sources-ai-writing#search-with-mcp) shows how to run a search.
 

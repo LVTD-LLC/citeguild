@@ -1116,8 +1116,23 @@ def test_published_source_policy_script_checks_drafts_and_emits_filters(tmp_path
     big = {"block": [f"site{i}.example" for i in range(11)]}
     (tmp_path / "big.json").write_text(json.dumps(big))
     over = run("big.json", "--emit", "citeguild")
+    assert over.returncode == 1
+    assert over.stdout == ""
     assert "excluded_domains has 22 entries; the documented maximum is 20." in over.stderr
+    (tmp_path / "ten.json").write_text(json.dumps({"block": big["block"][:10]}))
+    assert run("ten.json", "--emit", "citeguild").returncode == 0
     assert run("policy.json", "--emit", "bing").returncode == 1
+    # A misplaced or unknown flag is a usage error, never a silent check run.
+    for args in (
+        ("policy.json", "draft.md", "--emit", "claude"),
+        ("policy.json", "--emit=claude"),
+        ("policy.json", "ok.md", "--strict"),
+        ("policy.json", "--emit"),
+    ):
+        misused = run(*args)
+        assert misused.returncode == 1, args
+        assert "Usage:" in misused.stderr, args
+        assert "Checked" not in misused.stdout, args
 
 
 def post_schema_json(post):
