@@ -474,7 +474,7 @@ def test_source_selection_guide_renders_indexable_metadata(settings, client, sit
     assert article["url"] == expected_url
     assert article["mainEntityOfPage"]["@id"] == expected_url
     assert article["datePublished"].startswith("2026-10-10")
-    assert article["dateModified"].startswith("2026-12-15")
+    assert article["dateModified"].startswith("2026-12-19")
     assert 'id="choose-search-route"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered
     assert '<th scope="col">Where to start</th>' in rendered
@@ -955,6 +955,169 @@ def test_published_link_check_script_flags_weak_links(tmp_path):
         timeout=60,
     )
     assert own.returncode == 0, own.stdout
+
+
+def test_domain_filter_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    path = Path(__file__).parent / "posts" / "restrict-ai-agent-web-search-domains.md"
+    post = load_blog_post(path, content_dir=path.parent)
+    schema = blog_post_schema(post)
+    expected_url = "https://citeguild.com/blog/restrict-ai-agent-web-search-domains"
+
+    assert len(post.description) <= 155
+    assert len(post.content.split()) >= 1500
+    assert post.content.count("](/") >= 3
+    assert post.canonical_url == expected_url
+    assert {item["@type"] for item in schema["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    # Quotes must match the provider references checked on 2026-12-19.
+    assert '"never matches a web fetch URL,"' in post.content
+    assert (
+        '"also searches the rest of the web, so results outside `include_domains` '
+        'can still surface."' in post.content
+    )
+    # The CiteGuild section must match the search contract it describes.
+    from apps.search.service import MAX_EXCLUDED_DOMAINS
+
+    assert MAX_EXCLUDED_DOMAINS == 20
+    assert "up to 20 exact domains to exclude" in post.content
+    assert "It has no allow list." in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    response = client.get(post_path)
+    assert response.status_code == 200
+    rendered = response.content.decode()
+    assert f'<link rel="canonical" href="{expected_url}"' in rendered
+    assert '<meta name="robots" content="index, follow"' in rendered
+    for anchor_id in ("filters-compared", "claude", "openai", "policy-check", "check-draft"):
+        assert f'id="{anchor_id}"' in rendered
+    assert 'class="blog-table-scroll app-focus"' in rendered
+
+    guide = client.get(reverse("blog_post", kwargs={"slug": "find-sources-ai-writing"}))
+    assert f'href="{post_path}#filters-compared"' in guide.content.decode()
+    servers = client.get(reverse("blog_post", kwargs={"slug": "mcp-servers-for-finding-sources"}))
+    assert f'href="{post_path}#filters-compared"' in servers.content.decode()
+    assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
+    sitemap = client.get("/sitemap.xml").content.decode()
+    assert f"<loc>{expected_url}</loc>" in sitemap
+
+
+def test_published_source_policy_script_checks_drafts_and_emits_filters(tmp_path):
+    """Run the exact script printed in the guide."""
+    import subprocess
+    import sys
+
+    path = Path(__file__).parent / "posts" / "restrict-ai-agent-web-search-domains.md"
+    post = path.read_text()
+    script = re.search(r"```python\n(.*?)```", post, re.S).group(1)
+    (tmp_path / "check_source_policy.py").write_text(script)
+    policy = re.search(r"```json\n(\{\n  \"allow\".*?)```", post, re.S).group(1)
+    (tmp_path / "policy.json").write_text(policy)
+
+    def run(*args):
+        return subprocess.run(
+            [sys.executable, "-I", "check_source_policy.py", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+
+    fence = "`" * 3
+    (tmp_path / "draft.md").write_text(
+        "\n".join(
+            [
+                "[What's new](https://docs.python.org/3/whatsnew/3.12.html) and "
+                "[a paper](https://www.nature.com/articles/abc).",
+                "[News](https://www.nature.com/news/xyz) and [post](https://medium.com/@a/b).",
+                "[Look-alike](https://xn--pthon-8ya.org/docs) <https://www.who.int/news>",
+                '<a href="https://competitor.example/pricing">pricing</a>',
+                "[boundary](https://nature.com/articlesextra/1)",
+                "`[code](https://ignored.example/x)` ![chart](https://img.example/a.png)",
+                "[our guide](/blog/x)",
+                fence,
+                "[fenced](https://ignored.example/y)",
+                fence,
+            ]
+        )
+    )
+    (tmp_path / "sources.json").write_text(
+        json.dumps([{"url": "https://peps.python.org/pep-0709/"}, {"url": "https://x.example/"}])
+    )
+    checked = run("policy.json", "draft.md", "sources.json")
+    out = checked.stdout
+    assert checked.returncode == 1, out + checked.stderr
+    assert "FAIL draft.md line 2: https://www.nature.com/news/xyz: outside the allowlist" in out
+    assert "FAIL draft.md line 2: https://medium.com/@a/b: blocked by 'medium.com'" in out
+    assert (
+        "FAIL draft.md line 3: https://xn--pthon-8ya.org/docs: non-ASCII or punycode "
+        "hostname; check it is not a look-alike domain"
+    ) in out
+    assert "https://competitor.example/pricing: blocked by 'competitor.example'" in out
+    assert "https://nature.com/articlesextra/1: outside the allowlist" in out
+    assert "FAIL sources.json: https://x.example/: outside the allowlist" in out
+    assert "docs.python.org" not in out
+    assert "who.int" not in out
+    assert "peps.python.org" not in out
+    assert "ignored.example" not in out
+    assert "img.example" not in out
+    assert "Checked 10 links against 4 allow and 2 block entries. Outside policy: 6." in out
+
+    (tmp_path / "ok.md").write_text("[PEP 709](https://peps.python.org/pep-0709/)")
+    passing = run("policy.json", "ok.md")
+    assert passing.returncode == 0, passing.stdout
+
+    # The Claude output printed in the guide is what the script emits.
+    claude = run("policy.json", "--emit", "claude")
+    assert claude.returncode == 0
+    printed = re.search(r"```text\n(WARNING: Claude.*?)```", post, re.S).group(1)
+    assert printed == claude.stderr + claude.stdout
+
+    def emitted(api):
+        result = run("policy.json", "--emit", api)
+        assert result.returncode == 0, result.stderr
+        return json.loads(result.stdout), result.stderr
+
+    openai, warnings = emitted("openai")
+    assert openai == {
+        "type": "web_search",
+        "filters": {
+            "allowed_domains": ["docs.python.org", "peps.python.org", "nature.com", "who.int"],
+            "blocked_domains": ["medium.com", "competitor.example"],
+        },
+    }
+    assert "'nature.com/articles' widened to 'nature.com'" in warnings
+    perplexity, _ = emitted("perplexity")
+    assert perplexity["search_domain_filter"][-2:] == ["-medium.com", "-competitor.example"]
+    tavily, _ = emitted("tavily")
+    assert tavily["exclude_domains"] == ["medium.com", "competitor.example"]
+    exa, _ = emitted("exa")
+    assert "*.who.int" in exa["includeDomains"]
+    assert "nature.com/articles" in exa["includeDomains"]
+    assert "*.nature.com/articles" not in exa["includeDomains"]
+    citeguild, warnings = emitted("citeguild")
+    assert citeguild == {
+        "excluded_domains": [
+            "medium.com",
+            "www.medium.com",
+            "competitor.example",
+            "www.competitor.example",
+        ]
+    }
+    assert "no allowlist" in warnings
+
+    (tmp_path / "wild.json").write_text('{"allow": ["*.example.com"]}')
+    assert run("wild.json", "draft.md").returncode == 1
+    big = {"block": [f"site{i}.example" for i in range(11)]}
+    (tmp_path / "big.json").write_text(json.dumps(big))
+    over = run("big.json", "--emit", "citeguild")
+    assert "excluded_domains has 22 entries; the documented maximum is 20." in over.stderr
+    assert run("policy.json", "--emit", "bing").returncode == 1
 
 
 def post_schema_json(post):

@@ -2,7 +2,7 @@
 title: "Find Sources for AI Writing"
 description: "Find sources for AI writing, check what each article supports, and give your agent a practical evidence checklist before it adds a citation."
 published_at: "2026-10-10"
-updated_at: "2026-12-15"
+updated_at: "2026-12-19"
 author: "CiteGuild"
 keywords: ["find sources for AI writing", "AI source verification", "editorial source discovery"]
 topics: ["AI writing agents", "source selection", "editorial workflows"]
@@ -108,7 +108,7 @@ Web-search tools have useful strengths that a member network does not replace:
 
 - **Sources beyond participating publishers.** Use web search when the required organization or publication is outside CiteGuild's corpus. Do not interpret a member-search miss as evidence that no source exists.
 - **Time-sensitive discovery controls.** [Tavily Search](https://docs.tavily.com/documentation/api-reference/endpoint/search) documents news search and time filters. [Exa Search](https://exa.ai/docs/reference/search) documents publication-date filters. These are reasons to use a web-search route for a dated question, not guarantees that every returned page is current.
-- **Domain-scoped web research.** Both references document domain inclusion and exclusion. That helps when you need to search a known publisher rather than the member corpus. Filtering to a domain does not make every page on it sufficient evidence.
+- **Domain-scoped web research.** Both references document domain inclusion and exclusion. That helps when you need to search a known publisher rather than the member corpus. Filtering to a domain does not make every page on it sufficient evidence. The [domain filter comparison](/blog/restrict-ai-agent-web-search-domains#filters-compared) shows how Claude, OpenAI, Perplexity, Tavily and Exa each name and match those filters.
 
 Those capabilities were checked in the official references on October 20, 2026. This is a workflow comparison, not a measured ranking of search quality, speed, price, or coverage. Use the linked references for each API's current options.
 

@@ -2,7 +2,7 @@
 title: "Which MCP Server Should Your Writing Agent Use to Find Sources?"
 description: "Match each source job to the right MCP server: scholarly search, reference checks, open-web search, or published practitioner articles."
 published_at: "2026-12-07"
-updated_at: "2026-12-07"
+updated_at: "2026-12-19"
 author: "CiteGuild"
 keywords: ["MCP server for citations", "MCP server for finding sources", "citation MCP server", "research MCP server"]
 topics: ["AI writing agents", "MCP", "source selection", "citation verification"]
@@ -70,7 +70,7 @@ Use a web-search server when the source is outside any curated corpus: a vendor 
 - **[Exa MCP](https://exa.ai/docs/get-started/exa-mcp)** connects at `https://mcp.exa.ai/mcp` and provides web search and page fetching by default, plus Exa Agent tools when you sign in or use an API key. Exa documents that search and fetch work without an API key at a free rate limit.
 - **[Tavily MCP](https://docs.tavily.com/documentation/mcp)** connects at `https://mcp.tavily.com/mcp/` and provides `tavily_search`, `tavily_extract`, `tavily_crawl`, `tavily_map`, and `tavily_research`. Tavily documents keyless access to search and extract when the client sends the `X-Tavily-Access-Mode: keyless` header; clients that only accept a URL need an API key or sign-in.
 
-Both reach far beyond a member network. Both document date and domain filters in their search APIs; on Exa's MCP server they are in the opt-in `web_search_advanced_exa` tool. That makes them the right route for time-sensitive claims and for organizations that will never be in a member corpus.
+Both reach far beyond a member network. Both document date and domain filters in their search APIs; on Exa's MCP server they are in the opt-in `web_search_advanced_exa` tool. A [comparison of search API domain filters](/blog/restrict-ai-agent-web-search-domains#filters-compared) covers how each one treats subdomains, paths and block lists. That makes them the right route for time-sensitive claims and for organizations that will never be in a member corpus.
 
 **The mistake to avoid:** citing the first page that repeats a fact. The open web is full of articles rewriting the same press release. Have the agent follow the chain back to the original announcement, filing, or data, and cite that.
 
