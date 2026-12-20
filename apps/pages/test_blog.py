@@ -1026,16 +1026,23 @@ def test_openclaw_source_guide_meets_content_contract(settings, client):
         "HowTo",
     }
     # The config block must match the hosted server and keep the key out of config.
-    assert 'url: "https://citeguild.com/mcp/"' in post.content
-    assert 'transport: "streamable-http"' in post.content
-    assert 'Authorization: "Bearer ${CITEGUILD_API_KEY}"' in post.content
+    config_blocks = [
+        json.loads(block)
+        for block in re.findall(r"```json\n(.*?)\n```", post.content, flags=re.S)
+        if '"mcp"' in block
+    ]
+    assert len(config_blocks) == 1
+    server = config_blocks[0]["mcp"]["servers"]["citeguild"]
+    assert server["url"] == "https://citeguild.com/mcp/"
+    assert server["transport"] == "streamable-http"
+    assert server["headers"] == {"Authorization": "Bearer ${CITEGUILD_API_KEY}"}
     assert "~/.openclaw/.env" in post.content
     assert "does not accept keys in query strings" in post.content
     # The tool filter and probe output must name every tool the MCP server registers.
     server_source = (Path(__file__).parents[1] / "mcp_server" / "server.py").read_text()
     registered = set(re.findall(r'@mcp\.tool\(\s*name="([a-z_]+)"', server_source))
     assert registered == {"get_user_info", "search_member_articles"}
-    assert 'include: ["search_member_articles", "get_user_info"]' in post.content
+    assert set(server["toolFilter"]["include"]) == registered
     for tool in registered:
         assert f'"citeguild__{tool}"' in post.content
     # Untested routes stay labeled as untested.

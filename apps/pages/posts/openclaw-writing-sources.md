@@ -70,26 +70,28 @@ Do not paste the key into a chat with the agent to "set it up for you". The valu
 
 <h2 id="add-the-server">Add the CiteGuild server</h2>
 
-Add this entry to the Gateway config. If your config already has an `mcp.servers` block, add `citeguild` inside it rather than creating a second block:
+Add this entry to the Gateway config, `~/.openclaw/openclaw.json` by default. If your config already has an `mcp.servers` block, add `citeguild` inside it rather than creating a second block:
 
-```json5
+```json
 {
-  mcp: {
-    servers: {
-      citeguild: {
-        url: "https://citeguild.com/mcp/",
-        transport: "streamable-http",
-        headers: {
-          Authorization: "Bearer ${CITEGUILD_API_KEY}",
+  "mcp": {
+    "servers": {
+      "citeguild": {
+        "url": "https://citeguild.com/mcp/",
+        "transport": "streamable-http",
+        "headers": {
+          "Authorization": "Bearer ${CITEGUILD_API_KEY}"
         },
-        toolFilter: {
-          include: ["search_member_articles", "get_user_info"],
-        },
-      },
-    },
-  },
+        "toolFilter": {
+          "include": ["search_member_articles", "get_user_info"]
+        }
+      }
+    }
+  }
 }
 ```
+
+OpenClaw's config file is JSON5, so this plain JSON works as is, and it is the exact definition we tested.
 
 Three details matter:
 
