@@ -474,7 +474,7 @@ def test_source_selection_guide_renders_indexable_metadata(settings, client, sit
     assert article["url"] == expected_url
     assert article["mainEntityOfPage"]["@id"] == expected_url
     assert article["datePublished"].startswith("2026-10-10")
-    assert article["dateModified"].startswith("2026-12-19")
+    assert article["dateModified"].startswith("2026-12-20")
     assert 'id="choose-search-route"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered
     assert '<th scope="col">Where to start</th>' in rendered
@@ -1002,6 +1002,60 @@ def test_domain_filter_guide_meets_content_contract(settings, client):
     assert f'href="{post_path}#filters-compared"' in guide.content.decode()
     servers = client.get(reverse("blog_post", kwargs={"slug": "mcp-servers-for-finding-sources"}))
     assert f'href="{post_path}#filters-compared"' in servers.content.decode()
+    assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
+    sitemap = client.get("/sitemap.xml").content.decode()
+    assert f"<loc>{expected_url}</loc>" in sitemap
+
+
+def test_openclaw_source_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    path = Path(__file__).parent / "posts" / "openclaw-writing-sources.md"
+    post = load_blog_post(path, content_dir=path.parent)
+    schema = blog_post_schema(post)
+    expected_url = "https://citeguild.com/blog/openclaw-writing-sources"
+
+    assert len(post.description) <= 155
+    assert len(post.content.split()) >= 1500
+    assert post.content.count("](/") >= 3
+    assert post.canonical_url == expected_url
+    assert {item["@type"] for item in schema["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    # The config block must match the hosted server and keep the key out of config.
+    assert 'url: "https://citeguild.com/mcp/"' in post.content
+    assert 'transport: "streamable-http"' in post.content
+    assert 'Authorization: "Bearer ${CITEGUILD_API_KEY}"' in post.content
+    assert "~/.openclaw/.env" in post.content
+    assert "does not accept keys in query strings" in post.content
+    # The tool filter and probe output must name every tool the MCP server registers.
+    server_source = (Path(__file__).parents[1] / "mcp_server" / "server.py").read_text()
+    registered = set(re.findall(r'@mcp\.tool\(\s*name="([a-z_]+)"', server_source))
+    assert registered == {"get_user_info", "search_member_articles"}
+    assert 'include: ["search_member_articles", "get_user_info"]' in post.content
+    for tool in registered:
+        assert f'"citeguild__{tool}"' in post.content
+    # Untested routes stay labeled as untested.
+    assert "we tested the API-key route on OpenClaw, not OAuth" in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    response = client.get(post_path)
+    assert response.status_code == 200
+    rendered = response.content.decode()
+    assert f'<link rel="canonical" href="{expected_url}"' in rendered
+    assert '<meta name="robots" content="index, follow"' in rendered
+    for anchor_id in ("store-the-key", "add-the-server", "check-the-connection", "scheduled-jobs"):
+        assert f'id="{anchor_id}"' in rendered
+    assert 'class="blog-table-scroll app-focus"' in rendered
+
+    guide = client.get(reverse("blog_post", kwargs={"slug": "find-sources-ai-writing"}))
+    assert f'href="{post_path}#add-the-server"' in guide.content.decode()
+    for sibling in ("codex-writing-sources", "claude-code-blog-sources"):
+        page = client.get(reverse("blog_post", kwargs={"slug": sibling}))
+        assert f'href="{post_path}"' in page.content.decode()
     assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
     sitemap = client.get("/sitemap.xml").content.decode()
     assert f"<loc>{expected_url}</loc>" in sitemap
