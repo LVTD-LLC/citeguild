@@ -2,7 +2,7 @@
 title: "Find Sources for AI Writing"
 description: "Find sources for AI writing, check what each article supports, and give your agent a practical evidence checklist before it adds a citation."
 published_at: "2026-10-10"
-updated_at: "2026-12-19"
+updated_at: "2026-12-20"
 author: "CiteGuild"
 keywords: ["find sources for AI writing", "AI source verification", "editorial source discovery"]
 topics: ["AI writing agents", "source selection", "editorial workflows"]
@@ -118,7 +118,7 @@ For example, suppose an article needs to explain a Django transaction hook, ment
 
 Keep the supporting passage and its limits beside each claim. If the member search returns nothing useful, continue with the primary source or broader research; if the manual already answers the question, you do not need an extra citation. Members ready to try the editorial route can use the [MCP walkthrough](#search-with-mcp) or [CLI walkthrough](#search-with-cli) below. For an HTTP-only automation, use the [REST API example](#search-with-api). Check [membership access](/pricing) before planning an integration: it is free and invitation-only.
 
-Choose the interface your agent already uses. CiteGuild recommends MCP for Codex and Claude Code, and the CLI for OpenClaw, Hermes, and shell workflows. Both retrieve candidates from the same member article corpus; neither decides what deserves a citation.
+Choose the interface your agent already uses. CiteGuild recommends MCP for Codex and Claude Code, and the CLI for Hermes and shell workflows. OpenClaw works with either; its Gateway can hold the MCP connection. Both retrieve candidates from the same member article corpus; neither decides what deserves a citation.
 
 <h3 id="search-with-mcp" class="scroll-mt-24">Run a first search through MCP</h3>
 
@@ -134,6 +134,8 @@ These steps follow [CiteGuild's hosted MCP and authentication contract](https://
 **Using Claude Code?** [Install the CiteGuild plugin](/blog/claude-code-blog-sources#install-the-plugin) instead of adding the URL by hand. It bundles this connection, signs in with OAuth on first use, and adds a source-finding skill; the guide also shows [where the search belongs in a blog workflow](/blog/claude-code-blog-sources#where-it-fits).
 
 **Using Codex?** [Install the CiteGuild plugin for Codex](/blog/codex-writing-sources#install-the-plugin). It authenticates with an API key in `CITEGUILD_API_KEY` rather than OAuth; the guide shows [how to give Codex the key](/blog/codex-writing-sources#api-key) without putting it in a config file, and how to run the search from `codex exec`.
+
+**Using OpenClaw?** [Add CiteGuild to the Gateway's MCP servers](/blog/openclaw-writing-sources#add-the-server) with the API key in the Gateway's environment rather than in `openclaw.json`; the guide shows how to check the connection with `openclaw mcp doctor` and run the search from a scheduled job.
 
 **Need API-key setup for another client?** Sign in to your [dashboard](/home) and use **Copy prompt** under **Connect an AI agent**. The copied setup prompt contains your account API key: share it only with a trusted agent, never in a public issue or chat. Follow the linked installation instructions for your client. The [member MCP setup guide](/docs/features/mcp/) requires sign-in and covers the supported credential options. Do not put a key in the MCP URL.
 

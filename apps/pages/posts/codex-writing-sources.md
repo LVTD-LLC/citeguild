@@ -2,7 +2,7 @@
 title: "How to Add Source Search to a Codex Writing Workflow"
 description: "Install CiteGuild's Codex plugin, give it an API key without pasting it into chat, and add a member-article search for practitioner claims."
 published_at: "2026-12-11"
-updated_at: "2026-12-13"
+updated_at: "2026-12-20"
 author: "CiteGuild"
 keywords: ["Codex plugin for citations", "find sources in Codex", "Codex blog writing sources", "Codex MCP citations"]
 topics: ["AI writing agents", "Codex", "MCP", "source selection"]
@@ -175,6 +175,8 @@ CiteGuild is the wrong tool for some pieces, and adding it anyway slows the work
 1. **The piece rests on statistics or research.** Survey numbers, benchmarks, and study findings should come from the original publisher or a scholarly index. Member articles that repeat a number are not the source of it.
 2. **The topic is breaking or very recent.** CiteGuild only knows articles that participating publishers have submitted and it has indexed. For this week's release notes or an announcement, use web search and cite the original.
 3. **You do not have an invitation yet.** Searching requires an active member account. Until you have one, keep your existing research step. Tavily and Exa both offer limited access without an account, as our [MCP server comparison](/blog/mcp-servers-for-finding-sources#open-web) notes.
+
+Running an OpenClaw agent? The [OpenClaw version of this guide](/blog/openclaw-writing-sources) adds the server to the Gateway with the key kept out of its config.
 
 Using Claude Code instead? The [Claude Code version of this guide](/blog/claude-code-blog-sources) covers the OAuth sign-in, the `CLAUDE.md` rule, and plugin-scoped permissions.
 
