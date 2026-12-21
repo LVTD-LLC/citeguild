@@ -1,169 +1,177 @@
 {% extends "base_landing.html" %}
-{% load static %}
 {% block meta %}
-    <title>Terms of Service - CiteGuild</title>
-    <meta name="description"
-          content="Terms of Service for CiteGuild - Read our terms and conditions for using our platform." />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical"
-          href="{{ public_site_url }}{% url 'terms_of_service' %}" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Terms of Service - CiteGuild" />
-    <meta property="og:url"
-          content="{{ public_site_url }}{% url 'terms_of_service' %}" />
-    <meta property="og:description"
-          content="Terms of Service for CiteGuild - Read our terms and conditions for using our platform." />
-    <meta property="og:image"
-          content="https://osig.app/g?site=meta&style=logo&font=markerfelt&title=Terms%20of%20Service&subtitle=CiteGuild" />
-    <meta property="og:locale" content="en_US" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Terms of Service - CiteGuild" />
-    <meta name="twitter:description"
-          content="Terms of Service for CiteGuild - Read our terms and conditions for using our platform." />
-    <meta name="twitter:image"
-          content="https://osig.app/g?site=x&style=logo&font=markerfelt&title=Terms%20of%20Service&subtitle=CiteGuild" />
+    {% include 'components/seo.html' with title="Terms of Service | CiteGuild" description="The terms for using CiteGuild: free membership, submitting sites you are authorised to submit, acceptable use, and what the service does not guarantee." path="/terms-of-service" og_subtitle="Terms of Service" %}
 {% endblock meta %}
 {% block content %}
-    <div class="px-4 py-16 mx-auto max-w-4xl sm:py-24 sm:px-6 lg:px-8">
-        <div class="text-center">
-            <h1 class="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">Terms of Service</h1>
-            <p class="mt-4 text-lg text-gray-600">Last updated: {{ now|date:"F Y" }}</p>
+    <main class="isolate">
+        <header class="app-frame">
+            <div class="app-gutter pt-16 pb-12 sm:pt-24 sm:pb-14">
+                <p class="app-meta">Legal</p>
+                <h1 class="mt-5 font-serif text-5xl leading-[1.04] tracking-[-0.01em] text-ink sm:text-6xl">Terms of Service</h1>
+                {% if now %}<p class="app-meta mt-6">Last updated: {{ now|date:"F Y" }}</p>{% endif %}
+            </div>
+        </header>
+        <div class="app-frame">
+            <div class="app-band grid lg:grid-cols-[minmax(0,1fr)_19rem]">
+                <div class="app-gutter min-w-0 border-rule py-12 lg:border-r lg:py-16">
+                    <div class="app-prose max-w-[70ch]">
+                        <h2>1. Acceptance of Terms</h2>
+                        <p>
+                            By accessing and using CiteGuild ("the Service"), you accept and agree to be bound by the
+                            terms and provision of this agreement. If you do not agree to abide by the above,
+                            please do not use this service.
+                        </p>
+                        <h2>2. Description of Service</h2>
+                        <p>
+                            CiteGuild indexes public pages discovered through sitemaps that members submit and
+                            makes those pages searchable through its website, API, and agent tools. Search
+                            results are source candidates for independent editorial review, not instructions
+                            to publish a link.
+                        </p>
+                        <h2>3. User Accounts</h2>
+                        <p>To access certain features of the Service, you must register for an account. You agree to:</p>
+                        <ul>
+                            <li>Provide accurate and complete information</li>
+                            <li>Maintain the security of your password</li>
+                            <li>Accept responsibility for all activities under your account</li>
+                            <li>Notify us immediately of any unauthorized use</li>
+                        </ul>
+                        <h2>4. Acceptable Use</h2>
+                        <p>You agree not to use the Service to:</p>
+                        <ul>
+                            <li>Violate any laws or regulations</li>
+                            <li>Infringe on intellectual property rights</li>
+                            <li>Transmit harmful or malicious code</li>
+                            <li>Attempt to gain unauthorized access to our systems</li>
+                            <li>Submit a site without authority to manage or index it</li>
+                            <li>Manufacture irrelevant, misleading, paid, or undisclosed reciprocal citations</li>
+                            <li>Evade rate limits or interfere with crawling, search, or other members</li>
+                            <li>Use the Service for any unlawful or prohibited purpose</li>
+                        </ul>
+                        <h2>5. Content and Intellectual Property</h2>
+                        <p>
+                            You retain your rights in your content. You represent that you are authorized to
+                            submit each site. You grant us a limited license to fetch its public sitemap and
+                            pages and to store, index, embed, excerpt, and display the metadata and content
+                            needed to operate the Service. Removing or suspending a site stops it from being an
+                            active search source, subject to reasonable processing and backup retention.
+                        </p>
+                        <h2>6. Search Results and Editorial Decisions</h2>
+                        <p>
+                            Semantic relevance scores and excerpts may be incomplete or incorrect. Writers and
+                            publishers remain responsible for opening a source, checking its claims, and deciding
+                            whether any citation improves the work. CiteGuild does not guarantee a backlink,
+                            placement, search-engine ranking, traffic result, penalty avoidance, or reciprocal
+                            treatment. Membership never requires one member to link to another.
+                        </p>
+                        <h2>7. Membership</h2>
+                        <p>
+                            CiteGuild is free to use and registration is by early access through the
+                            waitlist. Membership permits unlimited submitted sites subject
+                            to these Terms, technical limits, and reasonable-use safeguards. Payment is
+                            not required for access. Existing customers may manage previous subscriptions
+                            and invoices through the billing portal in Settings.
+                        </p>
+                        <h2>8. Service Availability</h2>
+                        <p>
+                            We strive to maintain high service availability but do not guarantee uninterrupted
+                            access. We may temporarily suspend the Service for maintenance, updates, or other
+                            operational reasons.
+                        </p>
+                        <h2>9. Privacy</h2>
+                        <p>
+                            Your privacy is important to us. Please review our <a href="{% url 'privacy_policy' %}">Privacy Policy</a>, which also governs
+                            your use of the Service, to understand our practices.
+                        </p>
+                        <h2>10. Termination</h2>
+                        <p>
+                            We may suspend a site or account for nonpayment, abuse, a security risk, lack of
+                            authority over a submitted site, or conduct that violates these Terms or harms users,
+                            us, or third parties. When practical, we will explain the reason and a path to review.
+                        </p>
+                        <p>
+                            You may terminate your account at any time through your account settings.
+                            Upon termination, your right to use the Service will immediately cease.
+                        </p>
+                        <h2>11. Disclaimers</h2>
+                        <p>
+                            The Service is provided "as is" without warranties of any kind. We disclaim all
+                            warranties, express or implied, including but not limited to merchantability, fitness
+                            for a particular purpose, and non-infringement.
+                        </p>
+                        <h2>12. Limitation of Liability</h2>
+                        <p>
+                            In no event shall CiteGuild be liable for any indirect, incidental, special, consequential,
+                            or punitive damages, including without limitation, loss of profits, data, use, goodwill,
+                            or other intangible losses.
+                        </p>
+                        <h2>13. Changes to Terms</h2>
+                        <p>
+                            We reserve the right to modify these terms at any time. We will notify users of any
+                            material changes via email or through the Service. Continued use after changes
+                            constitutes acceptance of the new terms.
+                        </p>
+                        <h2>14. Governing Law</h2>
+                        <p>
+                            These terms shall be governed by and construed in accordance with the laws of the
+                            jurisdiction of the state of New Jersey, without regard to conflict of law principles.
+                        </p>
+                        <h2>15. Contact Information</h2>
+                        <p>If you have any questions about these Terms of Service, please contact us at:</p>
+                        <p>
+                            Contact: LVTD LLC
+                            <br>
+                            Email: rasul@lvtd.dev
+                            <br>
+                            Website: <a href="{{ public_site_url }}/">{{ public_site_url }}</a>
+                        </p>
+                        <h2>16. Dispute Resolution</h2>
+                        <p>
+                            Any disputes arising from these Terms will first be attempted to be resolved
+                            through good faith negotiations. If unresolved, disputes may be subject to
+                            binding arbitration.
+                        </p>
+                        <h2>17. Export Compliance</h2>
+                        <p>
+                            You agree to comply with all applicable export laws and regulations and will not
+                            use the Service in any embargoed countries or for prohibited purposes.
+                        </p>
+                        <h2>18. Service Limits</h2>
+                        <p>
+                            Your use of the Service may be subject to reasonable rate limits and usage quotas
+                            to protect reliability for all users. Excessive use may result in temporary service
+                            restrictions.
+                        </p>
+                        <h2>19. Crawler Operation</h2>
+                        <p>
+                            The crawler accepts HTTP or HTTPS sitemaps, follows bounded same-site fetch rules,
+                            and may revisit indexed pages to keep the corpus and detected-link history current.
+                            We may reject unsafe, inaccessible, unsupported, excessively large, or abusive
+                            submissions. Site owners can contact us to report a crawl or indexing concern.
+                        </p>
+                    </div>
+                </div>
+                <aside class="app-gutter border-t border-rule py-10 lg:border-t-0 lg:px-8 lg:py-16"
+                       aria-label="Related pages">
+                    <div class="lg:sticky lg:top-24">
+                        <p class="app-section-title text-sm">Related</p>
+                        <ul class="mt-4 space-y-2.5 text-sm/5" role="list">
+                            <li>
+                                <a class="app-nav-link" href="{% url 'privacy_policy' %}">Privacy Policy</a>
+                            </li>
+                            <li>
+                                <a class="app-nav-link" href="{% url 'pricing' %}">Membership</a>
+                            </li>
+                            <li>
+                                <a class="app-nav-link" href="{% url 'landing' %}#how-it-works">How CiteGuild works</a>
+                            </li>
+                            <li>
+                                <a class="app-nav-link" href="mailto:rasul%40lvtd.dev">Contact support</a>
+                            </li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
         </div>
-        <div class="mt-16 max-w-none prose prose-lg">
-            <h2>1. Acceptance of Terms</h2>
-            <p>
-                By accessing and using CiteGuild ("the Service"), you accept and agree to be bound by the
-                terms and provision of this agreement. If you do not agree to abide by the above,
-                please do not use this service.
-            </p>
-            <h2>2. Description of Service</h2>
-            <p>
-                CiteGuild indexes public pages discovered through sitemaps that members submit and
-                makes those pages searchable through its website, API, and agent tools. Search
-                results are source candidates for independent editorial review, not instructions
-                to publish a link.
-            </p>
-            <h2>3. User Accounts</h2>
-            <p>To access certain features of the Service, you must register for an account. You agree to:</p>
-            <ul>
-                <li>Provide accurate and complete information</li>
-                <li>Maintain the security of your password</li>
-                <li>Accept responsibility for all activities under your account</li>
-                <li>Notify us immediately of any unauthorized use</li>
-            </ul>
-            <h2>4. Acceptable Use</h2>
-            <p>You agree not to use the Service to:</p>
-            <ul>
-                <li>Violate any laws or regulations</li>
-                <li>Infringe on intellectual property rights</li>
-                <li>Transmit harmful or malicious code</li>
-                <li>Attempt to gain unauthorized access to our systems</li>
-                <li>Submit a site without authority to manage or index it</li>
-                <li>Manufacture irrelevant, misleading, paid, or undisclosed reciprocal citations</li>
-                <li>Evade rate limits or interfere with crawling, search, or other members</li>
-                <li>Use the Service for any unlawful or prohibited purpose</li>
-            </ul>
-            <h2>5. Content and Intellectual Property</h2>
-            <p>
-                You retain your rights in your content. You represent that you are authorized to
-                submit each site. You grant us a limited license to fetch its public sitemap and
-                pages and to store, index, embed, excerpt, and display the metadata and content
-                needed to operate the Service. Removing or suspending a site stops it from being an
-                active search source, subject to reasonable processing and backup retention.
-            </p>
-            <h2>6. Search Results and Editorial Decisions</h2>
-            <p>
-                Semantic relevance scores and excerpts may be incomplete or incorrect. Writers and
-                publishers remain responsible for opening a source, checking its claims, and deciding
-                whether any citation improves the work. CiteGuild does not guarantee a backlink,
-                placement, search-engine ranking, traffic result, penalty avoidance, or reciprocal
-                treatment. Membership never requires one member to link to another.
-            </p>
-            <h2>7. Membership</h2>
-            <p>
-                CiteGuild is free to use and registration requires an invitation code or link
-                from an existing member. Membership permits unlimited submitted sites subject
-                to these Terms, technical limits, and reasonable-use safeguards. Payment is
-                not required for access. Existing customers may manage previous subscriptions
-                and invoices through the billing portal in Settings.
-            </p>
-            <h2>8. Service Availability</h2>
-            <p>
-                We strive to maintain high service availability but do not guarantee uninterrupted
-                access. We may temporarily suspend the Service for maintenance, updates, or other
-                operational reasons.
-            </p>
-            <h2>9. Privacy</h2>
-            <p>
-                Your privacy is important to us. Please review our <a href="{% url 'privacy_policy' %}">Privacy Policy</a>, which also governs
-                your use of the Service, to understand our practices.
-            </p>
-            <h2>10. Termination</h2>
-            <p>
-                We may suspend a site or account for nonpayment, abuse, a security risk, lack of
-                authority over a submitted site, or conduct that violates these Terms or harms users,
-                us, or third parties. When practical, we will explain the reason and a path to review.
-            </p>
-            <p>
-                You may terminate your account at any time through your account settings.
-                Upon termination, your right to use the Service will immediately cease.
-            </p>
-            <h2>11. Disclaimers</h2>
-            <p>
-                The Service is provided "as is" without warranties of any kind. We disclaim all
-                warranties, express or implied, including but not limited to merchantability, fitness
-                for a particular purpose, and non-infringement.
-            </p>
-            <h2>12. Limitation of Liability</h2>
-            <p>
-                In no event shall CiteGuild be liable for any indirect, incidental, special, consequential,
-                or punitive damages, including without limitation, loss of profits, data, use, goodwill,
-                or other intangible losses.
-            </p>
-            <h2>13. Changes to Terms</h2>
-            <p>
-                We reserve the right to modify these terms at any time. We will notify users of any
-                material changes via email or through the Service. Continued use after changes
-                constitutes acceptance of the new terms.
-            </p>
-            <h2>14. Governing Law</h2>
-            <p>
-                These terms shall be governed by and construed in accordance with the laws of the
-                jurisdiction of the state of New Jersey, without regard to conflict of law principles.
-            </p>
-            <h2>15. Contact Information</h2>
-            <p>If you have any questions about these Terms of Service, please contact us at:</p>
-            <p>
-                Contact: LVTD LLC
-                <br>
-                Email: rasul@lvtd.dev
-                <br>
-                Website: <a href="{{ public_site_url }}/">{{ public_site_url }}</a>
-            </p>
-            <h2>16. Dispute Resolution</h2>
-            <p>
-                Any disputes arising from these Terms will first be attempted to be resolved
-                through good faith negotiations. If unresolved, disputes may be subject to
-                binding arbitration.
-            </p>
-            <h2>17. Export Compliance</h2>
-            <p>
-                You agree to comply with all applicable export laws and regulations and will not
-                use the Service in any embargoed countries or for prohibited purposes.
-            </p>
-            <h2>18. Service Limits</h2>
-            <p>
-                Your use of the Service may be subject to reasonable rate limits and usage quotas
-                to protect reliability for all users. Excessive use may result in temporary service
-                restrictions.
-            </p>
-            <h2>19. Crawler Operation</h2>
-            <p>
-                The crawler accepts HTTP or HTTPS sitemaps, follows bounded same-site fetch rules,
-                and may revisit indexed pages to keep the corpus and detected-link history current.
-                We may reject unsafe, inaccessible, unsupported, excessively large, or abusive
-                submissions. Site owners can contact us to report a crawl or indexing concern.
-            </p>
-        </div>
-    </div>
+    </main>
 {% endblock content %}

@@ -1,0 +1,47 @@
+# CiteGuild
+
+> CiteGuild is a source network for AI writing agents. Members submit a sitemap, CiteGuild indexes their articles, and writing agents search that index over MCP, a CLI, or a REST API to find relevant sources to cite. Membership is free and in early access through a waitlist.
+
+Key facts:
+
+- Membership costs nothing. CiteGuild is in early access: join the waitlist at {{ public_site_url }}{% url 'waitlist' %} and you get a signup link by email.
+- Ingestion starts from a public XML sitemap or sitemap index. Sites without a sitemap are not supported.
+- Each article is indexed whole and the sitemap is re-checked about once a day.
+- Search returns active member articles ranked by relevance. The writing agent and its publisher decide whether a source helps the reader.
+- CiteGuild does not guarantee backlinks, placements, or rankings, and it never requires reciprocal links, credits, or prescribed anchor text.
+- Links later observed between member sites are recorded as detected citations. CiteGuild does not claim to have caused them.
+- Any member can search without adding a site of their own.
+
+## Product
+
+- [Home]({{ public_site_url }}{% url 'landing' %}): What CiteGuild is, how indexing and agent search work, and common questions.
+- [Membership]({{ public_site_url }}{% url 'pricing' %}): The single free plan and how to join.
+- [SaaS link building without forced swaps]({{ public_site_url }}{% url 'saas_link_building' %}): How CiteGuild fits a SaaS content program, with a worked example and troubleshooting for sitemap coverage.
+- [Agent setup instructions]({{ public_site_url }}/AGENTS.md): Machine-readable setup notes for connecting an agent.
+
+## Connect an agent
+
+- MCP server: `{{ public_site_url }}/mcp/` with tools `get_user_info` and `search_member_articles` (arguments: `query`, `limit` 1 to 50, optional `language`, up to 20 `excluded_domains`).
+- CLI: `citeguild search --json --limit 5 "your question"`.
+- REST API: `POST {{ public_site_url }}/api/v1/search` with `Authorization: Bearer <key>`.
+- [Claude Code]({{ public_site_url }}{% url 'blog_post' slug='claude-code-blog-sources' %}): Install the plugin and add a source step to a blog workflow.
+- [Codex]({{ public_site_url }}{% url 'blog_post' slug='codex-writing-sources' %}): Install the plugin and search member articles for practitioner claims.
+- [OpenClaw]({{ public_site_url }}{% url 'blog_post' slug='openclaw-writing-sources' %}): Connect the MCP server with the key kept out of config.
+- [Hermes Agent]({{ public_site_url }}{% url 'blog_post' slug='hermes-agent-writing-sources' %}): Connect the MCP server and give scheduled writing jobs a source rule.
+
+## Guides
+
+- [Find sources for AI writing]({{ public_site_url }}{% url 'blog_post' slug='find-sources-ai-writing' %}): Find sources, check what each article supports, and use an evidence checklist before citing.
+- [How to stop an AI writing agent from inventing citations]({{ public_site_url }}{% url 'blog_post' slug='stop-ai-inventing-citations' %}): Track what the agent retrieved and block invented or drifted citations before publishing.
+- [Which MCP server should your writing agent use to find sources?]({{ public_site_url }}{% url 'blog_post' slug='mcp-servers-for-finding-sources' %}): Match each source job to scholarly search, reference checks, open-web search, or practitioner articles.
+- [How to restrict an AI agent's web search to trusted domains]({{ public_site_url }}{% url 'blog_post' slug='restrict-ai-agent-web-search-domains' %}): Domain filters compared across providers, with a policy file and a link checker.
+- [Outbound links in AI-written posts]({{ public_site_url }}{% url 'blog_post' slug='outbound-links-ai-writing' %}): A link policy for writing agents: anchors, rel values, and linting.
+- [Original research methods template]({{ public_site_url }}{% url 'blog_post' slug='original-research-methods-template' %}): A methods template for publishing research another writer can check.
+- [7 best HARO alternatives]({{ public_site_url }}{% url 'blog_post' slug='haro-alternatives' %}): Current source-request services compared by workflow, audience, pricing, and limits.
+
+## Optional
+
+- [All guides]({{ public_site_url }}{% url 'blog_posts' %})
+- [RSS feed]({{ public_site_url }}{% url 'blog_feed' %})
+- [Privacy policy]({{ public_site_url }}{% url 'privacy_policy' %})
+- [Terms of service]({{ public_site_url }}{% url 'terms_of_service' %})

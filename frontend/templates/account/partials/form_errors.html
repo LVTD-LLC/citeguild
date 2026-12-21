@@ -1,0 +1,6 @@
+{# Non-field form errors. Pass `errors` (a form's non_field_errors). #}
+{% if errors %}
+    <div class="app-alert app-alert-danger" role="alert">
+        {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+{% endif %}

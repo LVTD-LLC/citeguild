@@ -1,6 +1,6 @@
 # AGENTS.md - CiteGuild
 
-CiteGuild is the source network for AI content agents: invited members add
+CiteGuild is the source network for AI content agents: members add
 sitemaps, CiteGuild indexes their articles, and writing agents retrieve
 genuinely relevant sources through MCP, CLI, or API. Keep changes small,
 tested, and aligned with the MVP contract below.
@@ -22,8 +22,9 @@ tested, and aligned with the MVP contract below.
 
 ## MVP Truth
 
-- Free, invitation-only membership. New registrations require a reusable
-  member invitation code/link. Existing accounts retain access without payment.
+- Free membership. Public pages lead to the waitlist (`/waitlist`); the owner
+  replies to each request with the signup link. Signup needs no invitation and
+  is not linked publicly. Existing accounts retain access without payment.
 - A active account may add unlimited projects/sites. Normal anti-abuse and
   infrastructure safeguards still apply.
 - MVP ingestion starts from a submitted sitemap URL. Crawling a site without a

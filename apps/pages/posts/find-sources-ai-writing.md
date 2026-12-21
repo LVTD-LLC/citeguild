@@ -116,13 +116,13 @@ If your agent connects through MCP, [compare source MCP servers by job](/blog/mc
 
 For example, suppose an article needs to explain a Django transaction hook, mention a recent release, and show a deployment lesson. Treat those as three research tasks: open the versioned Django manual for the hook, find the release announcement on the project's own site, and retrieve a relevant implementation article for the lesson. One source might help with more than one task, but a shared topic alone does not establish that it supports all three.
 
-Keep the supporting passage and its limits beside each claim. If the member search returns nothing useful, continue with the primary source or broader research; if the manual already answers the question, you do not need an extra citation. Members ready to try the editorial route can use the [MCP walkthrough](#search-with-mcp) or [CLI walkthrough](#search-with-cli) below. For an HTTP-only automation, use the [REST API example](#search-with-api). Check [membership access](/pricing) before planning an integration: it is free and invitation-only.
+Keep the supporting passage and its limits beside each claim. If the member search returns nothing useful, continue with the primary source or broader research; if the manual already answers the question, you do not need an extra citation. Members ready to try the editorial route can use the [MCP walkthrough](#search-with-mcp) or [CLI walkthrough](#search-with-cli) below. For an HTTP-only automation, use the [REST API example](#search-with-api). Check [membership access](/pricing) before planning an integration: it is free, and new members join through the waitlist.
 
 Choose the interface your agent already uses. CiteGuild recommends MCP for Codex and Claude Code, and the CLI for shell workflows. OpenClaw and Hermes work with either, since each can hold the MCP connection itself. The MCP server and the CLI retrieve candidates from the same member article corpus; neither decides what deserves a citation.
 
 <h3 id="search-with-mcp" class="scroll-mt-24">Run a first search through MCP</h3>
 
-**Connect to `https://citeguild.com/mcp/` in a remote MCP client that supports OAuth, then sign in with your CiteGuild member account.** The setup instructions are public; searching requires free, invitation-only membership. You do not need to submit your own site before searching member articles.
+**Connect to `https://citeguild.com/mcp/` in a remote MCP client that supports OAuth, then sign in with your CiteGuild member account.** The setup instructions are public; searching requires free membership, which is in early access through the waitlist. You do not need to submit your own site before searching member articles.
 
 1. Check whether your agent already has a CiteGuild connection. If it does, use that connection rather than adding a duplicate.
 2. Otherwise, add a remote MCP server using the complete URL `https://citeguild.com/mcp/`, including the trailing slash. This is a server address for your client, not a search page to open in a browser.
@@ -163,7 +163,7 @@ Read the outcome before changing your setup:
 - **`search_index_unavailable`:** The search did not complete. Wait briefly and retry the same query once. If it persists, use another source for this draft. Changing credentials is not the remedy for an unavailable index.
 - **HTTP `401`:** This is an authentication challenge, not an empty search result. Complete member sign-in or check the client’s credentials before retrying.
 
-No account yet? [Membership is free and invitation-only](/pricing); ask an existing member for an invitation. You can still apply this article's source-checking method to ordinary web research.
+No account yet? [Membership is free](/pricing), and CiteGuild is in early access: [join the waitlist](/waitlist) and you get a signup link by email. You can still apply this article's source-checking method to ordinary web research.
 
 <h3 id="search-with-cli">Run the same search from a shell</h3>
 
@@ -182,7 +182,7 @@ The command follows the [official CiteGuild CLI contract](https://github.com/LVT
 
 <h3 id="search-with-api">Run a first search through the REST API</h3>
 
-If your automation makes HTTP requests but does not use MCP or the CLI, send a member search directly to `POST https://citeguild.com/api/v1/search`. Have your environment supply `CITEGUILD_API_KEY` securely from your member settings. You can search before adding your own site; membership is still free and invitation-only.
+If your automation makes HTTP requests but does not use MCP or the CLI, send a member search directly to `POST https://citeguild.com/api/v1/search`. Have your environment supply `CITEGUILD_API_KEY` securely from your member settings. You can search before adding your own site; membership is free, and new members join through the waitlist.
 
 This example uses **curl 7.76.0 or newer**. Keep shell tracing and verbose request logging off so they do not reveal the authorization header.
 
@@ -344,4 +344,4 @@ Narrow or remove the claim, or label a genuinely interpretive statement as analy
 
 Not necessarily. Trace each claim to the report, observation, or experiment that produced it. Articles repeating the same report do not independently corroborate that report's finding. If you cannot establish the relationship, record independence as unknown.
 
-Already a member? [Open your dashboard](/home), connect your agent, and try one focused search. New to CiteGuild? [Membership is free and invitation-only](/pricing). An existing member can invite you. No source is owed a citation: include it only when it helps the reader.
+Already a member? [Open your dashboard](/home), connect your agent, and try one focused search. New to CiteGuild? [Membership is free](/pricing). [Join the waitlist](/waitlist) and you get a signup link by email. No source is owed a citation: include it only when it helps the reader.

@@ -1,6 +1,6 @@
 # Product truth — checked 2026-10-10
 
-- Membership is free and invitation-only. Source: PRODUCT.md and apps/core/adapters.py; live pricing page.
+- Membership is free. CiteGuild is in early access: new members join through the waitlist at /waitlist and get a signup link by email. Source: live pricing and waitlist pages.
 - Canonical production origin is https://citeguild.com. Source: live homepage, robots, sitemap and redirects from .dev and .lvtd.dev.
 - Sitemap-backed article discovery through MCP, CLI and API; no automatic publishing, guaranteed links or reciprocity. Source: PRODUCT.md.
 - Blog canonicals default to SITE_URL and route when frontmatter does not override them. Source: apps/pages/services.py.

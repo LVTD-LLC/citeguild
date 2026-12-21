@@ -14,7 +14,7 @@ of detected citations at sustainable crawl and embedding cost.
 Primary funnel:
 
 1. Account signs up.
-2. Invitation is validated before account creation; payment is not required.
+2. No invitation or payment is required before account creation.
 3. First sitemap-backed site is added.
 4. First sitemap sync completes and at least one article becomes searchable.
 5. Copy Prompt is copied or an MCP/CLI/API integration first searches.
@@ -152,6 +152,13 @@ are `source_search_mcp`, `source_search_cli`, and `source_search_api`;
 without its fragment or query string. Consent defaults and event version 1
 are unchanged. No new tracker, person property, query text, or credential is
 collected.
+
+Waitlist calls to action on public pages also reuse this event with `cta_name`
+`waitlist`; `cta_location` is `site_header`, `landing_hero`,
+`landing_membership`, `saas_link_building_hero`, or
+`saas_link_building_footer`. Submitting the waitlist form sends `cta_name`
+`waitlist_request` with `cta_location` `waitlist_form`. No new property is
+collected, and nothing typed into the form is sent to analytics.
 
 These events measure consented walkthrough-navigation intent, not successful
 searches, source use, citations, or organic attribution. Compare them separately

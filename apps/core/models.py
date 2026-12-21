@@ -135,11 +135,20 @@ class Profile(BaseModel):
         )
 
 
-class MemberInvitation(BaseModel):
-    """Reusable, unguessable invitation owned by one existing member."""
+class WaitlistEntry(BaseModel):
+    """A person who asked to join; invited_at records when a signup link was sent."""
 
-    owner = models.OneToOneField(Profile, on_delete=models.CASCADE, related_name="invitation")
-    code = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    email = models.EmailField(unique=True)
+    name = models.CharField(max_length=120, blank=True)
+    site_url = models.URLField(max_length=2048, blank=True)
+    note = models.TextField(max_length=1000, blank=True)
+    invited_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Waitlist entry {self.pk}"
 
 
 class StripeWebhookEvent(BaseModel):

@@ -135,6 +135,7 @@ such as "nature.com" or a hostname and path such as "nature.com/articles".
 A hostname also covers its subdomains. A block entry beats an allow entry.
 Exit status 0 means every link is inside the policy. Anything else blocks.
 """
+
 import json
 import re
 import sys
@@ -143,17 +144,24 @@ from urllib.parse import urlsplit
 FENCES = ("`" * 3, "~" * 3)
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(\s*<?([^)\s>]+)|<(https?://[^>\s]+)>|href=[\"']([^\"']+)")
 LIMITS = {  # documented maximum entries per list, checked December 19, 2026
-    "allowed_domains": 100, "blocked_domains": 100, "search_domain_filter": 200,
-    "include_domains": 300, "exclude_domains": 150,
-    "includeDomains": 1200, "excludeDomains": 1200, "excluded_domains": 20,
+    "allowed_domains": 100,
+    "blocked_domains": 100,
+    "search_domain_filter": 200,
+    "include_domains": 300,
+    "exclude_domains": 150,
+    "includeDomains": 1200,
+    "excludeDomains": 1200,
+    "excluded_domains": 20,
 }
 
 
 def parse_entry(raw):
     entry = raw.strip().lower().rstrip("/")
     if "://" in entry or "*" in entry or not entry.isascii() or not entry:
-        sys.exit(f"Invalid policy entry {raw!r}: use a bare ASCII hostname, "
-                 "optionally with a path, and no scheme or wildcard.")
+        sys.exit(
+            f"Invalid policy entry {raw!r}: use a bare ASCII hostname, "
+            "optionally with a path, and no scheme or wildcard."
+        )
     host, _, path = entry.partition("/")
     if host.startswith("www."):
         host = host[4:]
@@ -163,8 +171,10 @@ def parse_entry(raw):
 def load_policy(path):
     with open(path, encoding="utf-8") as handle:
         data = json.load(handle)
-    return ([parse_entry(e) for e in data.get("allow", [])],
-            [parse_entry(e) for e in data.get("block", [])])
+    return (
+        [parse_entry(e) for e in data.get("allow", [])],
+        [parse_entry(e) for e in data.get("block", [])],
+    )
 
 
 def matches(url_host, url_path, entry):
@@ -223,8 +233,10 @@ def check(policy_path, files):
             failed += 1
             where = f"{path} line {number}" if number else path
             print(f"FAIL {where}: {url}: {problem}")
-    print(f"Checked {checked} links against {len(allow)} allow and "
-          f"{len(block)} block entries. Outside policy: {failed}.")
+    print(
+        f"Checked {checked} links against {len(allow)} allow and "
+        f"{len(block)} block entries. Outside policy: {failed}."
+    )
     return 1 if failed else 0
 
 
@@ -252,9 +264,11 @@ def emit(policy_path, api):
         if allow:
             tool["allowed_domains"] = [label(e) for e in allow]
             if block:
-                warn("Claude accepts allowed_domains or blocked_domains, not both. "
-                     "Only the allowlist is sent; the block entries are enforced "
-                     "by this script's draft check.")
+                warn(
+                    "Claude accepts allowed_domains or blocked_domains, not both. "
+                    "Only the allowlist is sent; the block entries are enforced "
+                    "by this script's draft check."
+                )
         elif block:
             tool["blocked_domains"] = [label(e) for e in block]
         config = tool
@@ -266,8 +280,9 @@ def emit(policy_path, api):
             filters["blocked_domains"] = hosts_only(block, keep_paths_as_host=False)
         config = {"type": "web_search", "filters": filters}
     elif api == "perplexity":
-        config = {"search_domain_filter": [label(e) for e in allow]
-                  + ["-" + label(e) for e in block]}
+        config = {
+            "search_domain_filter": [label(e) for e in allow] + ["-" + label(e) for e in block]
+        }
     elif api == "tavily":
         config = {}
         if allow:
@@ -275,6 +290,7 @@ def emit(policy_path, api):
         if block:
             config["exclude_domains"] = hosts_only(block, keep_paths_as_host=False)
     elif api == "exa":
+
         def expand(entries):
             out = []
             for host, path in entries:
@@ -282,6 +298,7 @@ def emit(policy_path, api):
                 if not path:
                     out.append("*." + host)
             return out
+
         config = {}
         if allow:
             config["includeDomains"] = expand(allow)
@@ -289,16 +306,20 @@ def emit(policy_path, api):
             config["excludeDomains"] = expand(block)
     elif api == "citeguild":
         if allow:
-            warn("CiteGuild search excludes domains but has no allowlist. "
-                 "The allowlist is enforced by this script's draft check.")
+            warn(
+                "CiteGuild search excludes domains but has no allowlist. "
+                "The allowlist is enforced by this script's draft check."
+            )
         hosts = hosts_only(block, keep_paths_as_host=False)
         config = {"excluded_domains": [h for host in hosts for h in (host, "www." + host)]}
     else:
         sys.exit("Unknown API. Use claude, openai, perplexity, tavily, exa or citeguild.")
     lists = config.get("filters", config) if api == "openai" else config
-    too_long = [f"{key} has {len(value)} entries; the documented maximum is {LIMITS[key]}."
-                for key, value in lists.items()
-                if api != "claude" and isinstance(value, list) and len(value) > LIMITS[key]]
+    too_long = [
+        f"{key} has {len(value)} entries; the documented maximum is {LIMITS[key]}."
+        for key, value in lists.items()
+        if api != "claude" and isinstance(value, list) and len(value) > LIMITS[key]
+    ]
     if too_long:
         print("ERROR: " + " ".join(too_long) + " Shorten the policy.", file=sys.stderr)
         return 1

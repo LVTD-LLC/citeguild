@@ -1,15 +1,20 @@
 {% extends 'base_app.html' %}
 {% load widget_tweaks %}
 {% block meta %}
-    <title>Sign Out | CiteGuild</title>
+    <title>Sign out | CiteGuild</title>
     <meta name="robots" content="noindex, nofollow" />
 {% endblock meta %}
 {% block content %}
-    <div class="mx-auto my-4 prose md:my-10 lg:prose-lg">
-        <h1 class="text-center">Please confirm Sign Out</h1>
+    <div class="mx-auto w-full max-w-xl px-5 py-10 sm:px-8 sm:py-14">
+        {% url 'settings' as settings_url %}
+        {% include "account/partials/back_link.html" with href=settings_url label="Back to settings" %}
+        <h1 class="app-title mt-3">Sign out of CiteGuild?</h1>
+        <p class="mt-3 text-ink-soft">
+            You will need to sign in again on this device. Your sites, API key, and agent connections keep working.
+        </p>
         <form method="post"
               data-posthog-reset
-              class="flex flex-row justify-center"
+              class="mt-8 flex flex-col gap-3 sm:flex-row"
               action="{% url 'account_logout' %}">
             {% csrf_token %}
             {% if redirect_field_value %}
@@ -17,8 +22,8 @@
                        name="{{ redirect_field_name }}"
                        value="{{ redirect_field_value }}" />
             {% endif %}
-            <button class="inline-flex items-center px-6 py-3 text-base font-medium text-white bg-red-600 border border-transparent border-solid rounded-md shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                    type="submit">Sign Out</button>
+            <button class="app-button-primary" type="submit">Sign out</button>
+            <a href="{% url 'home' %}" class="app-button-secondary">Stay signed in</a>
         </form>
     </div>
 {% endblock content %}

@@ -1,54 +1,131 @@
 {% extends "base_landing.html" %}
 {% block meta %}
-    <title>{{ blog_title }}</title>
-    <meta name="description" content="{{ blog_description }}" />
-    <meta name="robots" content="index, follow" />
+    {# Written by hand: the canonical, feed, and image URLs come from the view. #}
+    <title>Guides to sourcing with AI writing agents | {{ blog_title }}</title>
+    <meta name="description"
+          content="Practical guides to finding, checking, and citing sources with AI writing agents, plus setup walkthroughs for Claude Code, Codex, OpenClaw, and Hermes." />
+    <meta name="robots"
+          content="index, follow, max-snippet:-1, max-image-preview:large" />
     <link rel="canonical" href="{{ canonical_url }}" />
     <link rel="alternate"
           type="application/rss+xml"
           title="CiteGuild Blog"
           href="{{ blog_feed_url }}" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="{{ blog_title }}" />
-    <meta property="og:url" content="{{ canonical_url }}" />
-    <meta property="og:description" content="{{ blog_description }}" />
-    <meta property="og:image" content="{{ blog_image_url }}" />
     <meta property="og:site_name" content="CiteGuild" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title"
+          content="Guides to sourcing with AI writing agents | {{ blog_title }}" />
+    <meta property="og:description"
+          content="Practical guides to finding, checking, and citing sources with AI writing agents, plus setup walkthroughs for Claude Code, Codex, OpenClaw, and Hermes." />
+    <meta property="og:url" content="{{ canonical_url }}" />
+    <meta property="og:image" content="{{ blog_image_url }}" />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="{{ blog_title }}" />
-    <meta name="twitter:description" content="{{ blog_description }}" />
+    <meta name="twitter:title"
+          content="Guides to sourcing with AI writing agents | {{ blog_title }}" />
+    <meta name="twitter:description"
+          content="Practical guides to finding, checking, and citing sources with AI writing agents, plus setup walkthroughs for Claude Code, Codex, OpenClaw, and Hermes." />
     <meta name="twitter:image" content="{{ blog_image_url }}" />
 {% endblock meta %}
 {% block content %}
-    <div class="container px-4 py-8 mx-auto md:relative">
-        <div class="mx-auto max-w-3xl">
-            <h1 class="mb-4 text-3xl font-bold text-center">{{ blog_title }}</h1>
-            <p class="mb-2 text-center text-gray-600">{{ blog_description }}</p>
-            <p class="mb-8 text-sm text-center text-gray-500">
-                Follow new guides with the <a href="{{ blog_feed_url }}" class="underline hover:text-gray-900">RSS feed</a>.
-            </p>
-            {% if blog_posts %}
-                <div class="space-y-4">
-                    {% for post in blog_posts %}
-                        <a href="{{ post.get_absolute_url }}"
-                           class="block rounded-lg transition duration-150 ease-in-out hover:bg-gray-100">
-                            <article class="p-4">
-                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
-                                    <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"M j, Y" }}</time>
-                                    <span>{{ post.reading_time_minutes }} min read</span>
-                                </div>
-                                <h2 class="mt-2 mb-2 text-2xl font-semibold text-gray-900">{{ post.title }}</h2>
-                                <p class="text-gray-600">{{ post.description }}</p>
-                            </article>
-                        </a>
-                    {% endfor %}
+    <main class="isolate">
+        <header class="app-frame">
+            <div class="app-gutter grid gap-8 pt-16 pb-12 sm:pt-24 lg:grid-cols-[7fr_5fr] lg:items-end">
+                <div>
+                    <p class="app-meta">{{ blog_title }}</p>
+                    <h1 class="app-display mt-5 max-w-[14ch]">
+                        Guides for writing with <em class="text-accent">sources.</em>
+                    </h1>
                 </div>
-            {% else %}
-                <p class="text-center text-gray-600">No blog posts available at the moment.</p>
-            {% endif %}
-        </div>
-    </div>
+                <div>
+                    <p class="app-lede max-w-[46ch]">
+                        How to find, check, and cite sources when an AI agent does the drafting. Written from the tools and limits we can actually show.
+                    </p>
+                    <p class="mt-4 text-sm/6 text-ink-soft">
+                        Follow new guides with the <a href="{{ blog_feed_url }}" class="app-link">RSS feed</a>.
+                    </p>
+                </div>
+            </div>
+        </header>
+        <section class="app-frame" aria-labelledby="guides-heading">
+            <div class="app-band">
+                <h2 id="guides-heading" class="sr-only">All guides</h2>
+                {% if blog_posts %}
+                    <ol class="divide-y divide-rule" role="list">
+                        {% for post in blog_posts %}
+                            <li>
+                                <a href="{{ post.get_absolute_url }}"
+                                   class="app-focus app-gutter group grid gap-x-10 gap-y-3 py-9 hover:bg-sunk lg:grid-cols-[11rem_minmax(0,1fr)_auto] lg:py-10">
+                                    <span class="app-meta flex gap-x-3 lg:flex-col lg:gap-y-1 lg:pt-2">
+                                        <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"M j, Y" }}</time>
+                                        <span>{{ post.reading_time_minutes }} min read</span>
+                                    </span>
+                                    <span class="block min-w-0">
+                                        <h3 class="app-h3 max-w-[32ch] group-hover:text-accent">{{ post.title }}</h3>
+                                        <span class="mt-3 block max-w-[68ch] text-base/7 text-ink-soft">{{ post.description }}</span>
+                                    </span>
+                                    <span class="hidden pt-2 text-mute group-hover:text-accent lg:block"
+                                          aria-hidden="true">&rarr;</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <div class="app-gutter py-20">
+                        <p class="app-h3">No blog posts available at the moment.</p>
+                        <p class="mt-3 max-w-[52ch] text-base/7 text-ink-soft">
+                            New guides appear here and in the RSS feed. In the meantime, see <a class="app-link" href="{% url 'landing' %}#how-it-works">how CiteGuild works</a>.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+        <section class="app-frame" aria-labelledby="blog-cta-heading">
+            <div class="app-band grid lg:grid-cols-[7fr_5fr]">
+                <div class="app-gutter border-rule py-14 lg:border-r lg:py-20">
+                    <h2 id="blog-cta-heading" class="app-h2 max-w-[18ch]">Give your agent sources worth citing.</h2>
+                    <p class="app-lede mt-5 max-w-[50ch]">
+                        CiteGuild is a searchable index of member articles for writing agents. Membership is free and in early access through the waitlist.
+                    </p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <a class="app-button-primary app-button-lg" href="{% url 'pricing' %}">
+                            See how membership works
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <a class="app-button-secondary app-button-lg"
+                           href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-mcp">Connect a writing agent</a>
+                    </div>
+                </div>
+                <div class="app-gutter border-t border-rule py-14 lg:border-t-0 lg:py-20">
+                    <h2 class="app-section-title">Elsewhere on CiteGuild</h2>
+                    <ul class="mt-4 divide-y divide-rule border-y border-rule text-base/7"
+                        role="list">
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-3.5"
+                               href="{% url 'landing' %}">
+                                <span class="font-medium text-ink group-hover:text-accent">How CiteGuild works</span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-3.5"
+                               href="{% url 'saas_link_building' %}">
+                                <span class="font-medium text-ink group-hover:text-accent">SaaS link building without forced swaps</span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-3.5"
+                               href="{% url 'pricing' %}#how-to-join">
+                                <span class="font-medium text-ink group-hover:text-accent">How to join</span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
 {% endblock content %}
 {% block schema %}
     <script type="application/ld+json">{{ schema_json|safe }}</script>

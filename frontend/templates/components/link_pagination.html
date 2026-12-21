@@ -1,18 +1,29 @@
+{% comment %}
+Previous/next pagination. Expects `page`, `parameter`, and `label`; optionally
+`other_parameter` + `other_page` to carry a second query value, and `anchor`
+(defaults to `parameter`) for the fragment to land on.
+{% endcomment %}
 {% if page.paginator.num_pages > 1 %}
-    <nav class="mt-4 flex items-center justify-between gap-3 text-sm"
+    <nav class="mt-6 flex items-center justify-between gap-3"
          aria-label="{{ label }} pagination">
         {% if page.has_previous %}
-            <a href="?{{ parameter }}={{ page.previous_page_number }}&amp;{{ other_parameter }}={{ other_page }}#{{ parameter }}"
-               class="app-button-secondary">Previous</a>
+            <a href="?{{ parameter }}={{ page.previous_page_number }}{% if other_parameter %}&amp;{{ other_parameter }}={{ other_page }}{% endif %}#{{ anchor|default:parameter }}"
+               class="app-button-secondary"
+               rel="prev"><span aria-hidden="true">←</span> Previous</a>
         {% else %}
-            <span></span>
+            <span class="app-button-secondary cursor-not-allowed opacity-55"
+                  aria-disabled="true"><span aria-hidden="true">←</span> Previous</span>
         {% endif %}
-        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        <p class="app-meta text-center">
+            Page {{ page.number }} of {{ page.paginator.num_pages }}<span class="ml-1 hidden sm:inline">· {{ page.paginator.count }} total</span>
+        </p>
         {% if page.has_next %}
-            <a href="?{{ parameter }}={{ page.next_page_number }}&amp;{{ other_parameter }}={{ other_page }}#{{ parameter }}"
-               class="app-button-secondary">Next</a>
+            <a href="?{{ parameter }}={{ page.next_page_number }}{% if other_parameter %}&amp;{{ other_parameter }}={{ other_page }}{% endif %}#{{ anchor|default:parameter }}"
+               class="app-button-secondary"
+               rel="next">Next <span aria-hidden="true">→</span></a>
         {% else %}
-            <span></span>
+            <span class="app-button-secondary cursor-not-allowed opacity-55"
+                  aria-disabled="true">Next <span aria-hidden="true">→</span></span>
         {% endif %}
     </nav>
 {% endif %}

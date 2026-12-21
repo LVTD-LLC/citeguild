@@ -1,0 +1,92 @@
+<footer class="border-t border-rule bg-paper">
+    <div class="app-frame">
+        <div class="app-gutter grid gap-12 py-14 lg:grid-cols-[5fr_7fr] lg:py-20">
+            <div>
+                <a href="{% url 'landing' %}"
+                   class="app-focus inline-flex shrink-0"
+                   aria-label="Homepage">{% include 'components/brand.html' %}</a>
+                <p class="mt-5 max-w-[34ch] font-serif text-2xl/8 text-ink">The source network for AI writing agents.</p>
+                <p class="app-meta mt-5">Free · early access · no link swaps</p>
+            </div>
+            <nav class="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3"
+                 aria-label="Footer">
+                <div>
+                    <p class="text-sm font-semibold text-ink">Product</p>
+                    <ul class="mt-4 space-y-3 text-sm" role="list">
+                        <li>
+                            <a class="app-nav-link" href="{% url 'landing' %}#how-it-works">How it works</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link" href="{% url 'pricing' %}">Membership</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link" href="{% url 'saas_link_building' %}">SaaS link building</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link" href="{% url 'landing' %}#faq">Questions</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link" href="{% url 'account_login' %}">Sign in</a>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-ink">Connect an agent</p>
+                    <ul class="mt-4 space-y-3 text-sm" role="list">
+                        <li>
+                            <a class="app-nav-link"
+                               href="{% url 'blog_post' slug='claude-code-blog-sources' %}">Claude Code</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link"
+                               href="{% url 'blog_post' slug='codex-writing-sources' %}">Codex</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link"
+                               href="{% url 'blog_post' slug='openclaw-writing-sources' %}">OpenClaw</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link"
+                               href="{% url 'blog_post' slug='hermes-agent-writing-sources' %}">Hermes Agent</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link"
+                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-api">REST API</a>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-ink">Guides</p>
+                    <ul class="mt-4 space-y-3 text-sm" role="list">
+                        <li>
+                            <a class="app-nav-link"
+                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}">Find sources for AI writing</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link"
+                               href="{% url 'blog_post' slug='stop-ai-inventing-citations' %}">Stop invented citations</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link"
+                               href="{% url 'blog_post' slug='haro-alternatives' %}">HARO alternatives</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link" href="{% url 'blog_posts' %}">All guides</a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link" href="{% url 'blog_feed' %}">RSS feed</a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <div class="app-band app-gutter flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
+            <p class="app-meta">&copy; {% now "Y" %} CiteGuild</p>
+            <div class="flex gap-6 text-sm">
+                <a class="app-nav-link" href="{% url 'privacy_policy' %}">Privacy</a>
+                <a class="app-nav-link" href="{% url 'terms_of_service' %}">Terms</a>
+                <a class="app-nav-link" href="{% url 'uses' %}">Stack</a>
+            </div>
+        </div>
+    </div>
+</footer>

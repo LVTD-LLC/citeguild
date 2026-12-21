@@ -1,24 +1,16 @@
-{% extends "base_landing.html" %}
+{% extends "base_auth.html" %}
 {% block meta %}
-    <title>Signups Paused | CiteGuild</title>
+    <title>Signups paused | CiteGuild</title>
     <meta name="robots" content="noindex, nofollow" />
 {% endblock meta %}
 {% block content %}
-    <main class="flex justify-center items-center px-4 py-16 my-4 sm:px-6 lg:px-8">
-        <section class="space-y-6 w-full max-w-md text-center"
-                 aria-labelledby="signup-closed-heading">
-            <div>
-                <p class="text-sm font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">Invitation-only membership</p>
-                <h1 id="signup-closed-heading"
-                    class="mt-3 text-3xl font-extrabold text-gray-900 dark:text-gray-100">An invitation is required to join CiteGuild.</h1>
-                <p class="mt-4 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                    Existing users can continue using the product as usual. Ask a member for an invite link. Signups paused? Try again later.
-                </p>
-            </div>
-            <a href="{% url 'account_login' %}"
-               class="inline-flex justify-center px-5 py-3 text-sm font-semibold text-white bg-green-600 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 dark:focus:ring-offset-gray-950">
-                Log in to your account
-            </a>
-        </section>
-    </main>
+    <section aria-labelledby="signup-closed-heading">
+        <h1 id="signup-closed-heading" class="app-title">New signups are paused.</h1>
+        <p class="mt-3 text-ink-soft">
+            Membership is free. Join the <a class="app-link" href="{% url 'waitlist' %}">waitlist</a> and you will get a signup link by email when a place opens.
+        </p>
+        <p class="mt-3 text-ink-soft">Existing users can continue using the product as usual.</p>
+        <a href="{% url 'account_login' %}"
+           class="app-button-primary app-button-lg mt-8 w-full">Log in to your account</a>
+    </section>
 {% endblock content %}

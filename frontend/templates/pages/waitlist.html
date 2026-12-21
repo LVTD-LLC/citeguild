@@ -1,0 +1,134 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    {% include 'components/seo.html' with title="Join the CiteGuild waitlist" description="Request early access to CiteGuild. Tell us what you publish or write, and the founder will reply personally with a signup link. Membership is free." path="/waitlist" og_subtitle="Join the waitlist" %}
+{% endblock meta %}
+{% block content %}
+    <main class="isolate">
+        <section class="app-frame">
+            <div class="grid grid-cols-1 lg:grid-cols-[6fr_6fr]">
+                <div class="app-gutter min-w-0 border-rule py-16 lg:border-r lg:py-24">
+                    <p class="app-badge">
+                        <span class="app-dot text-ok" aria-hidden="true"></span>
+                        Free · early access
+                    </p>
+                    <h1 class="app-display mt-7 max-w-[11ch] lg:text-7xl">
+                        Request early <em class="text-accent">access.</em>
+                    </h1>
+                    <p class="app-lede mt-7 max-w-[44ch]">
+                        CiteGuild is opening up a few members at a time. Leave your email and a line about what you publish or write, and I will reply personally with your signup link.
+                    </p>
+                    <ol class="mt-10 max-w-[48ch] divide-y divide-rule border-y border-rule text-base/7"
+                        role="list">
+                        <li class="grid grid-cols-[2.5rem_1fr] py-4">
+                            <span class="app-meta pt-1">01</span>
+                            <span><span class="font-medium text-ink">You ask.</span> <span class="text-ink-soft">One short form. No card, no plan to choose.</span></span>
+                        </li>
+                        <li class="grid grid-cols-[2.5rem_1fr] py-4">
+                            <span class="app-meta pt-1">02</span>
+                            <span><span class="font-medium text-ink">A person replies.</span> <span class="text-ink-soft">By email, with a signup link and an answer to anything you asked.</span></span>
+                        </li>
+                        <li class="grid grid-cols-[2.5rem_1fr] py-4">
+                            <span class="app-meta pt-1">03</span>
+                            <span><span class="font-medium text-ink">You join.</span> <span class="text-ink-soft">Add a sitemap, connect an agent, or both. Membership stays free.</span></span>
+                        </li>
+                    </ol>
+                    <p class="mt-8 max-w-[48ch] text-sm/6 text-ink-soft">
+                        Want to see it first? Read <a class="app-link" href="{% url 'landing' %}#how-it-works">how CiteGuild works</a> or the <a class="app-link"
+    href="{% url 'blog_post' slug='find-sources-ai-writing' %}">first-search walkthrough</a>.
+                    </p>
+                </div>
+                <div class="app-gutter min-w-0 border-t border-rule bg-raised py-16 lg:border-t-0 lg:py-24">
+                    {% if joined %}
+                        <div class="max-w-md" role="status">
+                            <p class="app-badge app-badge-ok">
+                                <span class="app-dot" aria-hidden="true"></span>
+                                Request received
+                            </p>
+                            <h2 class="app-h2 mt-6">You're on the list.</h2>
+                            <p class="mt-5 text-base/7 text-ink-soft">
+                                Thank you. I read every request and will email you from a real inbox with your signup link. Nothing else will be sent to that address.
+                            </p>
+                            <div class="mt-8 flex flex-wrap gap-3">
+                                <a class="app-button-primary"
+                                   href="{% url 'blog_post' slug='find-sources-ai-writing' %}">Read the first-search guide</a>
+                                <a class="app-button-secondary" href="{% url 'blog_posts' %}">All guides</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <form method="post"
+                              action="{% url 'waitlist' %}"
+                              class="max-w-md"
+                              data-posthog-cta="waitlist_request"
+                              data-posthog-cta-location="waitlist_form"
+                              x-data="{ submitting: false }"
+                              @submit="submitting = true"
+                              novalidate>
+                            {% csrf_token %}
+                            <h2 class="app-h3">Join the waitlist</h2>
+                            {% if form.non_field_errors %}
+                                <div class="app-alert app-alert-danger mt-5" role="alert">
+                                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="mt-6 space-y-5">
+                                <div>
+                                    <label for="{{ form.email.id_for_label }}" class="app-label">{{ form.email.label }}</label>
+                                    {{ form.email }}
+                                    {% for error in form.email.errors %}
+                                        <p class="mt-2 text-sm font-medium text-danger">{{ error }}</p>
+                                    {% endfor %}
+                                </div>
+                                <div>
+                                    <label for="{{ form.name.id_for_label }}" class="app-label">
+                                        {{ form.name.label }} <span class="font-normal text-mute">(optional)</span>
+                                    </label>
+                                    {{ form.name }}
+                                    {% for error in form.name.errors %}
+                                        <p class="mt-2 text-sm font-medium text-danger">{{ error }}</p>
+                                    {% endfor %}
+                                </div>
+                                <div>
+                                    <label for="{{ form.site_url.id_for_label }}" class="app-label">
+                                        {{ form.site_url.label }} <span class="font-normal text-mute">(optional)</span>
+                                    </label>
+                                    {{ form.site_url }}
+                                    {% for error in form.site_url.errors %}
+                                        <p class="mt-2 text-sm font-medium text-danger">{{ error }}</p>
+                                    {% endfor %}
+                                    <p class="app-help">Where you publish, if you plan to add a sitemap.</p>
+                                </div>
+                                <div>
+                                    <label for="{{ form.note.id_for_label }}" class="app-label">
+                                        {{ form.note.label }} <span class="font-normal text-mute">(optional)</span>
+                                    </label>
+                                    {{ form.note }}
+                                    {% for error in form.note.errors %}
+                                        <p class="mt-2 text-sm font-medium text-danger">{{ error }}</p>
+                                    {% endfor %}
+                                    <p class="app-help">A sentence is plenty. It helps me write you a useful reply.</p>
+                                </div>
+                                {# Honeypot: hidden from people and assistive technology. #}
+                                <div class="hidden" aria-hidden="true">
+                                    <label for="{{ form.website.id_for_label }}">Leave this field empty</label>
+                                    {{ form.website }}
+                                </div>
+                            </div>
+                            <button type="submit"
+                                    class="app-button-primary app-button-lg mt-7 w-full"
+                                    :disabled="submitting">
+                                <span x-show="!submitting">Join the waitlist</span>
+                                <span x-cloak x-show="submitting" role="status">Sending…</span>
+                            </button>
+                            <p class="app-help">
+                                Used only to reply to your request. See the <a class="app-link" href="{% url 'privacy_policy' %}">privacy policy</a>.
+                            </p>
+                        </form>
+                    {% endif %}
+                    <p class="mt-10 max-w-md border-t border-rule pt-5 text-sm/6 text-ink-soft">
+                        Already a member? <a class="app-link" href="{% url 'account_login' %}">Sign in</a>.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+{% endblock content %}

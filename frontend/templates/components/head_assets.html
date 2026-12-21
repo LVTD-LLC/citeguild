@@ -1,0 +1,46 @@
+{% load static %}
+<meta name="theme-color"
+      content="#f6f4ee"
+      media="(prefers-color-scheme: light)" />
+<meta name="theme-color"
+      content="#121110"
+      media="(prefers-color-scheme: dark)" />
+<link rel="preload"
+      href="{% static 'fonts/instrument-serif-400.woff2' %}"
+      as="font"
+      type="font/woff2"
+      crossorigin />
+<link rel="preload"
+      href="{% static 'fonts/geist-variable.woff2' %}"
+      as="font"
+      type="font/woff2"
+      crossorigin />
+<script>
+    // Set the theme before first paint to avoid a flash of the wrong palette.
+    (function () {
+      try {
+        var theme = localStorage.getItem("theme");
+        if (!theme) {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.classList.toggle("dark", theme === "dark");
+      } catch (e) {
+        // no-op
+      }
+    })();
+</script>
+<link rel="stylesheet" href="{% static 'css/app.css' %}" />
+<style>[x-cloak] { display: none !important; }</style>
+<script>
+    document.addEventListener("htmx:configRequest", function (event) {
+      event.detail.headers["X-CSRFToken"] = "{{ csrf_token }}";
+    });
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.htmx) {
+        window.htmx.config.historyRestoreAsHxRequest = false;
+      }
+    });
+</script>
+<script defer src="{% static 'vendors/js/htmx.min.js' %}"></script>
+<script defer src="{% static 'vendors/js/alpine.min.js' %}"></script>
+<script type="module" src="{% static 'js/app.js' %}"></script>

@@ -1,55 +1,359 @@
 {% extends "base_landing.html" %}
 {% block meta %}
-    <title>Free, invitation-only membership | CiteGuild</title>
-    <meta name="description"
-          content="CiteGuild is free to use. Join with an invitation from an existing member." />
-    <link rel="canonical" href="{{ public_site_url }}{% url 'pricing' %}" />
+    {% include 'components/seo.html' with title="Membership: free, early access | CiteGuild" description="CiteGuild has one plan. Membership is free, and new members join through the waitlist. See what is included and how to join." path="/pricing" og_subtitle="Free membership, early access" %}
 {% endblock meta %}
 {% block content %}
-    <div class="px-6 py-24 mx-auto max-w-xl text-center">
-        <h1 class="text-4xl font-bold">Free, invitation-only membership</h1>
-        <p class="app-text-muted mt-6 text-lg">Add unlimited legitimate sitemap-backed sites and connect your agents. No payment is required.</p>
-        <p class="app-text-muted mt-4">New members need an invitation code or link from an existing member.</p>
-        {% if user.is_authenticated %}
-            <a href="{% url 'settings' %}#invitation-heading"
-               class="app-button-primary mt-8">Get your invite link</a>
-        {% else %}
-            <a href="{% url 'account_signup' %}" class="app-button-primary mt-8">Join with an invitation</a>
-        {% endif %}
-        <section aria-labelledby="membership-invitations"
-                 class="mt-12 border-t border-gray-200 pt-8 text-left dark:border-gray-700">
-            <h2 id="membership-invitations" class="text-2xl font-semibold">How to join with an invitation</h2>
-            <ol class="app-text-muted mt-4 list-decimal space-y-3 pl-6">
-                <li>Ask an existing member for their invitation link or code. Members can find both in Settings.</li>
-                <li>Open the invitation link to fill the code into signup, or paste just the code into the Invitation code field.</li>
-                <li>Create your account and verify your email. Membership is free; you do not need to buy a plan.</li>
+    <main class="isolate">
+        {# Hero #}
+        <section class="app-frame">
+            <div class="app-gutter mx-auto max-w-4xl pt-20 pb-16 text-center sm:pt-28 sm:pb-20">
+                <p class="app-badge">
+                    <span class="app-dot text-ok" aria-hidden="true"></span>
+                    One plan · $0
+                </p>
+                <h1 class="app-display mx-auto mt-7 max-w-[15ch]">
+                    Free, early access <em class="text-accent">membership.</em>
+                </h1>
+                <p class="app-lede mx-auto mt-7 max-w-[52ch]">
+                    Add unlimited legitimate sitemap-backed sites and connect your agents. No payment is required. CiteGuild is in early access: join the waitlist and you get a signup link by email.
+                </p>
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'home' %}" class="app-button-primary app-button-lg">
+                            Open dashboard
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'waitlist' %}" class="app-button-primary app-button-lg">
+                            Join the waitlist
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <a href="#how-to-join" class="app-button-secondary app-button-lg">How to join</a>
+                    {% endif %}
+                </div>
+                <p class="app-meta mt-8">No card · no trial · no paid tier</p>
+            </div>
+        </section>
+        {# The plan: price on the left, what it covers on the right. #}
+        <section class="app-frame" aria-labelledby="included-heading">
+            <div class="app-band grid lg:grid-cols-[5fr_7fr]">
+                <div class="app-gutter border-rule py-12 lg:border-r lg:py-16">
+                    <h2 id="included-heading" class="app-h2 max-w-[12ch]">What membership includes.</h2>
+                    <p class="mt-8 font-serif text-7xl leading-none text-ink">$0</p>
+                    <p class="app-meta mt-3">per account · every feature</p>
+                    <p class="mt-8 max-w-[40ch] text-base/7 text-ink-soft">
+                        There is nothing to upgrade to. Every member gets the same product, whether they publish, search with an agent, or both.
+                    </p>
+                </div>
+                <div class="app-gutter border-t border-rule py-12 lg:border-t-0 lg:py-16">
+                    <ul class="divide-y divide-rule border-y border-rule text-base/7"
+                        role="list">
+                        <li class="grid gap-1 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                            <span class="font-medium text-ink">Unlimited sites</span>
+                            <span class="text-ink-soft">Add every legitimate site you run, one XML sitemap each. Normal anti-abuse and crawl-rate safeguards still apply.</span>
+                        </li>
+                        <li class="grid gap-1 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                            <span class="font-medium text-ink">Article indexing</span>
+                            <span class="text-ink-soft">CiteGuild extracts each article from your sitemap, indexes it whole, and re-checks the sitemap about once a day.</span>
+                        </li>
+                        <li class="grid gap-1 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                            <span class="font-medium text-ink">Source search</span>
+                            <span class="text-ink-soft">Search active member articles by relevance over MCP, the CLI, or the REST API. All three use the same search.</span>
+                        </li>
+                        <li class="grid gap-1 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                            <span class="font-medium text-ink">Detected citations</span>
+                            <span class="text-ink-soft">When a member page links to another member's article, the dashboard records it with the source, the target, and when it was first seen.</span>
+                        </li>
+                    </ul>
+                    <p class="mt-6 max-w-[60ch] text-sm/6 text-ink-soft">
+                        Not included, at any price: guaranteed backlinks, link swaps, credits, prescribed anchor text, or automatic publishing. Relevance decides what an agent sees, and the writer decides what to cite.
+                    </p>
+                </div>
+            </div>
+        </section>
+        {# How to join #}
+        <section class="app-frame" aria-labelledby="how-to-join">
+            <div class="app-band app-gutter pt-20 pb-12 lg:pt-28">
+                <h2 id="how-to-join" class="app-h2 max-w-[18ch] scroll-mt-24">How to join</h2>
+                <p class="app-lede mt-5 max-w-[52ch]">
+                    CiteGuild is in early access. The waitlist is the way in, and a person reads every request.
+                </p>
+            </div>
+            <ol class="app-band grid lg:grid-cols-3" role="list">
+                <li class="app-gutter border-rule py-10 lg:border-r">
+                    <p class="app-meta">01</p>
+                    <h3 class="app-h3 mt-4">Join the waitlist</h3>
+                    <p class="mt-3 text-base/7 text-ink-soft">
+                        <a class="app-link" href="{% url 'waitlist' %}">Join the waitlist</a> with your email and, if you like, a line about what you publish or write.
+                    </p>
+                </li>
+                <li class="app-gutter border-t border-rule py-10 lg:border-t-0 lg:border-r">
+                    <p class="app-meta">02</p>
+                    <h3 class="app-h3 mt-4">Get a personal reply</h3>
+                    <p class="mt-3 text-base/7 text-ink-soft">
+                        The founder reads your request and emails you a signup link, with an answer to anything you asked.
+                    </p>
+                </li>
+                <li class="app-gutter border-t border-rule py-10 lg:border-t-0">
+                    <p class="app-meta">03</p>
+                    <h3 class="app-h3 mt-4">Create your account</h3>
+                    <p class="mt-3 text-base/7 text-ink-soft">
+                        Open the signup link, create your account, and verify your email. Membership is free; there is no plan to buy.
+                    </p>
+                </li>
             </ol>
-            <p class="app-text-muted mt-4">Code not accepted? Ask the member who shared it to check the code in Settings and confirm their account is active. An invitation cannot override a temporary registration pause.</p>
-            <p class="app-text-muted mt-4">Already a member? <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'account_login' %}">Sign in to your existing account</a>; you do not need another invitation.</p>
+            <div class="app-band grid lg:grid-cols-2">
+                <div class="app-gutter border-rule py-10 lg:border-r">
+                    <h3 class="app-section-title">Have not heard back?</h3>
+                    <p class="mt-2 max-w-[54ch] text-base/7 text-ink-soft">
+                        Requests are read by a person, so a reply can take a little while. Check your spam folder, or write to <a class="app-link" href="mailto:rasul%40lvtd.dev">rasul@lvtd.dev</a>.
+                    </p>
+                </div>
+                <div class="app-gutter border-t border-rule py-10 lg:border-t-0">
+                    <h3 class="app-section-title">Already a member?</h3>
+                    <p class="mt-2 max-w-[54ch] text-base/7 text-ink-soft">
+                        <a class="app-link" href="{% url 'account_login' %}">Sign in to your existing account</a>; you do not need to join the waitlist.
+                    </p>
+                </div>
+            </div>
         </section>
-        <section aria-labelledby="first-search-heading"
-                 class="mt-12 border-t border-gray-200 pt-8 text-left dark:border-gray-700">
-            <h2 id="first-search-heading" class="text-2xl font-semibold">Start with a source search</h2>
-            <p class="app-text-muted mt-4">After joining and verifying your email, connect an agent from your dashboard. You can search member articles without adding a site of your own.</p>
-            <p class="app-text-muted mt-4">Choose a public first-search walkthrough for your agent. Running a search requires a member account.</p>
-            <ul class="mt-3 space-y-2" aria-label="First-search walkthroughs">
-                <li><a class="app-focus inline-flex min-h-12 items-center font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-   href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-mcp"
-   data-posthog-cta="source_search_mcp"
-   data-posthog-cta-location="pricing_source_search">MCP for Codex or Claude Code</a></li>
-                <li><a class="app-focus inline-flex min-h-12 items-center font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-   href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-cli"
-   data-posthog-cta="source_search_cli"
-   data-posthog-cta-location="pricing_source_search">CLI for OpenClaw or Hermes</a></li>
-                <li><a class="app-focus inline-flex min-h-12 items-center font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-   href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-api"
-   data-posthog-cta="source_search_api"
-   data-posthog-cta-location="pricing_source_search">REST API for HTTP workflows</a></li>
+        {# First search #}
+        <section class="app-frame" aria-labelledby="first-search-heading">
+            <div class="app-band grid lg:grid-cols-[5fr_7fr]">
+                <div class="app-gutter border-rule py-12 lg:border-r lg:py-20">
+                    <h2 id="first-search-heading" class="app-h2 max-w-[14ch]">Start with a source search</h2>
+                    <p class="mt-5 max-w-[44ch] text-base/7 text-ink-soft">
+                        After joining and verifying your email, connect an agent from your dashboard. You can search member articles without adding a site of your own.
+                    </p>
+                    <p class="mt-4 max-w-[44ch] text-base/7 text-ink-soft">
+                        Choose a public first-search walkthrough for your agent. Running a search requires a member account.
+                    </p>
+                </div>
+                <div class="app-gutter border-t border-rule py-12 lg:border-t-0 lg:py-20">
+                    <ul class="divide-y divide-rule border-y border-rule"
+                        role="list"
+                        aria-label="First-search walkthroughs">
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-4"
+                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-mcp"
+                               data-posthog-cta="source_search_mcp"
+                               data-posthog-cta-location="pricing_source_search">
+                                <span>
+                                    <span class="block font-medium text-ink group-hover:text-accent">MCP for Codex or Claude Code</span>
+                                    <span class="app-meta mt-1 block">search_member_articles · OAuth or API key</span>
+                                </span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-4"
+                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-cli"
+                               data-posthog-cta="source_search_cli"
+                               data-posthog-cta-location="pricing_source_search">
+                                <span>
+                                    <span class="block font-medium text-ink group-hover:text-accent">CLI for OpenClaw or Hermes</span>
+                                    <span class="app-meta mt-1 block">citeguild search · readable or JSON output</span>
+                                </span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-4"
+                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-api"
+                               data-posthog-cta="source_search_api"
+                               data-posthog-cta-location="pricing_source_search">
+                                <span>
+                                    <span class="block font-medium text-ink group-hover:text-accent">REST API for HTTP workflows</span>
+                                    <span class="app-meta mt-1 block">POST /api/v1/search · bearer key</span>
+                                </span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <p class="mt-6 max-w-[60ch] text-sm/6 text-ink-soft">
+                        Publishing your own articles? Add your site's sitemap from the dashboard. Articles become searchable after successful indexing; submitting a site does not guarantee a citation.
+                    </p>
+                </div>
+            </div>
+        </section>
+        {# Questions: the visible answers carry FAQPage microdata. #}
+        <section id="faq"
+                 class="app-frame scroll-mt-20"
+                 aria-labelledby="faq-heading"
+                 itemscope
+                 itemtype="https://schema.org/FAQPage">
+            <div class="app-band app-gutter grid gap-10 py-20 lg:grid-cols-[5fr_7fr] lg:py-28">
+                <div>
+                    <h2 id="faq-heading" class="app-h2 max-w-[12ch]">Membership questions.</h2>
+                    <p class="app-lede mt-5 max-w-[36ch]">
+                        For how indexing and search work, see <a class="app-link" href="{% url 'landing' %}#how-it-works">how CiteGuild works</a>.
+                    </p>
+                </div>
+                <div class="divide-y divide-rule border-y border-rule">
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question"
+                             open>
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">How much does CiteGuild membership cost?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                Nothing. Membership is free, and no payment is required for any feature. There is one plan and no paid tier.
+                            </p>
+                        </div>
+                    </details>
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question">
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">How do I join?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                Join the waitlist with your email. CiteGuild is in early access, so the founder reads each request and replies personally with a signup link. Open the link, create your account, and verify your email.
+                            </p>
+                        </div>
+                    </details>
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question">
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">I already have an account. Do I need to join the waitlist?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                No. Existing accounts keep their access. Sign in as usual; the waitlist is only for creating a new account.
+                            </p>
+                        </div>
+                    </details>
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question">
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">How many sites can one account add?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                As many legitimate sites as you run. Each site needs a public XML sitemap or sitemap index. Normal anti-abuse and crawl-rate safeguards still apply.
+                            </p>
+                        </div>
+                    </details>
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question">
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">Do I have to add a site before I can search?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                No. Any member can connect an agent and search member articles without submitting a site. Adding a sitemap is how your own articles become searchable to others.
+                            </p>
+                        </div>
+                    </details>
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question">
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">Does membership guarantee backlinks?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                No. Membership makes your eligible articles searchable and ranks them by relevance. The writing agent and its publisher decide whether a source helps the reader. Nothing is owed in return for a citation.
+                            </p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+        {# Onward reading #}
+        <section class="app-frame" aria-labelledby="next-heading">
+            <div class="app-band app-gutter pt-16 pb-10">
+                <h2 id="next-heading" class="app-h3">Keep reading</h2>
+            </div>
+            <ul class="app-band grid lg:grid-cols-3" role="list">
+                <li class="border-rule lg:border-r">
+                    <a class="app-focus app-gutter group flex h-full flex-col py-8"
+                       href="{% url 'saas_link_building' %}">
+                        <span class="font-medium text-ink group-hover:text-accent">SaaS link building</span>
+                        <span class="mt-2 text-sm/6 text-ink-soft">How a sitemap-backed article library fits a link-building program without forced swaps.</span>
+                    </a>
+                </li>
+                <li class="border-t border-rule lg:border-t-0 lg:border-r">
+                    <a class="app-focus app-gutter group flex h-full flex-col py-8"
+                       href="{% url 'blog_post' slug='haro-alternatives' %}">
+                        <span class="font-medium text-ink group-hover:text-accent">HARO alternatives</span>
+                        <span class="mt-2 text-sm/6 text-ink-soft">Compare source-request services with searching an opted-in article index.</span>
+                    </a>
+                </li>
+                <li class="border-t border-rule lg:border-t-0">
+                    <a class="app-focus app-gutter group flex h-full flex-col py-8"
+                       href="{% url 'blog_posts' %}">
+                        <span class="font-medium text-ink group-hover:text-accent">All guides</span>
+                        <span class="mt-2 text-sm/6 text-ink-soft">Walkthroughs for Claude Code, Codex, OpenClaw, Hermes, and checking citations before you publish.</span>
+                    </a>
+                </li>
             </ul>
-            <p class="app-text-muted mt-4">Publishing your own articles? Add your site's sitemap from the dashboard. Articles become searchable after successful indexing; submitting a site does not guarantee a citation.</p>
         </section>
-        <p class="app-text-muted mt-6">Learn about <a class="underline" href="{% url 'saas_link_building' %}">SaaS link building</a> or compare <a class="underline"
-    href="{% url 'blog_post' slug='haro-alternatives' %}">HARO alternatives</a>.</p>
-    </div>
+        {# Closing call to action #}
+        <section class="app-frame" aria-labelledby="join-heading">
+            <div class="app-band app-gutter py-20 text-center lg:py-28">
+                <h2 id="join-heading" class="app-h2 mx-auto max-w-[18ch]">Early access starts with one short form.</h2>
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+                    {% if user.is_authenticated %}
+                        <a class="app-button-primary app-button-lg" href="{% url 'home' %}">Open dashboard</a>
+                    {% else %}
+                        <a class="app-button-primary app-button-lg" href="{% url 'waitlist' %}">
+                            Join the waitlist
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <a class="app-button-secondary app-button-lg"
+                           href="{% url 'account_login' %}">Sign in</a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </main>
 {% endblock content %}

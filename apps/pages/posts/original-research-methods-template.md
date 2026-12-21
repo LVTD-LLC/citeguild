@@ -204,7 +204,7 @@ Publish the finding, date, method and appropriate supporting material together. 
 
 When the research is public, open the finished article while signed out. Check that the finding and method are readable, then look for the full article URL in your site's public XML sitemap. For example, you can find this article's full URL in [CiteGuild's public sitemap](/sitemap.xml). The sitemap is the list; the article is the evidence.
 
-Already a CiteGuild member? In the dashboard, choose **Add site** and paste your own site's public XML sitemap URL into **Sitemap URL**, not the article URL or the completed worksheet. Then follow the publisher guide to [check the article in Pages](/for/saas-link-building#missing-from-sitemap) after the sync. A sitemap entry alone does not make an article searchable or guarantee a citation. If you're not a member, you can still do the public checks above; [membership is free and invitation-only](/pricing).
+Already a CiteGuild member? In the dashboard, choose **Add site** and paste your own site's public XML sitemap URL into **Sitemap URL**, not the article URL or the completed worksheet. Then follow the publisher guide to [check the article in Pages](/for/saas-link-building#missing-from-sitemap) after the sync. A sitemap entry alone does not make an article searchable or guarantee a citation. If you're not a member, you can still do the public checks above; [membership is free](/pricing), and new members join through the [waitlist](/waitlist).
 
 <h2 class="scroll-mt-24" id="questions">Questions about using the template</h2>
 

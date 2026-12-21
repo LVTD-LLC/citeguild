@@ -30,6 +30,7 @@ POSTHOG_PAGEVIEW_GROUPS = {
     "privacy_policy": "marketing",
     "socialaccount_login": "auth",
     "terms_of_service": "marketing",
+    "waitlist": "marketing",
 }
 POSTHOG_ROUTE_PARAMETER_PATTERN = re.compile(r"<(?:[^:>]+:)?([^>]+)>")
 

@@ -1,175 +1,176 @@
 {% extends "base_app.html" %}
-{% block meta %}
-    <title>Dashboard | CiteGuild</title>
-    <meta name="robots" content="noindex, nofollow" />
-{% endblock meta %}
+{% block title %}Sites | CiteGuild{% endblock title %}
 {% block content %}
-    <div class="mx-auto max-w-7xl px-6 py-14 lg:px-8 lg:py-18" x-data>
+    <div class="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14" x-data>
         {% if has_product_access %}
-            <div class="flex flex-col gap-6 border-b border-gray-950/10 pb-10 sm:flex-row sm:items-end sm:justify-between dark:border-white/10">
+            <header class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 class="max-w-[20ch] text-4xl font-semibold tracking-tight text-balance text-gray-950 dark:text-gray-100">Your sites</h1>
-                    <p class="app-text-muted mt-4 max-w-[58ch] text-base/7 text-pretty">See what CiteGuild has indexed and the links detected for each site.</p>
+                    <h1 class="app-title">Your sites</h1>
+                    <p class="mt-3 max-w-[58ch] text-base/7 text-ink-soft">
+                        See what CiteGuild has indexed and the links detected for each site.
+                    </p>
                 </div>
-                {% if has_product_access %}
-                    <button type="button"
-                            class="app-button-primary"
-                            data-open-add-site
-                            @click="$refs.addSiteDialog.showModal()">Add site</button>
-                {% endif %}
-            </div>
-        {% endif %}
-        {% if has_product_access %}
-            <section class="mt-8 border-b border-gray-950/10 pb-8 dark:border-white/10"
+                <button type="button"
+                        class="app-button-primary shrink-0"
+                        data-open-add-site
+                        @click="$refs.addSiteDialog.showModal()">
+                    <span aria-hidden="true">+</span>
+                    Add site
+                </button>
+            </header>
+            {# Connect an agent: the fastest path to a first search, so it sits above the site list. #}
+            <section class="mt-10 grid overflow-hidden rounded-xl border border-rule lg:grid-cols-[5fr_7fr]"
                      aria-labelledby="connect-agent-heading">
-                <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <h2 id="connect-agent-heading" class="text-xl font-semibold">Connect an AI agent</h2>
-                        <p class="app-text-muted mt-2 max-w-[58ch] text-base/7 text-pretty">Copy this prompt into a trusted agent to give it the CiteGuild skills location and your API key.</p>
-                    </div>
+                <div class="bg-raised p-6 sm:p-8">
+                    <h2 id="connect-agent-heading" class="app-h3">Connect an AI agent</h2>
+                    <p class="mt-3 max-w-[46ch] text-base/7 text-ink-soft">
+                        Copy this prompt into a trusted agent to give it the CiteGuild skills location and your API key.
+                    </p>
                     <button type="button"
                             data-copy-button
                             data-copy-url="{{ agent_setup_prompt_url }}"
                             data-copy-response-key="prompt"
                             data-copy-method="POST"
                             data-copy-csrf-token="{{ csrf_token }}"
-                            class="app-button-primary shrink-0">
+                            class="app-button-primary mt-6">
                         <span data-copy-label>Copy prompt</span>
                     </button>
                 </div>
-                <label for="agent-setup-prompt" class="mt-5 mb-2 block text-sm font-medium">Prompt preview (API key hidden)</label>
-                <textarea id="agent-setup-prompt"
-                          readonly
-                          rows="3"
-                          class="app-input block w-full font-mono text-base sm:text-sm">{{ agent_setup_prompt }}</textarea>
-                <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2">
-                    <a href="{{ agent_instructions_url }}"
-                       class="text-sm font-semibold text-green-700 dark:text-green-300">Agent instructions</a>
-                    <a href="{{ agent_docs_url }}"
-                       class="text-sm font-semibold text-green-700 dark:text-green-300">MCP and API setup</a>
-                    <a href="{% url 'docs_page' category='features' page='cli' %}"
-                       class="app-focus text-sm font-semibold text-green-700 dark:text-green-300">CLI setup</a>
-                    <a href="{% url 'settings' %}#api-key-settings-heading"
-                       class="text-sm font-semibold text-green-700 dark:text-green-300">Manage API key</a>
+                <div class="flex flex-col border-t border-rule bg-code p-6 text-on-code sm:p-8 lg:border-t-0 lg:border-l">
+                    <label for="agent-setup-prompt"
+                           class="font-mono text-xs tracking-wide text-code-mute">
+                        Prompt preview (API key hidden)
+                    </label>
+                    <textarea id="agent-setup-prompt"
+                              readonly
+                              rows="4"
+                              class="mt-4 block w-full grow resize-none border-0 bg-transparent p-0 font-mono text-[0.8125rem]/6 text-on-code focus:ring-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">{{ agent_setup_prompt }}</textarea>
                 </div>
-                <p class="app-text-muted mt-4 max-w-[58ch] text-base/7 text-pretty">
-                    Once connected,
-                    <a href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-an-agent"
-                       class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200">run your first source search</a> and check what the results support. You can search member articles without adding a site of your own.
-                </p>
+                <div class="flex flex-col gap-4 border-t border-rule bg-raised px-6 py-4 sm:px-8 lg:col-span-2 lg:flex-row lg:items-center lg:justify-between">
+                    <p class="max-w-[62ch] text-sm/6 text-ink-soft">
+                        Once connected, <a href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-an-agent"
+    class="app-link">run your first source search</a> and check what the results support. You can search member articles without adding a site of your own.
+                    </p>
+                    <ul class="flex shrink-0 flex-wrap gap-x-5 gap-y-2 text-sm" role="list">
+                        <li>
+                            <a href="{{ agent_docs_url }}" class="app-nav-link">MCP and API setup</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'docs_page' category='features' page='cli' %}"
+                               class="app-nav-link">CLI setup</a>
+                        </li>
+                        <li>
+                            <a href="{{ agent_instructions_url }}" class="app-nav-link">Agent instructions</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'settings' %}#api-key-settings-heading"
+                               class="app-nav-link">Manage API key</a>
+                        </li>
+                    </ul>
+                </div>
             </section>
-        {% endif %}
-        {% if has_product_access %}
-            <section class="mt-10" aria-labelledby="site-list-heading">
-                <h2 id="site-list-heading" class="sr-only">Site details</h2>
+            <section class="mt-14" aria-labelledby="site-list-heading">
+                <div class="flex items-baseline justify-between gap-4 border-b border-rule pb-3">
+                    <h2 id="site-list-heading" class="app-section-title">Site details</h2>
+                    <p class="app-meta">{{ dashboard.site_count }} site{{ dashboard.site_count|pluralize }}</p>
+                </div>
                 {% if projects %}
-                    <div class="app-focus overflow-x-auto rounded-xl border border-gray-950/10 dark:border-white/10"
-                         role="region"
-                         aria-labelledby="site-list-heading"
-                         tabindex="0">
-                        <table class="w-full min-w-[72rem] table-fixed text-left text-sm">
-                            <caption class="sr-only">Your projects, indexing status, and network links</caption>
-                            <colgroup>
-                                <col>
-                                <col class="w-36">
-                                <col class="w-48">
-                                <col class="w-28">
-                                <col class="w-28">
-                                <col class="w-52">
-                                <col class="w-36">
-                            </colgroup>
-                            <thead class="whitespace-nowrap bg-gray-50 text-gray-700 dark:bg-gray-900 dark:text-gray-200">
-                                <tr>
-                                    <th scope="col" class="px-4 py-3 font-semibold">Project</th>
-                                    <th scope="col" class="px-4 py-3 font-semibold">Domain Rating</th>
-                                    <th scope="col" class="px-4 py-3 font-semibold">Indexed pages</th>
-                                    <th scope="col" class="px-4 py-3 font-semibold">Links out</th>
-                                    <th scope="col" class="px-4 py-3 font-semibold">Links in</th>
-                                    <th scope="col" class="px-4 py-3 font-semibold">Status / last sync</th>
-                                    <th scope="col" class="px-4 py-3 font-semibold">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-950/10 dark:divide-white/10">
-                                {% for project in projects %}
-                                    <tr class="align-middle hover:bg-gray-50/70 dark:hover:bg-gray-900/50">
-                                        <th scope="row" class="px-4 py-4 font-normal">
-                                            <a href="{% url 'sitemap_details' project.uuid %}"
-                                               class="app-focus block truncate font-semibold hover:underline"
-                                               title="{{ project.name }}">{{ project.name }}</a>
-                                            <a href="{{ project.normalized_sitemap_url }}"
-                                               class="app-focus mt-1 block truncate text-xs text-green-700 hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-                                               target="_blank"
-                                               rel="noopener noreferrer"
-                                               title="{{ project.normalized_sitemap_url }}">{{ project.normalized_sitemap_url }}</a>
-                                        </th>
-                                        <td class="whitespace-nowrap px-4 py-4">
-                                            <a href="https://ahrefs.com/"
-                                               class="app-focus inline-flex rounded-full bg-gray-100 px-2 py-0.5 font-semibold text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                                               target="_blank"
-                                               rel="noopener noreferrer"
-                                               title="Domain Rating by Ahrefs">
-                                                DR {% if project.ahrefs_domain_rating_updated_at %}{{ project.ahrefs_domain_rating|floatformat:"-1" }}{% else %}—{% endif %}
-                                            </a>
-                                        </td>
-                                        <td class="px-4 py-4 tabular-nums">
-                                            <p class="font-semibold">{{ project.active_article_count }}</p>
-                                            {% if project.inactive_article_count %}
-                                                <p class="mt-1 truncate text-xs text-gray-500 dark:text-gray-400"
-                                                   title="{{ project.inactive_article_count }} inactive in history {% if project.missing_article_count %}· {{ project.missing_article_count }} missing from sitemap{% endif %} {% if project.unavailable_article_count %}· {{ project.unavailable_article_count }} unavailable{% endif %} {% if project.excluded_article_count %}· {{ project.excluded_article_count }} excluded by page{% endif %}">
-                                                    {{ project.inactive_article_count }} inactive in history
-                                                    {% if project.missing_article_count %}· {{ project.missing_article_count }} missing from sitemap{% endif %}
-                                                    {% if project.unavailable_article_count %}· {{ project.unavailable_article_count }} unavailable{% endif %}
-                                                    {% if project.excluded_article_count %}· {{ project.excluded_article_count }} excluded by page{% endif %}
-                                                </p>
-                                            {% endif %}
-                                        </td>
-                                        <td class="whitespace-nowrap px-4 py-4 tabular-nums">
-                                            <p class="font-semibold">{{ project.detected_links_given_count }}</p>
-                                            <p class="app-text-muted mt-1 whitespace-nowrap text-xs">{{ project.linked_domain_count }} domain{{ project.linked_domain_count|pluralize }}</p>
-                                        </td>
-                                        <td class="whitespace-nowrap px-4 py-4 tabular-nums">
-                                            <p class="font-semibold">{{ project.detected_links_received_count }}</p>
-                                            <p class="app-text-muted mt-1 whitespace-nowrap text-xs">{{ project.linking_domain_count }} domain{{ project.linking_domain_count|pluralize }}</p>
-                                        </td>
-                                        <td class="px-4 py-4">
-                                            <span class="inline-flex rounded-full px-2.5 py-1 font-semibold {% if project.state == 'active' %}bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-200{% else %}bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200{% endif %}">
-                                                {{ project.get_state_display }}
-                                            </span>
-                                            <p class="app-text-muted mt-1 whitespace-nowrap text-xs">
-                                                {% if project.state == 'suspended' %}
-                                                    Indexing paused
-                                                {% elif project.latest_sync_completed_at %}
-                                                    Updated {{ project.latest_sync_completed_at|date:"M j, H:i" }}
-                                                {% elif project.latest_sync_started_at %}
-                                                    Sync started {{ project.latest_sync_started_at|date:"M j, H:i" }}
-                                                {% elif project.last_sync_at %}
-                                                    Updated {{ project.last_sync_at|date:"M j, H:i" }}
-                                                {% else %}
-                                                    Waiting for first sync
-                                                {% endif %}
-                                            </p>
-                                            {% if project.state == 'active' and project.last_error_code or project.state == 'active' and project.latest_sync_error_code %}
-                                                <form method="post"
-                                                      action="{% url 'retry_site_sync' project.uuid %}"
-                                                      class="mt-3">
-                                                    {% csrf_token %}
-                                                    <p class="break-words text-xs text-red-700 dark:text-red-300">Last sync failed: {% firstof project.latest_sync_error_code project.last_error_code %}</p>
-                                                    <button type="submit" class="app-button-secondary mt-2">Retry sync</button>
-                                                </form>
-                                            {% endif %}
-                                        </td>
-                                        <td class="whitespace-nowrap px-4 py-4">
-                                            <a href="{% url 'sitemap_details' project.uuid %}"
-                                               class="app-button-secondary"
-                                               aria-label="View details for {{ project.name }}">View details</a>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+                    <ul class="divide-y divide-rule border-b border-rule" role="list">
+                        {% for project in projects %}
+                            <li class="grid gap-x-6 gap-y-5 py-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_minmax(0,3fr)_auto] lg:items-center">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-3">
+                                        <a href="{% url 'sitemap_details' project.uuid %}"
+                                           class="app-focus truncate text-lg font-medium text-ink hover:text-accent"
+                                           title="{{ project.name }}">{{ project.name }}</a>
+                                        <a href="https://ahrefs.com/"
+                                           class="app-badge app-focus shrink-0 hover:border-ink"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           title="Domain Rating by Ahrefs">
+                                            <span class="sr-only">Domain Rating</span>
+                                            DR {% if project.ahrefs_domain_rating_updated_at %}{{ project.ahrefs_domain_rating|floatformat:"-1" }}{% else %}—{% endif %}
+                                        </a>
+                                    </div>
+                                    <a href="{{ project.normalized_sitemap_url }}"
+                                       class="app-meta app-focus mt-1.5 block truncate hover:text-ink"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       title="{{ project.normalized_sitemap_url }}">{{ project.normalized_sitemap_url }}</a>
+                                </div>
+                                <dl class="grid grid-cols-3 gap-4">
+                                    <div>
+                                        <dt class="app-meta">Indexed pages</dt>
+                                        <dd class="mt-1 text-2xl/7 font-medium text-ink tabular-nums">
+                                            {{ project.active_article_count }}
+                                        </dd>
+                                        {% if project.inactive_article_count %}
+                                            <dd class="mt-1.5 text-xs/5 text-mute">
+                                                {{ project.inactive_article_count }} inactive in history
+                                                {% if project.missing_article_count %}· {{ project.missing_article_count }} missing from sitemap{% endif %}
+                                                {% if project.unavailable_article_count %}· {{ project.unavailable_article_count }} unavailable{% endif %}
+                                                {% if project.excluded_article_count %}· {{ project.excluded_article_count }} excluded by page{% endif %}
+                                            </dd>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <dt class="app-meta">Links in</dt>
+                                        <dd class="mt-1 text-2xl/7 font-medium text-ink tabular-nums">
+                                            {{ project.detected_links_received_count }}
+                                        </dd>
+                                        <dd class="mt-1.5 text-xs/5 text-mute">
+                                            {{ project.linking_domain_count }} domain{{ project.linking_domain_count|pluralize }}
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt class="app-meta">Links out</dt>
+                                        <dd class="mt-1 text-2xl/7 font-medium text-ink tabular-nums">
+                                            {{ project.detected_links_given_count }}
+                                        </dd>
+                                        <dd class="mt-1.5 text-xs/5 text-mute">
+                                            {{ project.linked_domain_count }} domain{{ project.linked_domain_count|pluralize }}
+                                        </dd>
+                                    </div>
+                                </dl>
+                                <div class="min-w-0">
+                                    <span class="app-badge {% if project.state == 'active' %}app-badge-ok{% else %}app-badge-warn{% endif %}">
+                                        <span class="app-dot" aria-hidden="true"></span>
+                                        {{ project.get_state_display }}
+                                    </span>
+                                    <p class="app-meta mt-2">
+                                        {% if project.state == 'suspended' %}
+                                            Indexing paused
+                                        {% elif project.latest_sync_completed_at %}
+                                            Updated {{ project.latest_sync_completed_at|date:"M j, H:i" }}
+                                        {% elif project.latest_sync_started_at %}
+                                            Sync started {{ project.latest_sync_started_at|date:"M j, H:i" }}
+                                        {% elif project.last_sync_at %}
+                                            Updated {{ project.last_sync_at|date:"M j, H:i" }}
+                                        {% else %}
+                                            Waiting for first sync
+                                        {% endif %}
+                                    </p>
+                                    {% if project.state == 'active' and project.last_error_code or project.state == 'active' and project.latest_sync_error_code %}
+                                        <form method="post"
+                                              action="{% url 'retry_site_sync' project.uuid %}"
+                                              class="mt-3">
+                                            {% csrf_token %}
+                                            <p class="text-xs/5 font-medium break-words text-danger">Last sync failed: {% firstof project.latest_sync_error_code project.last_error_code %}</p>
+                                            <button type="submit" class="app-button-secondary app-button-sm mt-2">Retry sync</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                                <a href="{% url 'sitemap_details' project.uuid %}"
+                                   class="app-button-secondary justify-self-start lg:justify-self-end"
+                                   aria-label="View details for {{ project.name }}">
+                                    View details
+                                    <span aria-hidden="true">&rarr;</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
                     {% if projects.paginator.num_pages > 1 %}
-                        <nav class="mt-5 flex items-center justify-between gap-4 text-base sm:text-sm"
+                        <nav class="mt-6 flex items-center justify-between gap-4 text-sm"
                              aria-label="Sites pagination">
                             {% if projects.has_previous %}
                                 <a href="?site_page={{ projects.previous_page_number }}#site-list-heading"
@@ -177,34 +178,54 @@
                             {% else %}
                                 <span></span>
                             {% endif %}
-                            <span>Page {{ projects.number }} of {{ projects.paginator.num_pages }}</span>
+                            <span class="app-meta">Page {{ projects.number }} of {{ projects.paginator.num_pages }}</span>
                             {% if projects.has_next %}
                                 <a href="?site_page={{ projects.next_page_number }}#site-list-heading"
                                    class="app-button-secondary">Next sites</a>
+                            {% else %}
+                                <span></span>
                             {% endif %}
                         </nav>
                     {% endif %}
                 {% else %}
-                    <div class="border-b border-gray-950/10 pb-12 dark:border-white/10">
-                        <h3 class="text-xl font-semibold">No sites yet</h3>
-                        <p class="app-text-muted mt-2 max-w-[52ch] text-base/7 text-pretty">Add a public sitemap and CiteGuild will infer the site name, validate it, and start indexing eligible articles.</p>
+                    <div class="grid gap-10 border-b border-rule py-12 lg:grid-cols-[5fr_7fr]">
+                        <div>
+                            <h3 class="app-h3">No sites yet</h3>
+                            <p class="mt-3 max-w-[44ch] text-base/7 text-ink-soft">
+                                Add a public sitemap and CiteGuild will infer the site name, validate it, and start indexing eligible articles.
+                            </p>
+                        </div>
+                        <ol class="divide-y divide-rule border-y border-rule text-base/7"
+                            role="list">
+                            <li class="grid grid-cols-[2.5rem_1fr] py-4">
+                                <span class="app-meta pt-1">01</span>
+                                <span><span class="font-medium text-ink">Paste a sitemap URL.</span> <span class="text-ink-soft">Use the Add site button above. An XML sitemap or sitemap index both work.</span></span>
+                            </li>
+                            <li class="grid grid-cols-[2.5rem_1fr] py-4">
+                                <span class="app-meta pt-1">02</span>
+                                <span><span class="font-medium text-ink">CiteGuild indexes each article.</span> <span class="text-ink-soft">The first sync starts right away and the sitemap is re-checked about once a day.</span></span>
+                            </li>
+                            <li class="grid grid-cols-[2.5rem_1fr] py-4">
+                                <span class="app-meta pt-1">03</span>
+                                <span><span class="font-medium text-ink">Watch for detected citations.</span> <span class="text-ink-soft">Links between member sites appear on each site's page once they are observed.</span></span>
+                            </li>
+                        </ol>
                     </div>
                 {% endif %}
             </section>
             <dialog x-ref="addSiteDialog"
                     {% if site_form.errors %}x-init="$nextTick(() => $refs.addSiteDialog.showModal())"{% endif %}
                     @click.self="$refs.addSiteDialog.close()"
-                    class="app-dialog backdrop:bg-gray-950/50"
+                    class="app-dialog"
                     aria-labelledby="add-site-heading">
-                <div class="p-6 sm:p-7">
+                <div class="p-6 sm:p-8">
                     <div class="flex items-start justify-between gap-6">
                         <div class="min-w-0">
-                            <h2 id="add-site-heading"
-                                class="text-2xl font-semibold tracking-tight text-balance">Add a site</h2>
-                            <p class="app-text-muted mt-2 text-base/7 text-pretty">Paste the public XML sitemap. We’ll use its domain as the site name.</p>
+                            <h2 id="add-site-heading" class="app-h3">Add a site</h2>
+                            <p class="mt-2 text-base/7 text-ink-soft">Paste the public XML sitemap. We’ll use its domain as the site name.</p>
                         </div>
                         <button type="button"
-                                class="app-button-secondary shrink-0"
+                                class="app-button-ghost app-button-sm shrink-0"
                                 @click="$refs.addSiteDialog.close()">Close</button>
                     </div>
                     <form method="post"
@@ -216,14 +237,13 @@
                         {% csrf_token %}
                         {{ site_form.non_field_errors }}
                         <div>
+                            <label for="{{ site_form.sitemap_url.id_for_label }}" class="app-label">{{ site_form.sitemap_url.label }}</label>
                             {{ site_form.sitemap_url.errors }}
-                            <label for="{{ site_form.sitemap_url.id_for_label }}"
-                                   class="block font-semibold">{{ site_form.sitemap_url.label }}</label>
                             {{ site_form.sitemap_url }}
-                            <p class="mt-2 text-base text-gray-500 sm:text-sm dark:text-gray-400">For example, https://example.com/sitemap.xml.</p>
+                            <p class="app-help">For example, https://example.com/sitemap.xml.</p>
                         </div>
                         <button type="submit"
-                                class="app-button-primary mt-6 w-full"
+                                class="app-button-primary app-button-lg mt-6 w-full"
                                 :disabled="submitting">
                             <span x-show="!submitting">Add site</span>
                             <span x-cloak x-show="submitting" role="status">Validating sitemap…</span>
@@ -231,10 +251,13 @@
                     </form>
                 </div>
             </dialog>
+        {% else %}
+            <div class="max-w-[52ch] py-10">
+                <h1 class="app-title">Your account is not active</h1>
+                <p class="mt-4 text-base/7 text-ink-soft">
+                    An active member account is needed to add sites and search member articles. See how <a class="app-link" href="{% url 'pricing' %}">membership</a> works, or contact <a class="app-link" href="mailto:rasul@lvtd.dev">support</a> if this looks wrong.
+                </p>
+            </div>
         {% endif %}
     </div>
-    {% if show_confetti %}
-        <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-        <script>confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });</script>
-    {% endif %}
 {% endblock content %}

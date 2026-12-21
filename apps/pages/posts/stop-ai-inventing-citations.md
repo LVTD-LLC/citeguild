@@ -137,6 +137,7 @@ or are not backed by a passage that appears on the cited page.
 Usage: python3 check_citations.py draft.md sources.json evidence.json
 Exit status 0 means every cited link passed. Anything else blocks publishing.
 """
+
 import gzip
 import json
 import re

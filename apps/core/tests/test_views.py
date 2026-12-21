@@ -47,11 +47,13 @@ class TestHomeView:
         content = auth_client.get(reverse("home")).content.decode()
 
         assert 'aria-label="Homepage"' in content
-        assert ">dashboard</a>" in content
-        assert ">settings</a>" in content
-        assert ">docs</a>" not in content
+        assert ">Sites</a>" in content
+        assert ">Docs</a>" in content
+        assert ">Settings</a>" in content
+        assert 'aria-current="page"' in content
         assert "shortcut-kbd" not in content
         assert 'data-shortcut-key="h"' in content
+        assert 'data-shortcut-key="s"' in content
 
     def test_home_view_includes_copyable_agent_prompt(self, auth_client, profile):
         subscribe(profile)

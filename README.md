@@ -1,7 +1,7 @@
 # CiteGuild
 
-Membership is free and invitation-only. Share your reusable invitation link from Settings.
-See [membership and invitations](docs/invitations.md); legacy Stripe configuration below
+Membership is free. New members join through the waitlist at `/waitlist`.
+See [membership and the waitlist](docs/membership.md); legacy Stripe configuration below
 is retained for existing invoices and subscriptions, not new checkout or access gates.
 
 AI-native editorial source network for relevant agent-discovered citations

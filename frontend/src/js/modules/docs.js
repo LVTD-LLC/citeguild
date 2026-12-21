@@ -26,7 +26,7 @@ function addCodeCopyButtons(page) {
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "absolute right-3 top-3 rounded-lg border border-gray-700 bg-gray-900/90 px-2.5 py-1 text-xs font-semibold text-gray-200 opacity-0 shadow-sm transition hover:bg-gray-800 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 group-hover:opacity-100";
+    button.className = "absolute right-3 top-3 rounded-md border border-white/15 bg-code px-2.5 py-1 font-mono text-xs font-medium text-code-mute transition-colors duration-150 hover:border-white/40 hover:text-on-code focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
     button.textContent = "Copy";
     button.addEventListener("click", () => copyCode(code.textContent, button));
     wrapper.appendChild(button);
@@ -73,7 +73,7 @@ function buildTableOfContents(page) {
     link.textContent = headingText;
     link.dataset.tocLink = "";
     link.dataset.section = headingId;
-    link.className = "block border-l-2 border-gray-200 py-1.5 pl-3 text-sm text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:border-gray-500 dark:hover:text-gray-100";
+    link.className = "block border-l-2 border-rule py-1.5 pl-3 text-sm text-ink-soft transition-colors duration-150 hover:border-rule-strong hover:text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
     link.addEventListener("click", (event) => {
       event.preventDefault();
       scrollToSection(headingId);
@@ -124,10 +124,10 @@ function scrollToSection(sectionId) {
 function updateActiveLink(page, activeSectionId) {
   page.querySelectorAll("[data-toc-link]").forEach((link) => {
     const isActive = link.dataset.section === activeSectionId;
-    link.classList.toggle("border-green-600", isActive);
-    link.classList.toggle("text-green-600", isActive);
+    link.classList.toggle("border-accent", isActive);
+    link.classList.toggle("text-ink", isActive);
     link.classList.toggle("font-medium", isActive);
-    link.classList.toggle("border-gray-200", !isActive);
-    link.classList.toggle("text-gray-600", !isActive);
+    link.classList.toggle("border-rule", !isActive);
+    link.classList.toggle("text-ink-soft", !isActive);
   });
 }

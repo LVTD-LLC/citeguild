@@ -1,74 +1,84 @@
 {% extends "base_app.html" %}
-{% block title %}Pages and indexing · {{ project.name }} · {{ block.super }}{% endblock title %}
+{% block title %}Articles and indexing · {{ project.name }} · {{ block.super }}{% endblock title %}
 {% block content %}
-    <div class="mx-auto w-full max-w-6xl px-6 py-10 lg:px-8">
-        <nav aria-label="Breadcrumb"
-             class="text-base text-gray-500 sm:text-sm dark:text-gray-400">
-            <a href="{% url 'sitemap_details' project.uuid %}"
-               class="text-green-700 dark:text-green-300">← {{ project.name }}</a>
-        </nav>
-        <header class="mt-6 border-b border-gray-950/10 pb-7 dark:border-white/10">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <p class="font-semibold text-green-700 dark:text-green-300">Pages and indexing</p>
-                    <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{{ project.name }}</h1>
-                    <p class="mt-2 text-base text-gray-600 sm:text-sm dark:text-gray-300">Found pages, including those still processing or no longer searchable.</p>
-                </div>
-                <p class="text-base tabular-nums text-gray-500 sm:text-sm dark:text-gray-400">{{ details.articles.paginator.count }} total</p>
+    <div class="mx-auto w-full max-w-6xl px-5 pt-6 pb-16 sm:px-8">
+        {% include "pages/partials/site_header.html" with active_tab="articles" %}
+        <section class="py-8" aria-labelledby="source-readiness-heading">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h2 id="source-readiness-heading" class="app-section-title">Articles and indexing</h2>
+                <p class="app-meta tabular-nums">{{ details.articles.paginator.count }} total</p>
             </div>
-        </header>
-        <section class="mt-6 border-b border-gray-950/10 pb-6 dark:border-white/10"
-                 aria-labelledby="source-readiness-heading">
-            <h2 id="source-readiness-heading" class="text-lg font-semibold">From a found page to a useful source</h2>
-            <p class="mt-2 max-w-3xl text-base text-gray-600 sm:text-sm dark:text-gray-300">CiteGuild indexing is separate from Google indexing. A found page is not necessarily ready for agents to retrieve, and an indexed article is not guaranteed to appear for every query.</p>
-            <p class="mt-3 text-base text-gray-600 sm:text-sm dark:text-gray-300">
+            <p class="app-help mt-1 max-w-[80ch]">
+                Every page found in the sitemap, including those still processing or no longer searchable. CiteGuild indexing is separate from Google indexing. A found page is not necessarily ready for agents to retrieve, and an indexed article is not guaranteed to appear for every query.
+            </p>
+            <p class="app-help max-w-[80ch]">
                 Check the status below, then
                 <a href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-an-agent"
-                   class="app-focus font-semibold text-green-700 underline dark:text-green-300">try a relevant source search</a>.
+                   class="app-link">try a relevant source search</a>.
                 For the evidence an article should offer, see
-                <a href="{% url 'saas_link_building' %}#worked-example"
-                   class="app-focus font-semibold text-green-700 underline dark:text-green-300">the source-worthy article example</a>.
+                <a href="{% url 'saas_link_building' %}#worked-example" class="app-link">the source-worthy article example</a>.
             </p>
         </section>
-        {% if details.articles %}
-            <ul class="divide-y divide-gray-950/10 dark:divide-white/10" role="list">
-                {% for article in details.articles %}
-                    <li class="py-6">
-                        <div class="flex items-start justify-between gap-5">
-                            <div class="min-w-0">
-                                <p class="truncate font-semibold">{{ article.title|default:"Untitled page" }}</p>
-                                <a href="{{ article.normalized_canonical_url }}"
-                                   class="mt-2 block truncate text-base text-green-700 sm:text-sm dark:text-green-300"
-                                   target="_blank"
-                                   rel="noopener noreferrer">{{ article.normalized_canonical_url }}</a>
-                                <p class="mt-2 text-base text-gray-500 sm:text-sm dark:text-gray-400">Last seen {{ article.last_seen_at|date:"M j, Y" }}</p>
-                                <p class="mt-3 max-w-3xl text-base text-gray-600 sm:text-sm dark:text-gray-300">{{ article.indexing_guidance }}</p>
-                            </div>
-                            <span class="shrink-0 rounded-full px-3 py-1 text-sm font-semibold {% if article.is_active %}bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-200{% else %}bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200{% endif %}">{{ article.get_state_display }}</span>
-                        </div>
-                    </li>
-                {% endfor %}
-            </ul>
-            {% if details.articles.paginator.num_pages > 1 %}
-                <nav class="mt-6 flex items-center justify-between gap-4 border-t border-gray-950/10 pt-6 text-base sm:text-sm dark:border-white/10"
-                     aria-label="Pages and indexing pagination">
-                    {% if details.articles.has_previous %}
-                        <a href="?page={{ details.articles.previous_page_number }}"
-                           class="app-button-secondary">Previous</a>
-                    {% else %}
-                        <span></span>
-                    {% endif %}
-                    <span>Page {{ details.articles.number }} of {{ details.articles.paginator.num_pages }}</span>
-                    {% if details.articles.has_next %}
-                        <a href="?page={{ details.articles.next_page_number }}"
-                           class="app-button-secondary">Next</a>
-                    {% else %}
-                        <span></span>
-                    {% endif %}
-                </nav>
+        <section id="articles" aria-label="Articles">
+            {% if details.articles %}
+                <div class="overflow-x-auto border-y border-rule">
+                    <table class="block w-full text-left text-sm md:table md:min-w-[52rem] md:table-fixed"
+                           role="table">
+                        <caption class="sr-only">Articles found in the sitemap and their indexing status</caption>
+                        <thead class="hidden md:table-header-group" role="rowgroup">
+                            <tr class="border-b border-rule text-mute" role="row">
+                                <th scope="col" role="columnheader" class="app-label-caps py-3 pr-4">Article</th>
+                                <th scope="col" role="columnheader" class="app-label-caps w-32 px-4 py-3">Status</th>
+                                <th scope="col" role="columnheader" class="app-label-caps w-32 px-4 py-3">Last seen</th>
+                                <th scope="col"
+                                    role="columnheader"
+                                    class="app-label-caps w-[36%] py-3 pl-4">Indexing note</th>
+                            </tr>
+                        </thead>
+                        <tbody class="block divide-y divide-rule md:table-row-group" role="rowgroup">
+                            {% for article in details.articles %}
+                                <tr class="block py-4 md:table-row md:py-0" role="row">
+                                    <td class="block min-w-0 md:table-cell md:py-3.5 md:pr-4 md:align-top"
+                                        role="cell">
+                                        <p class="truncate font-medium text-ink"
+                                           title="{{ article.title|default:'Untitled page' }}">
+                                            {{ article.title|default:"Untitled page" }}
+                                        </p>
+                                        <a href="{{ article.normalized_canonical_url }}"
+                                           class="app-meta app-focus mt-1 block truncate hover:text-ink hover:underline"
+                                           title="{{ article.normalized_canonical_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer">{{ article.normalized_canonical_url }}</a>
+                                    </td>
+                                    <td class="mt-3 inline-block md:mt-0 md:table-cell md:px-4 md:py-3.5 md:align-top"
+                                        role="cell">
+                                        <span class="app-badge {% if article.is_active %}app-badge-ok{% elif article.state == 'inactive' %}app-badge-warn{% endif %}"><span class="app-dot" aria-hidden="true"></span>{{ article.get_state_display }}</span>
+                                    </td>
+                                    <td class="app-meta mt-3 ml-3 inline-block whitespace-nowrap md:mt-0 md:ml-0 md:table-cell md:px-4 md:py-3.5 md:align-top"
+                                        role="cell">
+                                        <span class="md:hidden">Last seen</span>
+                                        {{ article.last_seen_at|date:"M j, Y" }}
+                                    </td>
+                                    <td class="mt-3 block text-sm/6 text-ink-soft md:mt-0 md:table-cell md:py-3.5 md:pl-4 md:align-top"
+                                        role="cell">{{ article.indexing_guidance }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% include "components/link_pagination.html" with page=details.articles parameter="page" anchor="articles" label="Articles and indexing" %}
+            {% else %}
+                <div class="border-y border-rule py-10">
+                    <h3 class="app-section-title">No articles yet</h3>
+                    <p class="app-help mt-1 max-w-[72ch]">
+                        Each article listed in your sitemap appears here with its indexing status after the first sync reads it. Check the latest sync on the Overview tab and confirm that the submitted sitemap lists your public article URLs. You can still search other members' articles while your site is processing.
+                    </p>
+                    <p class="mt-5">
+                        <a href="{% url 'sitemap_details' project.uuid %}"
+                           class="app-button-secondary">Check sync status</a>
+                    </p>
+                </div>
             {% endif %}
-        {% else %}
-            <p class="mt-8 border-y border-gray-950/10 py-8 text-base text-gray-600 dark:border-white/10 dark:text-gray-300">No article records yet. Check the site's latest sync on the dashboard and confirm that the submitted sitemap lists your public article URLs. You can still search other members' articles while your site is processing.</p>
-        {% endif %}
+        </section>
     </div>
 {% endblock content %}

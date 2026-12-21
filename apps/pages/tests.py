@@ -40,13 +40,16 @@ def test_landing_page_explains_source_discovery_and_backlink_outcome(client):
 
     assert response.status_code == 200
     content = response.content.decode()
-    assert "Help writing agents find—and cite—your articles." in content
+    assert content.count("<h1") == 1
+    assert "Where AI writing agents find sources worth" in content
     assert "earn backlinks without outreach or link swaps" in content
+    assert "CiteGuild never inserts a link." in content
+    assert "No guaranteed backlinks" in content
     assert 'aria-label="Homepage"' in content
     assert "citeguild-logo.svg" in content
     assert "data-uidotsh-pick=" not in content
     assert "https://ui.sh/ui-picker.js" not in content
-    assert "join with an invite" in content
+    assert "Join the waitlist" in content
     assert "Start for Free" not in content
     assert "Get Started" not in content
     assert "The source desk for AI writing agents" not in content
@@ -130,7 +133,7 @@ def test_saas_source_example_has_matching_free_membership_and_content_dates(clie
     visible_html = re.sub(r"<script\b[^>]*>.*?</script>", "", content, flags=re.DOTALL)
     visible_text = " ".join(unescape(re.sub(r"<[^>]+>", " ", visible_html)).split())
     assert membership in visible_text
-    assert "Membership is free and invitation-only." in membership
+    assert "new members join through the waitlist" in membership
     assert "paid member" not in content.lower()
     assert 'id="worked-example"' in content
     assert "Stripe API v1 POST requests" in visible_text
@@ -211,7 +214,9 @@ def test_public_pages_share_the_selected_navigation_without_picker(client):
     content = response.content.decode()
     assert 'aria-label="Homepage"' in content
     assert "citeguild-logo.svg" in content
-    assert "join with an invite" in content
+    assert "Join the waitlist" in content
+    assert ">Membership</a>" in content
+    assert 'aria-current="page"' in content
     assert "https://ui.sh/ui-picker.js" not in content
 
 
@@ -279,7 +284,7 @@ def test_login_page_uses_email_instead_of_username(client):
     assert 'placeholder="Username"' not in content
 
 
-def test_signup_redirects_to_email_code_verification(client, monkeypatch, settings, member_invite):
+def test_signup_redirects_to_email_code_verification(client, monkeypatch, settings):
     sent_confirmations = []
 
     def fake_send_confirmation_mail(self, request, emailconfirmation, signup):
@@ -295,7 +300,6 @@ def test_signup_redirects_to_email_code_verification(client, monkeypatch, settin
         reverse("account_signup"),
         data={
             "email": "newuser@example.com",
-            "invitation_code": str(member_invite.code),
             "password1": "strong-test-pass-123",
         },
     )
@@ -310,9 +314,7 @@ def test_signup_redirects_to_email_code_verification(client, monkeypatch, settin
     assert verification["code"]
 
 
-def test_email_verification_code_page_uses_app_styling(
-    client, monkeypatch, settings, member_invite
-):
+def test_email_verification_code_page_uses_app_styling(client, monkeypatch, settings):
     def fake_send_confirmation_mail(self, request, emailconfirmation, signup):
         pass
 
@@ -326,7 +328,6 @@ def test_email_verification_code_page_uses_app_styling(
         reverse("account_signup"),
         data={
             "email": "codeuser@example.com",
-            "invitation_code": str(member_invite.code),
             "password1": "strong-test-pass-123",
         },
     )
@@ -341,7 +342,7 @@ def test_email_verification_code_page_uses_app_styling(
 
 
 def test_passkey_signup_verifies_email_then_shows_styled_passkey_creation(
-    client, monkeypatch, settings, member_invite
+    client, monkeypatch, settings
 ):
     def fake_send_confirmation_mail(self, request, emailconfirmation, signup):
         pass
@@ -354,7 +355,7 @@ def test_passkey_signup_verifies_email_then_shows_styled_passkey_creation(
 
     signup_response = client.post(
         reverse("account_signup_by_passkey"),
-        data={"email": "passkey-new@example.com", "invitation_code": str(member_invite.code)},
+        data={"email": "passkey-new@example.com"},
     )
     assert signup_response.status_code == 302
     assert signup_response["Location"] == reverse("account_email_verification_sent")
@@ -899,38 +900,5 @@ def test_membership_entry_reaches_public_first_search_without_an_account(client,
             assert f'#{anchor}"' in response.content.decode()
             assert f'id="{anchor}"' in guide.content.decode()
     else:
-        assert 'name="invitation_code"' in response.content.decode()
+        assert 'name="invitation_code"' not in response.content.decode()
         assert 'content="noindex, nofollow"' in response.content.decode()
-
-
-@pytest.mark.parametrize("route", ["account_signup", "account_signup_by_passkey"])
-def test_invitation_help_reaches_public_owner_without_carrying_form_data(client, route):
-    from html.parser import HTMLParser
-    from urllib.parse import urlsplit
-
-    class InvitationHelp(HTMLParser):
-        links = []
-
-        def handle_starttag(self, tag, attrs):
-            attrs = dict(attrs)
-            if tag == "a" and attrs.get("href", "").endswith("#membership-invitations"):
-                self.links.append(attrs)
-
-    response = client.get(reverse(route))
-    assert response.status_code == 200
-    parser = InvitationHelp()
-    parser.links = []
-    parser.feed(response.content.decode())
-    assert len(parser.links) == 1
-    link = parser.links[0]
-    assert link["target"] == "_blank"
-    assert "noopener" in link["rel"].split()
-    target = urlsplit(link["href"])
-    assert not target.query
-    assert target.path == reverse("pricing")
-    help_page = client.get(target.path)
-    assert help_page.status_code == 200
-    assert f'id="{target.fragment}"' in help_page.content.decode()
-    assert "Sign in to your existing account" in help_page.content.decode()
-    assert 'name="invitation_code"' in response.content.decode()
-    assert 'content="noindex, nofollow"' in response.content.decode()
