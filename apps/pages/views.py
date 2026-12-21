@@ -23,12 +23,13 @@ from apps.core.views import REDACTED_API_KEY, build_absolute_public_url, build_a
 from apps.core.waitlist import client_rate_limited, join_waitlist
 from apps.pages.feeds import blog_feed_url
 from apps.pages.services import (
-    BLOG_DEFAULT_IMAGE_URL,
+    BLOG_DEFAULT_IMAGE_ALT,
     BLOG_DESCRIPTION,
     BLOG_TITLE,
     SAAS_LINK_BUILDING_UPDATED_AT,
     BlogPostNotFound,
     BlogPostValidationError,
+    blog_image_url,
     blog_index_schema,
     blog_index_url,
     blog_post_schema,
@@ -259,7 +260,8 @@ def blog_posts_view(request):
         {
             "blog_title": BLOG_TITLE,
             "blog_description": BLOG_DESCRIPTION,
-            "blog_image_url": BLOG_DEFAULT_IMAGE_URL,
+            "blog_image_url": blog_image_url(),
+            "blog_image_alt": BLOG_DEFAULT_IMAGE_ALT,
             "blog_posts": blog_posts,
             "blog_feed_url": blog_feed_url(),
             "canonical_url": blog_index_url(),
