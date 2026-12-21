@@ -1,5 +1,7 @@
 ## 2026-12-21
 
+- Deploy the web server and worker through Kamal on prod-1 after CI passes. Keep database services private and preserve existing domain redirects and integration routes.
+
 - Publish a guide to adding source search to a Hermes Agent writing workflow: put `CITEGUILD_API_KEY` in the profile's `.env` and reference it as `Bearer ${CITEGUILD_API_KEY}` in an `mcp_servers.citeguild` entry in `config.yaml`, limit it to `search_member_articles` and `get_user_info` with `tools.include` and turn off the prompt and resource utility tools, check it with `hermes mcp test`, put the source rule in the one context file Hermes loads for the project, and give cron jobs `--workdir` and the `mcp-citeguild` toolset. Tested against Hermes Agent v1.0.8 on December 21, 2026, including `hermes mcp add --auth header`, the missing-variable and rejected-key errors, and that Hermes strips a variable referenced in an MCP header from terminal commands; the OAuth route is labeled untested. Link it from the source-selection guide and the OpenClaw, Claude Code and Codex guides, and say there that Hermes works with either MCP or the CLI.
 
 ## 2026-12-20

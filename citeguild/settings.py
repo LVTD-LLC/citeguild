@@ -191,6 +191,7 @@ CUSTOM_APPS = [
 INSTALLED_APPS = DEFAULT_APPS + THIRD_PARTY_APPS + CUSTOM_APPS
 
 MIDDLEWARE = [
+    *(["citeguild.production_proxy.ProductionProxy"] if ENVIRONMENT == "prod" else []),
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

@@ -1,0 +1,51 @@
+name: citeguild-data
+x-service: &base
+  restart: unless-stopped
+  networks: [private]
+  logging:
+    driver: json-file
+    options: {max-size: 20m, max-file: "3"}
+services:
+  postgres:
+    <<: *base
+    image: rasulkireev/custom-postgres@sha256:6fa170483b933e551e9269f3a5939c33ed7c5fc5ec4f14635050871c54bc1ed9
+    container_name: citeguild-postgres
+    env_file: [{path: env/citeguild-postgres.env, format: raw}]
+    volumes: [postgres:/var/lib/postgresql]
+    shm_size: 256mb
+  qdrant:
+    <<: *base
+    image: qdrant/qdrant@sha256:0bd98fa7977f1e75694779359ca4e212822e5a71334e28421182f72f209d5286
+    container_name: citeguild-qdrant
+    env_file: [{path: env/citeguild-qdrant.env, format: raw}]
+    volumes: [qdrant:/qdrant/storage]
+  redis:
+    <<: *base
+    image: local/citeguild-redis:v1
+    pull_policy: never
+    container_name: citeguild-redis
+    env_file: [{path: env/citeguild-redis.env, format: raw}]
+    volumes: [redis:/data]
+  mjml:
+    <<: *base
+    image: local/citeguild-mjml:v1
+    pull_policy: never
+    container_name: citeguild-mjml
+    env_file: [{path: env/citeguild-mjml.env, format: raw}]
+  reporting:
+    <<: *base
+    image: local/citeguild-relay:v1
+    pull_policy: never
+    container_name: citeguild-reporting
+    volumes: [./relay:/relay:ro]
+    networks: [private, kamal]
+networks:
+  private: {external: true, name: citeguild-private}
+  kamal: {external: true}
+volumes:
+  postgres:
+    name: citeguild-postgres-${DATA_SET:?}
+  redis:
+    name: citeguild-redis-${DATA_SET:?}
+  qdrant:
+    name: citeguild-qdrant-${DATA_SET:?}

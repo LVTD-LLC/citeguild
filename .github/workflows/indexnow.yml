@@ -4,7 +4,7 @@ on:
     - cron: '17 * * * *'
   workflow_dispatch:
   workflow_run:
-    workflows: [Deploy Prod]
+    workflows: [CI]
     types: [completed]
     branches: [main]
 permissions:
@@ -16,7 +16,7 @@ jobs:
   notify:
     if: >-
       github.repository == 'LVTD-LLC/citeguild' &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+      (github.event_name != 'workflow_run' || (github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion == 'success' && vars.CITEGUILD_WEB_ONLY != 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
