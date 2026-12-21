@@ -25,7 +25,7 @@ faqs:
   - question: "Should Hermes use CiteGuild's MCP server or the CLI?"
     answer: "Either works. MCP is the shorter setup: Hermes holds the connection, filters the tools, and can check the server before a scheduled job spends tokens. The citeguild CLI suits a workflow that already runs through the terminal tool. In Hermes 1.0.8, do not reference the CLI's CITEGUILD_API_KEY in an MCP header as well, because Hermes then strips that variable from terminal commands."
   - question: "Can a scheduled Hermes cron job search CiteGuild?"
-    answer: "Yes, with the API-key setup. Cron jobs start detached from any project, so pass --workdir for the project whose AGENTS.md holds the source rule, and make sure the job's toolsets include mcp-citeguild. If the server never connected or its key was rejected, Hermes 1.0.8 blocks a job that names it in enabled_toolsets before any model call."
+    answer: "Yes, with the API-key setup. Cron jobs start detached from any project, so pass --workdir for the project whose context file holds the source rule, and make sure the job's toolsets include mcp-citeguild. If the server never connected or its key was rejected, Hermes 1.0.8 blocks a job that names it in enabled_toolsets before any model call."
   - question: "Does citing a CiteGuild result earn a backlink or require one?"
     answer: "No. A result is a candidate for the writer to judge. CiteGuild does not require, buy or guarantee links, and citing a member article creates no obligation in either direction."
 ---
@@ -170,7 +170,7 @@ Scheduled writing is where most of the setup above pays off, and where two Herme
 
 ```bash
 hermes cron create "0 6 * * 1-5" \
-  "Draft the next article in briefs/ and follow the source rules in AGENTS.md." \
+  "Draft the next article in briefs/ and follow the project's source rules." \
   --workdir /home/me/writing-project
 ```
 
@@ -183,7 +183,7 @@ Use the API-key setup for cron. Hermes also supports OAuth for MCP servers, incl
 Two more details from Hermes's MCP reference matter for unattended runs:
 
 - **Read-only tools are retried after a dropped session.** If a remote server's transport session expires mid-call, Hermes transparently replays the call only for tools annotated `readOnlyHint: true`. Both CiteGuild tools carry that annotation, so leave the server's `trust` at its default.
-- **Run the prompt once by hand first,** with the same profile and toolsets the job will use. The `AGENTS.md` rule tells the agent to report a failed search and continue without the source. A job that silently drops the step and keeps the claim is how invented citations reach a published post.
+- **Run the prompt once by hand first,** with the same profile and toolsets the job will use. The source rule tells the agent to report a failed search and continue without the source. A job that silently drops the step and keeps the claim is how invented citations reach a published post.
 
 After you rotate the key in CiteGuild, update `.env` and run `/reload mcp` or restart the gateway. The old value stops working immediately.
 
@@ -232,7 +232,7 @@ Either works. MCP is the shorter setup: Hermes holds the connection, filters the
 
 ### Can a scheduled Hermes cron job search CiteGuild?
 
-Yes, with the API-key setup. Cron jobs start detached from any project, so pass `--workdir` for the project whose `AGENTS.md` holds the source rule, and make sure the job's toolsets include `mcp-citeguild`. If the server never connected or its key was rejected, Hermes 1.0.8 blocks a job that names it in `enabled_toolsets` before any model call.
+Yes, with the API-key setup. Cron jobs start detached from any project, so pass `--workdir` for the project whose context file holds the source rule, and make sure the job's toolsets include `mcp-citeguild`. If the server never connected or its key was rejected, Hermes 1.0.8 blocks a job that names it in `enabled_toolsets` before any model call.
 
 ### Does citing a CiteGuild result earn a backlink or require one?
 
