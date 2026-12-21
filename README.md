@@ -24,7 +24,7 @@ development guidance.
 - Django Q2 workers backed by Redis by default.
 - PostgreSQL 18 local and CI configuration, including `pgvector` and
   `pg_stat_statements` migrations.
-- Docker, Fly.io, Render, and CapRover deployment files.
+- Docker, Fly.io, Render, and Kamal deployment files.
 
 - Tool-neutral `AGENTS.md` plus focused `PRODUCT.md`, `TECH.md`, `STRUCTURE.md`,
   `DESIGN.md`, and `ANALYTICS.md` contracts for humans and coding agents.
@@ -85,7 +85,7 @@ development guidance.
 | Email | Anymail with Mailgun, console email fallback, Mailhog locally |
 | Local services | Docker Compose |
 | CI | GitHub Actions, pre-commit, ruff, djlint, pytest, ESLint, pyscn |
-| Deployment | Shared Docker image, Fly.io, Render, CapRover |
+| Deployment | Shared Docker image, Fly.io, Render, Kamal |
 
 | Observability | Sentry traces, profiling, logs, and error monitoring |
 
@@ -295,7 +295,7 @@ cannot create superuser-only Postgres extensions.
 ## Architecture
 
 The target CiteGuild MVP domain model, PostgreSQL/Qdrant ownership, lifecycle
-states, job boundaries, idempotency rules, shared search contract, and CapRover
+states, job boundaries, idempotency rules, shared search contract, and historical CapRover
 topology are defined in [ADR 0001: Define the MVP domain and service
 boundaries](docs/architecture/0001-mvp-domain-and-service-boundaries.md).
 
@@ -498,7 +498,7 @@ Qdrant collection and connection:
 
 | Variable | Description |
 | --- | --- |
-| `QDRANT_URL` | Qdrant HTTP API URL. Production uses the private CapRover service address. |
+| `QDRANT_URL` | Qdrant HTTP API URL. Production uses the private Docker service address. |
 | `QDRANT_API_KEY` | Qdrant admin API key. Keep it in the deployment environment only. |
 | `QDRANT_TIMEOUT_SECONDS` | Client request timeout in seconds. Defaults to `5`. |
 | `CITEGUILD_QDRANT_COLLECTION` | Stable article collection name. Defaults to `citeguild-articles`. |
@@ -1051,33 +1051,12 @@ Before deploying:
   checklist.
 
 
-### CapRover
+### Production on Kamal
 
-The Python package slug is `citeguild`. The CapRover app slug is separate and the generated deploy workflow sets `CAPROVER_APP_NAME=citeguild`.
+A push to `main` runs CI. After all checks pass, GitHub Actions builds one
+image for the web server and worker. Kamal deploys them to prod-1 over
+Tailscale. See [production operations](docs/operations/kamal.md).
 
-Create five CapRover apps:
-
-- `citeguild`
-- `citeguild-workers`
-- `citeguild-postgres`
-- `citeguild-redis`
-- `citeguild-qdrant`
-
-Runtime app settings:
-
-- Set `APP_PROCESS_TYPE=server` on `citeguild`.
-- Set `APP_PROCESS_TYPE=worker` on `citeguild-workers`.
-- Put the rest of the production `.env` values on both web and worker apps.
-
-GitHub Actions settings:
-
-- Repository variable: `WORKERS_APP_PROCESS_TYPE=worker`.
-- Repository secrets: `CAPROVER_SERVER`, `APP_TOKEN`, and `WORKERS_APP_TOKEN`.
-
-On push to `main`, `.github/workflows/deploy.yml` builds one GHCR image and
-deploys its git-SHA tag to both CapRover apps. The complete topology, release,
-health, persistence, and rollback contract is in
-`docs/operations/caprover-topology.md`.
 The evidence-linked launch checklist, named ownership, incident paths, metrics
 cadence, and current launch risks are in
 `docs/operations/launch-readiness.md`.

@@ -1,0 +1,52 @@
+service: citeguild
+image: lvtd-llc/citeguild
+servers:
+  web:
+    hosts: [prod-1]
+    options: &runtime
+      network: citeguild-private
+      env-file: /home/deploy/citeguild-ops/env/citeguild.env
+    env:
+      clear:
+        APP_PROCESS_TYPE: server
+        SERVICE_NAME: citeguild-web
+  worker:
+    hosts: [prod-1]
+    proxy: false
+    options: *runtime
+    env:
+      clear:
+        APP_PROCESS_TYPE: worker
+        SERVICE_NAME: citeguild-worker
+ssh:
+  user: deploy
+registry:
+  server: ghcr.io
+  username: [KAMAL_REGISTRY_USERNAME]
+  password: [KAMAL_REGISTRY_PASSWORD]
+proxy:
+  hosts: [citeguild.com, citeguild.dev, citeguild.lvtd.dev, citeguild.cr.lvtd.dev]
+  ssl: true
+  app_port: 80
+  healthcheck:
+    path: /_kamal/health
+    interval: 3
+    timeout: 10
+  buffering:
+    requests: true
+    responses: false
+  response_timeout: 300
+volumes:
+  - citeguild-media:/app/media
+  - /home/deploy/citeguild-ops/control:/run/citeguild:ro
+builder:
+  arch: amd64
+  dockerfile: deployment/Dockerfile
+deploy_timeout: 240
+drain_timeout: 60
+retain_containers: 3
+logging:
+  driver: json-file
+  options:
+    max-size: 20m
+    max-file: 3

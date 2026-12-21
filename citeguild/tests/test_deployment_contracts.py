@@ -44,50 +44,36 @@ def test_production_roles_share_one_required_immutable_image():
         }
 
 
-def test_deploy_workflow_publishes_and_deploys_one_attempt_specific_image():
+def test_deploy_uses_one_attempt_specific_image_after_ci():
+    ci = _yaml(".github/workflows/ci.yml")["jobs"]["deploy"]
+    assert set(ci["needs"]) == {"quality", "frontend", "cli", "security", "tests", "acceptance"}
+    assert "refs/heads/main" in ci["if"]
     workflow = _yaml(".github/workflows/deploy.yml")
-    steps = workflow["jobs"]["build-and-deploy"]["steps"]
-    build = next(step for step in steps if step.get("name") == "Build and push")
-    install = next(step for step in steps if step.get("name") == "Install CapRover CLI")
-    tags = build["with"]["tags"]
-    deployments = [
-        step
-        for step in steps
-        if step.get("name") in {"Deploy server to CapRover", "Deploy workers to CapRover"}
-    ]
-
-    image_tag = "${{ github.sha }}-${{ env.EXPECTED_DEPLOYMENT }}"
-    assert tags == "${{ steps.image.outputs.image_name }}:" + image_tag
+    job = workflow["jobs"]["deploy"]
+    assert workflow["concurrency"] == {"group": "citeguild-production", "cancel-in-progress": False}
+    assert (
+        job["env"]["VERSION"] == "${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+    )
+    build = next(s for s in job["steps"] if "docker/build-push-action" in s.get("uses", ""))
+    assert build["with"]["tags"] == "ghcr.io/lvtd-llc/citeguild:${{ env.VERSION }}"
     assert build["with"]["build-args"].splitlines() == [
         "CITEGUILD_RELEASE=${{ github.sha }}",
         "CITEGUILD_DEPLOYMENT_ID=${{ env.EXPECTED_DEPLOYMENT }}",
     ]
-    assert install["run"] == "npm install --global caprover@2.3.1"
-    assert len(deployments) == 2
-    assert all(
-        step["env"]["IMAGE_NAME"] == "${{ steps.image.outputs.image_name }}" for step in deployments
-    )
-    assert all("caprover deploy" in step["run"] for step in deployments)
-    assert all(step["env"]["IMAGE_TAG"] == image_tag for step in deployments)
-    assert all('--imageName "${IMAGE_NAME}:${IMAGE_TAG}"' in step["run"] for step in deployments)
 
 
-def test_deploy_workflow_gates_workers_on_aggregate_production_health():
-    workflow = _yaml(".github/workflows/deploy.yml")
-    job = workflow["jobs"]["build-and-deploy"]
-    steps = job["steps"]
-    names = [step.get("name") for step in steps]
-    health = next(step for step in steps if step.get("name") == "Verify production health")
-    worker_health = next(
-        step for step in steps if step.get("name") == "Verify web and worker deployment readiness"
-    )
-
-    assert workflow["env"]["PRODUCTION_HEALTHCHECK_URL"] == "${{ vars.PRODUCTION_HEALTHCHECK_URL }}"
-    assert names.index("Deploy server to CapRover") < names.index("Verify production health")
-    assert names.index("Verify production health") < names.index("Deploy workers to CapRover")
-    assert names.index("Deploy workers to CapRover") < names.index(worker_health["name"])
-    assert workflow["concurrency"] == {"group": "citeguild-production", "cancel-in-progress": False}
-    assert job["env"]["EXPECTED_RELEASE"] == "${{ github.sha }}"
-    assert job["env"]["EXPECTED_DEPLOYMENT"] == "${{ github.run_id }}-${{ github.run_attempt }}"
-    assert health["run"] == "python3 deployment/wait_ready.py"
-    assert worker_health["run"] == "python3 deployment/wait_ready.py --worker"
+def test_kamal_roles_and_readiness_gates():
+    config = _yaml("config/deploy.yml")
+    assert config["proxy"]["healthcheck"]["path"] == "/_kamal/health"
+    for role, process in (("web", "server"), ("worker", "worker")):
+        spec = config["servers"][role]
+        assert spec["hosts"] == ["prod-1"]
+        assert spec["options"]["network"] == "citeguild-private"
+        assert spec["env"]["clear"]["APP_PROCESS_TYPE"] == process
+    assert config["servers"]["worker"]["proxy"] is False
+    job = _yaml(".github/workflows/deploy.yml")["jobs"]["deploy"]
+    steps = job["steps"][-1]["run"].splitlines()
+    web = steps.index('kamal deploy --skip-push --version "$VERSION" --roles web')
+    worker = steps.index('kamal app boot --version "$VERSION" --roles worker')
+    assert web < steps.index("python3 deployment/wait_ready.py") < worker
+    assert worker < steps.index("python3 deployment/wait_ready.py --worker")

@@ -13,3 +13,6 @@ npm-debug.log*
 frontend/build
 media
 static
+
+.kamal
+.env.*

@@ -318,7 +318,8 @@ npm run lint
   Pydantic AI Harness capabilities.
 - For MCP work, verify both `/mcp/` and `GET /api/user` authentication paths.
   Never expose user API keys in logs or committed files.
-- For CapRover deploys or deploy fixes, read `.agents/skills/caprover-deployment/SKILL.md` first.
+- For production releases, read `docs/operations/kamal.md`. Only use Kamal on prod-1.
+- For historical CapRover deploys or deploy fixes, read `.agents/skills/caprover-deployment/SKILL.md` first.
 - Before running the generated app locally for agent work, read
   `.agents/skills/local-terminal-development/SKILL.md` first.
 - For pre-PR verification and touched-area command choices, use

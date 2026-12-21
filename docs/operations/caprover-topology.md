@@ -1,3 +1,5 @@
+> Historical configuration for recovery only. See [Kamal operations](kamal.md) for production.
+
 # CapRover Production Topology
 
 This is the CG-031 deployment contract for the CiteGuild MVP. PostgreSQL owns

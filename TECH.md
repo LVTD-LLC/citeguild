@@ -13,7 +13,7 @@ boundaries](docs/architecture/0001-mvp-domain-and-service-boundaries.md).
 The repository currently contains the generated Django SaaS foundation: auth,
 Stripe primitives, Django Ninja API, FastMCP with `get_user_info`, Django Q2,
 PostgreSQL/Redis integration, PostHog/Sentry, server-rendered frontend, and
-CapRover app/worker deployment. Do not mistake generated example behavior for
+Kamal app/worker deployment. Do not mistake generated example behavior for
 completed CiteGuild domain features.
 
 The target MVP adds member-owned sites, secure sitemap ingestion, article
@@ -33,7 +33,7 @@ dependency order from the live Rowset taskboard.
 - Go 1.25-compatible, independently distributed CLI under `cli/`; tagged
   release builds use the pinned Go 1.26 toolchain.
 - One shared production image with `APP_PROCESS_TYPE=server|worker`, deployed to
-  CapRover alongside PostgreSQL, Redis, and Qdrant.
+  Kamal alongside PostgreSQL, Redis, and Qdrant.
 
 Pinned versions and dependencies live in `pyproject.toml`, `uv.lock`,
 `package.json`, and `package-lock.json`; do not duplicate them here.
@@ -123,10 +123,10 @@ content to analytics/observability. Never auto-edit or publish customer content.
 
 ## Deployment Contract
 
-MVP production is not complete until these CapRover components are healthy:
+MVP production is not complete until these [production components](docs/operations/kamal.md) are healthy:
 
-- `citeguild` app process
-- `citeguild-workers` worker process
+- `citeguild-web` app process
+- `citeguild-worker` worker process
 - PostgreSQL
 - Redis
 - Qdrant with durable storage and non-public access
@@ -162,8 +162,8 @@ the worker is being replaced. Local `qcluster` remains available but does not
 register production deployment readiness. No probe jobs or schedules are added.
 
 Production Qdrant is provisioned as the private
-`citeguild-qdrant` CapRover service on port 6333, pinned to Qdrant 1.18.3 with
-the persistent `citeguild-qdrant-data` volume and API-key authentication.
+`citeguild-qdrant` Docker service on port 6333, pinned to Qdrant 1.18.3 with
+the persistent `citeguild-qdrant-final` volume and API-key authentication.
 Server startup and `/api/healthcheck` validate the authenticated article
 collection contract. `rebuild_qdrant_articles` reconstructs active points from
 PostgreSQL and removes stale points; infrastructure backup and restore policy
