@@ -27,13 +27,11 @@ useful sources; it does not buy, require, or guarantee a link.
 ## Membership Contract
 
 - Membership is free; payment is not required for any product feature.
-- New registrations require a valid reusable invitation code/link from an active
-  existing member. Each member's code and link are available in Settings.
-- Existing accounts retain access without entering an invitation.
-- People without an invitation join a public waitlist (`/waitlist`). The owner
-  reads each request and replies personally with an invitation link. Public
-  pages lead to the waitlist; the signup page stays reachable by direct link
-  and still requires a valid invitation.
+- New members join through a public waitlist (`/waitlist`). The owner reads
+  each request and replies personally with the signup link.
+- Public pages lead to the waitlist. The signup page is not linked publicly but
+  stays reachable by direct link and needs no invitation or code.
+- Operators may pause all new registrations; existing accounts keep access.
 - Each active account may add unlimited legitimate sitemap-backed sites, subject
   to anti-abuse, crawl-rate, storage, and security controls.
 - New Stripe checkouts are disabled. Legacy subscription/invoice management and
@@ -42,7 +40,8 @@ useful sources; it does not buy, require, or guarantee a link.
 
 ## Core Loop
 
-1. A person signs up using a member invitation and verifies their email.
+1. A person joins the waitlist, receives a signup link from the owner, signs
+   up, and verifies their email.
 2. They submit a sitemap URL; CiteGuild infers the initial site name from the
    normalized host and lets them rename it later. Sitemap support is mandatory
    for MVP.
@@ -72,7 +71,7 @@ useful sources; it does not buy, require, or guarantee a link.
   readable and JSON output.
 - **API:** authenticated semantic search plus account/site operations needed by
   the dashboard and other automations.
-- **Dashboard:** invitation settings, site CRUD, sitemap/sync state, page counts,
+- **Dashboard:** site CRUD, sitemap/sync state, page counts,
   recent sync errors, Copy Prompt onboarding, and detected links given/received.
 
 All search surfaces should share one service-level contract. Search only active
@@ -83,7 +82,7 @@ source metadata, and never auto-insert a result.
 
 In scope:
 
-- Invitation-only account creation and free membership.
+- Waitlist-led account creation and free membership.
 - Unlimited sitemap-backed projects/sites per active account.
 - Sitemap and sitemap-index parsing.
 - Safe HTML fetch, main-content extraction, metadata, canonicalization, and

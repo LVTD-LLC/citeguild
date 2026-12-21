@@ -34,7 +34,7 @@ def test_llms_txt_summarizes_the_product_with_absolute_public_links(client, sett
     assert response["Content-Type"].startswith("text/plain")
     content = response.content.decode()
     assert content.startswith("# CiteGuild\n")
-    assert "free and invitation-only" in content
+    assert "early access through a waitlist" in content
     assert "does not guarantee backlinks" in content
     links = re.findall(r"\]\((\S+?)\)", content)
     assert len(links) >= 15

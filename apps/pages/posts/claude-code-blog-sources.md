@@ -19,7 +19,7 @@ howto_steps:
     text: "Confirm every cited sentence has an opened source and a recorded passage, and narrow or remove claims that have neither."
 faqs:
   - question: "Is there a Claude Code plugin for finding citation sources?"
-    answer: "Yes. CiteGuild publishes an MIT-licensed Claude Code plugin in the LVTD-LLC/citeguild-skills repository. It connects to CiteGuild's hosted MCP server and adds a find-editorial-citations skill that searches articles from participating publishers. Searching requires free, invitation-only membership."
+    answer: "Yes. CiteGuild publishes an MIT-licensed Claude Code plugin in the LVTD-LLC/citeguild-skills repository. It connects to CiteGuild's hosted MCP server and adds a find-editorial-citations skill that searches articles from participating publishers. Searching requires free membership, which is in early access through the waitlist."
   - question: "Do I need an API key to use CiteGuild in Claude Code?"
     answer: "No. The Claude Code plugin uses MCP OAuth: open /mcp, select the CiteGuild server and sign in with your member account. An API key is only needed if you configure the server yourself with an Authorization header."
   - question: "Does CiteGuild replace web research in a Claude Code blog pipeline?"
@@ -51,7 +51,7 @@ CiteGuild is built for that second question. It indexes whole articles from site
 You need three things:
 
 - **Claude Code** in a terminal, IDE extension, or desktop app that can install plugins.
-- **A CiteGuild member account.** Membership is free and invitation-only: a new account needs an invitation link or code from an existing member. If you have an invitation, [the membership page](/pricing) explains how to use it.
+- **A CiteGuild member account.** Membership is free. CiteGuild is in early access: [join the waitlist](/waitlist) and you get a signup link by email. [The membership page](/pricing) explains how to join.
 - **Nothing to publish.** You do not need to submit a site of your own before you search member articles.
 
 <h2 id="install-the-plugin">Install the plugin</h2>
@@ -156,7 +156,7 @@ CiteGuild is the wrong tool for some posts, and adding it anyway slows the workf
 
 1. **The post rests on statistics or research.** Survey numbers, benchmarks, and study findings should come from the original publisher or a scholarly index. Member articles that repeat a number are not the source of it.
 2. **The topic is breaking or very recent.** CiteGuild only knows articles that participating publishers have submitted and it has indexed. For this week's release notes or an announcement, use web search and cite the original.
-3. **You do not have an invitation yet.** Searching requires an active member account. Until you have one, keep your existing research step; web search servers such as Exa or Tavily offer limited keyless access, as our [MCP server comparison](/blog/mcp-servers-for-finding-sources#open-web) notes.
+3. **You do not have an account yet.** Searching requires an active member account. [Join the waitlist](/waitlist) to get one. Until then, keep your existing research step; web search servers such as Exa or Tavily offer limited keyless access, as our [MCP server comparison](/blog/mcp-servers-for-finding-sources#open-web) notes.
 
 Running an OpenClaw agent? The [OpenClaw version of this guide](/blog/openclaw-writing-sources) adds the server to the Gateway with the key kept out of its config, and the [Hermes Agent version](/blog/hermes-agent-writing-sources) does the same in `config.yaml` for scheduled cron jobs.
 
@@ -166,7 +166,7 @@ Using Codex instead? The [Codex version of this guide](/blog/codex-writing-sourc
 
 ### Is there a Claude Code plugin for finding citation sources?
 
-Yes. CiteGuild publishes an MIT-licensed Claude Code plugin in the `LVTD-LLC/citeguild-skills` repository. It connects to CiteGuild's hosted MCP server and adds a `find-editorial-citations` skill that searches articles from participating publishers. Searching requires free, invitation-only membership.
+Yes. CiteGuild publishes an MIT-licensed Claude Code plugin in the `LVTD-LLC/citeguild-skills` repository. It connects to CiteGuild's hosted MCP server and adds a `find-editorial-citations` skill that searches articles from participating publishers. Searching requires free membership, which is in early access through the waitlist.
 
 ### Do I need an API key to use CiteGuild in Claude Code?
 

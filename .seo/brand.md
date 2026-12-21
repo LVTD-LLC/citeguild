@@ -7,8 +7,8 @@
 - **Name:** CiteGuild
 - **One-liner (≤20 words):** CiteGuild makes member articles discoverable when AI writing agents need a relevant source.
 - **What we do:** Members add public sitemaps. CiteGuild indexes eligible articles and lets writing agents retrieve relevant sources through MCP, CLI, or API. Agents decide whether a source helps; CiteGuild records member-to-member links later observed on published pages.
-- **Pricing structure:** Free, invitation-only membership for unlimited legitimate sitemap-backed sites.
-- **Free tier?** Membership is free; new registrations require an existing member’s invitation. No payment is required.
+- **Pricing structure:** Free membership for unlimited legitimate sitemap-backed sites. Early access, via the waitlist.
+- **Free tier?** Membership is free; new members join through the waitlist and get a signup link by email. No payment is required.
 
 ## Audience
 

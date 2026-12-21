@@ -24,7 +24,7 @@ def test_waitlist_page_shows_form_and_is_indexable(client):
     assert response.status_code == 200
     assert content.count("<h1") == 1
     assert 'name="email"' in content
-    assert "Request an invitation" in content
+    assert "Join the waitlist" in content
     assert "noindex" not in content
     assert reverse("account_signup") not in content
 
@@ -125,5 +125,8 @@ def test_public_pages_send_newcomers_to_the_waitlist_not_signup(client, route):
     assert f'href="{reverse("account_signup")}"' not in content
 
 
-def test_signup_stays_reachable_by_direct_link(client):
-    assert client.get(reverse("account_signup")).status_code == 200
+def test_signup_stays_reachable_by_direct_link_without_an_invitation(client):
+    response = client.get(reverse("account_signup"))
+
+    assert response.status_code == 200
+    assert "invitation" not in response.content.decode().lower()

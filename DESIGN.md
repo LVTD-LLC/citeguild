@@ -250,7 +250,7 @@ shadows on cards, no blur, no glass, no gradient fills, no glows. Dialogs get a
 - **Buttons:** `app-button-primary` (ink), `app-button-secondary` (outlined),
   `app-button-accent` (rare), `app-button-ghost` (text), `app-button-danger`.
   Size modifiers `app-button-lg` and `app-button-sm`. Labels are verb phrases
-  that say what happens: "Add site", "Copy setup prompt", "Join with an invite".
+  that say what happens: "Add site", "Copy setup prompt", "Join the waitlist".
 - **Forms:** visible `app-label` above every `app-input`; `app-help` below.
   Placeholders are examples, never the label. Errors render next to the field
   in `text-danger` and are not colour-only.

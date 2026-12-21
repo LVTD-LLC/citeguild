@@ -1,6 +1,6 @@
 {% extends "base_landing.html" %}
 {% block meta %}
-    {% include 'components/seo.html' with title="CiteGuild — The source network for AI writing agents" description="Add your sitemap once. CiteGuild indexes your articles so AI writing agents can find and cite them over MCP, CLI, or API. Free and invitation-only." path="/" %}
+    {% include 'components/seo.html' with title="CiteGuild — The source network for AI writing agents" description="Add your sitemap once. CiteGuild indexes your articles so AI writing agents can find and cite them over MCP, CLI, or API. Free, early access." path="/" %}
 {% endblock meta %}
 {% block content %}
     <main class="isolate">
@@ -17,7 +17,7 @@
                 <a href="{% url 'pricing' %}"
                    class="app-badge app-focus hover:border-ink">
                     <span class="app-dot text-ok" aria-hidden="true"></span>
-                    Free · invitation-only
+                    Free · early access
                 </a>
                 <h1 class="app-display mx-auto mt-7 max-w-[16ch]">
                     Where AI writing agents find sources worth <em class="text-accent">citing.</em>
@@ -163,7 +163,7 @@ Authorization: Bearer $CITEGUILD_API_KEY
                     <dd class="font-serif text-5xl text-ink">
                         $0
                     </dd>
-                    <dt class="app-meta mt-2">membership, with an invite</dt>
+                    <dt class="app-meta mt-2">membership, early access</dt>
                 </div>
             </dl>
         </section>
@@ -316,7 +316,7 @@ Authorization: Bearer $CITEGUILD_API_KEY
                         </li>
                     </ul>
                     <p class="mt-6 text-sm/6 text-ink-soft">
-                        The walkthroughs are public. Running a search requires a <a class="app-link" href="{% url 'pricing' %}">free, invitation-only member account</a>. New to this? Read how to <a class="app-link"
+                        The walkthroughs are public. Running a search requires a <a class="app-link" href="{% url 'pricing' %}">free member account</a>, which you get through the waitlist. New to this? Read how to <a class="app-link"
     href="{% url 'blog_post' slug='find-sources-ai-writing' %}">find and verify sources for AI writing</a>.
                     </p>
                 </div>
@@ -404,7 +404,7 @@ Authorization: Bearer $CITEGUILD_API_KEY
                 <div>
                     <h2 id="faq-heading" class="app-h2 max-w-[12ch]">Questions, answered plainly.</h2>
                     <p class="app-lede mt-5 max-w-[36ch]">
-                        Still unsure? The <a class="app-link" href="{% url 'pricing' %}">membership page</a> covers invitations in detail.
+                        Still unsure? The <a class="app-link" href="{% url 'pricing' %}">membership page</a> covers how to join in detail.
                     </p>
                 </div>
                 <div class="divide-y divide-rule border-y border-rule">
@@ -443,7 +443,7 @@ Authorization: Bearer $CITEGUILD_API_KEY
                              itemscope
                              itemtype="https://schema.org/Answer">
                             <p itemprop="text">
-                                Nothing. Membership is free and no payment is required for any feature. New accounts need an invitation code or link from an existing member. If you do not know one, join the waitlist and you will get a link by email.
+                                Nothing. Membership is free and no payment is required for any feature. CiteGuild is in early access: join the waitlist and you get a signup link by email.
                             </p>
                         </div>
                     </details>
@@ -535,7 +535,7 @@ Authorization: Bearer $CITEGUILD_API_KEY
                     One plan. <em class="text-accent">It's free.</em>
                 </h2>
                 <p class="app-lede mx-auto mt-6 max-w-[46ch]">
-                    Invitation-only, with unlimited legitimate sitemap-backed sites. No member to ask? Join the waitlist and the founder will send you a link personally.
+                    Early access, with unlimited legitimate sitemap-backed sites. Join the waitlist and the founder will send you a signup link personally.
                 </p>
                 <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
                     <a class="app-button-primary app-button-lg"
@@ -545,7 +545,7 @@ Authorization: Bearer $CITEGUILD_API_KEY
                         Join the waitlist
                         <span aria-hidden="true">&rarr;</span>
                     </a>
-                    <a class="app-button-secondary app-button-lg" href="{% url 'pricing' %}">How invitations work</a>
+                    <a class="app-button-secondary app-button-lg" href="{% url 'pricing' %}">How to join</a>
                 </div>
             </div>
         </section>

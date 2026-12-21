@@ -1,6 +1,6 @@
 {% extends "base_landing.html" %}
 {% block meta %}
-    {% include 'components/seo.html' with title="Join the CiteGuild waitlist" description="Ask for a CiteGuild invitation. Tell us what you publish or write, and the founder will reply personally with a free invite link." path="/waitlist" og_subtitle="Join the waitlist" %}
+    {% include 'components/seo.html' with title="Join the CiteGuild waitlist" description="Request early access to CiteGuild. Tell us what you publish or write, and the founder will reply personally with a signup link. Membership is free." path="/waitlist" og_subtitle="Join the waitlist" %}
 {% endblock meta %}
 {% block content %}
     <main class="isolate">
@@ -9,13 +9,13 @@
                 <div class="app-gutter min-w-0 border-rule py-16 lg:border-r lg:py-24">
                     <p class="app-badge">
                         <span class="app-dot text-ok" aria-hidden="true"></span>
-                        Free · invitation-only
+                        Free · early access
                     </p>
                     <h1 class="app-display mt-7 max-w-[11ch] lg:text-7xl">
-                        Ask for an <em class="text-accent">invitation.</em>
+                        Request early <em class="text-accent">access.</em>
                     </h1>
                     <p class="app-lede mt-7 max-w-[44ch]">
-                        CiteGuild is opening up a few members at a time. Leave your email and a line about what you publish or write, and I will reply personally with your invite link.
+                        CiteGuild is opening up a few members at a time. Leave your email and a line about what you publish or write, and I will reply personally with your signup link.
                     </p>
                     <ol class="mt-10 max-w-[48ch] divide-y divide-rule border-y border-rule text-base/7"
                         role="list">
@@ -25,7 +25,7 @@
                         </li>
                         <li class="grid grid-cols-[2.5rem_1fr] py-4">
                             <span class="app-meta pt-1">02</span>
-                            <span><span class="font-medium text-ink">A person replies.</span> <span class="text-ink-soft">By email, with an invitation link and an answer to anything you asked.</span></span>
+                            <span><span class="font-medium text-ink">A person replies.</span> <span class="text-ink-soft">By email, with a signup link and an answer to anything you asked.</span></span>
                         </li>
                         <li class="grid grid-cols-[2.5rem_1fr] py-4">
                             <span class="app-meta pt-1">03</span>
@@ -46,7 +46,7 @@
                             </p>
                             <h2 class="app-h2 mt-6">You're on the list.</h2>
                             <p class="mt-5 text-base/7 text-ink-soft">
-                                Thank you. I read every request and will email you from a real inbox with your invitation link. Nothing else will be sent to that address.
+                                Thank you. I read every request and will email you from a real inbox with your signup link. Nothing else will be sent to that address.
                             </p>
                             <div class="mt-8 flex flex-wrap gap-3">
                                 <a class="app-button-primary"
@@ -116,7 +116,7 @@
                             <button type="submit"
                                     class="app-button-primary app-button-lg mt-7 w-full"
                                     :disabled="submitting">
-                                <span x-show="!submitting">Request an invitation</span>
+                                <span x-show="!submitting">Join the waitlist</span>
                                 <span x-cloak x-show="submitting" role="status">Sending…</span>
                             </button>
                             <p class="app-help">
@@ -125,7 +125,7 @@
                         </form>
                     {% endif %}
                     <p class="mt-10 max-w-md border-t border-rule pt-5 text-sm/6 text-ink-soft">
-                        Already have an invitation link? Open it to create your account. Already a member? <a class="app-link" href="{% url 'account_login' %}">Sign in</a>.
+                        Already a member? <a class="app-link" href="{% url 'account_login' %}">Sign in</a>.
                     </p>
                 </div>
             </div>

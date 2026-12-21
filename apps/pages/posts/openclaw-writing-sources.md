@@ -49,7 +49,7 @@ CiteGuild runs a hosted MCP server at `https://citeguild.com/mcp/` with two tool
 You need:
 
 - **An OpenClaw Gateway you administer.** Adding an MCP server changes Gateway config, so it needs operator access.
-- **A CiteGuild member account.** Membership is free and invitation-only: a new account needs an invitation link or code from an existing member. If you have one, [the membership page](/pricing) explains how to use it. You do not need to submit a site of your own before you search.
+- **A CiteGuild member account.** Membership is free. CiteGuild is in early access: [join the waitlist](/waitlist) and you get a signup link by email. [The membership page](/pricing) explains how to join. You do not need to submit a site of your own before you search.
 - **A CiteGuild API key.** Open **Settings** in your [dashboard](/home) to generate one. A new or rotated key is shown once, and rotating revokes the previous key immediately.
 
 <h2 id="store-the-key">Put the API key where the Gateway reads it</h2>
@@ -204,7 +204,7 @@ CiteGuild is the wrong tool for some pieces, and adding it anyway slows the agen
 
 1. **The piece rests on statistics or research.** Survey numbers, benchmarks and study findings should come from the original publisher or a scholarly index. A member article that repeats a number is not its source.
 2. **The topic is breaking or very recent.** CiteGuild only knows articles that participating publishers have submitted and it has indexed. For this week's release or announcement, use web search and cite the original.
-3. **You do not have an invitation yet.** Searching requires an active member account. Until you have one, keep your existing research step. Our [comparison of source MCP servers](/blog/mcp-servers-for-finding-sources#open-web) lists options that work without one.
+3. **You do not have an account yet.** Searching requires an active member account. [Join the waitlist](/waitlist) to get one. Until then, keep your existing research step. Our [comparison of source MCP servers](/blog/mcp-servers-for-finding-sources#open-web) lists options that work without one.
 
 Using Hermes, Claude Code or Codex instead? The [Hermes guide](/blog/hermes-agent-writing-sources) covers `hermes mcp test` and cron jobs, the [Claude Code guide](/blog/claude-code-blog-sources) covers the plugin's OAuth sign-in, and the [Codex guide](/blog/codex-writing-sources) covers its API-key setup and `codex exec`.
 

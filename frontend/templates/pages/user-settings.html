@@ -5,7 +5,7 @@
     <div class="mx-auto w-full max-w-6xl px-5 pt-8 pb-16 sm:px-8">
         <header>
             <h1 class="app-title">Settings</h1>
-            <p class="mt-2 max-w-[64ch] text-sm/6 text-ink-soft">Manage your account, sign-in methods, API access, and invitations.</p>
+            <p class="mt-2 max-w-[64ch] text-sm/6 text-ink-soft">Manage your account, sign-in methods, and API access.</p>
         </header>
         {% if not email_verified %}
             <div class="mt-6">{% include "components/confirm-email.html" with email_verified=email_verified %}</div>
@@ -21,8 +21,6 @@
                    class="app-nav-link flex min-h-10 shrink-0 items-center">Passkeys</a>
                 <a href="#api-key-settings-heading"
                    class="app-nav-link flex min-h-10 shrink-0 items-center">API key</a>
-                <a href="#invitation-heading"
-                   class="app-nav-link flex min-h-10 shrink-0 items-center">Invitations</a>
                 {% if has_legacy_billing %}
                     <a href="#billing-settings-heading"
                        class="app-nav-link flex min-h-10 shrink-0 items-center">Previous billing</a>
@@ -161,44 +159,6 @@ X-API-Key: $CITEGUILD_API_KEY</code></pre>
                                 <p class="text-sm text-mute">Rotating replaces the current key, which stops working.</p>
                             {% endif %}
                         </form>
-                    </div>
-                </section>
-                <section class="py-8" aria-labelledby="invitation-heading">
-                    <h2 id="invitation-heading" class="app-section-title">Invite someone</h2>
-                    <p class="app-help mt-1 max-w-[64ch]">
-                        CiteGuild is free and invitation-only. Your reusable link lets others join; send it to publishers whose articles you would want an agent to find.
-                    </p>
-                    <div class="mt-5 max-w-xl">
-                        <label for="invitation-url" class="app-label">Your invite link</label>
-                        <div class="mt-2 flex flex-col gap-2 sm:flex-row">
-                            <input id="invitation-url"
-                                   type="text"
-                                   value="{{ invitation_url }}"
-                                   readonly
-                                   class="app-input block w-full min-w-0 font-mono" />
-                            <button type="button"
-                                    data-copy-button
-                                    data-copy-source="#invitation-url"
-                                    class="app-button-primary shrink-0">
-                                <span data-copy-label>Copy invite link</span>
-                            </button>
-                        </div>
-                        <p class="app-help">Opens the sign-up page with your invitation already filled in.</p>
-                        <label for="invitation-code" class="app-label mt-6">Invitation code</label>
-                        <div class="mt-2 flex flex-col gap-2 sm:flex-row">
-                            <input id="invitation-code"
-                                   type="text"
-                                   value="{{ invitation_code }}"
-                                   readonly
-                                   class="app-input block w-full min-w-0 font-mono" />
-                            <button type="button"
-                                    data-copy-button
-                                    data-copy-source="#invitation-code"
-                                    class="app-button-secondary shrink-0">
-                                <span data-copy-label>Copy code</span>
-                            </button>
-                        </div>
-                        <p class="app-help">The same invitation as a code, for someone who is already on the sign-up page.</p>
                     </div>
                 </section>
                 {% if has_legacy_billing %}

@@ -94,19 +94,6 @@ class LandingPageView(TemplateView):
 class SignupTrackingMixin:
     tracking_source_name = "signup"
 
-    def get_initial(self):
-        from apps.core.invitations import INVITATION_SESSION_KEY, valid_invitation
-
-        initial = super().get_initial()
-        code = self.request.GET.get("invite")
-        if code is not None:
-            self.request.session.pop(INVITATION_SESSION_KEY, None)
-            invitation = valid_invitation(code)
-            if invitation:
-                self.request.session[INVITATION_SESSION_KEY] = str(invitation.code)
-        initial["invitation_code"] = self.request.session.get(INVITATION_SESSION_KEY, "")
-        return initial
-
     def _track_signup(self):
         user = self.user
         if user is None:
@@ -146,7 +133,7 @@ def _waitlist_client_key(request) -> str:
 
 
 class WaitlistView(FormView):
-    """Collect requests to join; membership itself still needs an invitation."""
+    """Collect requests to join; the owner replies to each with a signup link."""
 
     template_name = "pages/waitlist.html"
     form_class = WaitlistForm
@@ -213,7 +200,8 @@ class SaasLinkBuildingView(TemplateView):
         ),
         (
             "How do SaaS articles become searchable in CiteGuild?",
-            "Membership is free and invitation-only. A member submits a public "
+            "Membership is free. CiteGuild is in early access, so new members "
+            "join through the waitlist. A member submits a public "
             "sitemap. CiteGuild indexes eligible "
             "articles and exposes relevance-ranked retrieval through MCP, CLI, "
             "and API.",

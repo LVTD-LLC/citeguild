@@ -135,15 +135,8 @@ class Profile(BaseModel):
         )
 
 
-class MemberInvitation(BaseModel):
-    """Reusable, unguessable invitation owned by one existing member."""
-
-    owner = models.OneToOneField(Profile, on_delete=models.CASCADE, related_name="invitation")
-    code = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
-
-
 class WaitlistEntry(BaseModel):
-    """A person who asked to join before receiving a member invitation."""
+    """A person who asked to join; invited_at records when a signup link was sent."""
 
     email = models.EmailField(unique=True)
     name = models.CharField(max_length=120, blank=True)

@@ -19,7 +19,7 @@ howto_steps:
     text: "Confirm every cited sentence has an opened source and a recorded passage, and narrow or remove claims that have neither."
 faqs:
   - question: "Is there a Codex plugin for finding citation sources?"
-    answer: "Yes. CiteGuild publishes an MIT-licensed plugin in the LVTD-LLC/citeguild-skills repository that installs with codex plugin add citeguild@citeguild-skills. It connects to CiteGuild's hosted MCP server and adds a find-editorial-citations skill that searches articles from participating publishers. Searching requires free, invitation-only membership."
+    answer: "Yes. CiteGuild publishes an MIT-licensed plugin in the LVTD-LLC/citeguild-skills repository that installs with codex plugin add citeguild@citeguild-skills. It connects to CiteGuild's hosted MCP server and adds a find-editorial-citations skill that searches articles from participating publishers. Searching requires free membership, which is in early access through the waitlist."
   - question: "Does the CiteGuild Codex plugin use OAuth or an API key?"
     answer: "An API key. The Codex plugin sends the value of the CITEGUILD_API_KEY environment variable as a bearer token. CiteGuild's Claude Code plugin uses OAuth sign-in instead."
   - question: "Where should I put the CiteGuild API key for Codex?"
@@ -51,7 +51,7 @@ They are weaker at a different question: has someone who did this work written a
 You need three things:
 
 - **Codex** in the CLI, the IDE extension, or the ChatGPT desktop app. They read the same Codex configuration in `~/.codex` by default, so one setup normally covers all three on the computer where Codex runs.
-- **A CiteGuild member account.** Membership is free and invitation-only: a new account needs an invitation link or code from an existing member. If you have an invitation, [the membership page](/pricing) explains how to use it.
+- **A CiteGuild member account.** Membership is free. CiteGuild is in early access: [join the waitlist](/waitlist) and you get a signup link by email. [The membership page](/pricing) explains how to join.
 - **Access to your CiteGuild API key.** The **Copy prompt** action in your member [dashboard](/home) includes it, and **Settings** can generate a key or rotate the existing one. You do not need to submit a site of your own before you search member articles.
 
 <h2 id="install-the-plugin">Install the plugin</h2>
@@ -174,7 +174,7 @@ CiteGuild is the wrong tool for some pieces, and adding it anyway slows the work
 
 1. **The piece rests on statistics or research.** Survey numbers, benchmarks, and study findings should come from the original publisher or a scholarly index. Member articles that repeat a number are not the source of it.
 2. **The topic is breaking or very recent.** CiteGuild only knows articles that participating publishers have submitted and it has indexed. For this week's release notes or an announcement, use web search and cite the original.
-3. **You do not have an invitation yet.** Searching requires an active member account. Until you have one, keep your existing research step. Tavily and Exa both offer limited access without an account, as our [MCP server comparison](/blog/mcp-servers-for-finding-sources#open-web) notes.
+3. **You do not have an account yet.** Searching requires an active member account. [Join the waitlist](/waitlist) to get one. Until then, keep your existing research step. Tavily and Exa both offer limited access without an account, as our [MCP server comparison](/blog/mcp-servers-for-finding-sources#open-web) notes.
 
 Running an OpenClaw agent? The [OpenClaw version of this guide](/blog/openclaw-writing-sources) adds the server to the Gateway with the key kept out of its config, and the [Hermes Agent version](/blog/hermes-agent-writing-sources) does the same in `config.yaml` for scheduled cron jobs.
 
@@ -184,7 +184,7 @@ Using Claude Code instead? The [Claude Code version of this guide](/blog/claude-
 
 ### Is there a Codex plugin for finding citation sources?
 
-Yes. CiteGuild publishes an MIT-licensed plugin in the `LVTD-LLC/citeguild-skills` repository that installs with `codex plugin add citeguild@citeguild-skills`. It connects to CiteGuild's hosted MCP server and adds a `find-editorial-citations` skill that searches articles from participating publishers. Searching requires free, invitation-only membership.
+Yes. CiteGuild publishes an MIT-licensed plugin in the `LVTD-LLC/citeguild-skills` repository that installs with `codex plugin add citeguild@citeguild-skills`. It connects to CiteGuild's hosted MCP server and adds a `find-editorial-citations` skill that searches articles from participating publishers. Searching requires free membership, which is in early access through the waitlist.
 
 ### Does the CiteGuild Codex plugin use OAuth or an API key?
 

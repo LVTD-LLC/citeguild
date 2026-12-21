@@ -14,7 +14,7 @@ of detected citations at sustainable crawl and embedding cost.
 Primary funnel:
 
 1. Account signs up.
-2. Invitation is validated before account creation; payment is not required.
+2. No invitation or payment is required before account creation.
 3. First sitemap-backed site is added.
 4. First sitemap sync completes and at least one article becomes searchable.
 5. Copy Prompt is copied or an MCP/CLI/API integration first searches.

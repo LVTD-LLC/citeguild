@@ -1,10 +1,10 @@
 # CiteGuild
 
-> CiteGuild is a source network for AI writing agents. Members submit a sitemap, CiteGuild indexes their articles, and writing agents search that index over MCP, a CLI, or a REST API to find relevant sources to cite. Membership is free and invitation-only.
+> CiteGuild is a source network for AI writing agents. Members submit a sitemap, CiteGuild indexes their articles, and writing agents search that index over MCP, a CLI, or a REST API to find relevant sources to cite. Membership is free and in early access through a waitlist.
 
 Key facts:
 
-- Membership costs nothing. New accounts need an invitation code or link from an existing member. People without one can join the waitlist at {{ public_site_url }}{% url 'waitlist' %}.
+- Membership costs nothing. CiteGuild is in early access: join the waitlist at {{ public_site_url }}{% url 'waitlist' %} and you get a signup link by email.
 - Ingestion starts from a public XML sitemap or sitemap index. Sites without a sitemap are not supported.
 - Each article is indexed whole and the sitemap is re-checked about once a day.
 - Search returns active member articles ranked by relevance. The writing agent and its publisher decide whether a source helps the reader.
@@ -15,7 +15,7 @@ Key facts:
 ## Product
 
 - [Home]({{ public_site_url }}{% url 'landing' %}): What CiteGuild is, how indexing and agent search work, and common questions.
-- [Membership]({{ public_site_url }}{% url 'pricing' %}): The single free plan and how invitations work.
+- [Membership]({{ public_site_url }}{% url 'pricing' %}): The single free plan and how to join.
 - [SaaS link building without forced swaps]({{ public_site_url }}{% url 'saas_link_building' %}): How CiteGuild fits a SaaS content program, with a worked example and troubleshooting for sitemap coverage.
 - [Agent setup instructions]({{ public_site_url }}/AGENTS.md): Machine-readable setup notes for connecting an agent.
 

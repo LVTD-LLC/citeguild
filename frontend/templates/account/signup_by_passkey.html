@@ -7,7 +7,7 @@
 {% block content %}
     <h1 class="app-title">Create your account with a passkey</h1>
     <p class="mt-3 text-ink-soft">
-        CiteGuild is free and invitation-only, so you need a code from an existing member. After you verify your email, your device creates the passkey. Already a member?
+        CiteGuild is free. After you verify your email, your device creates the passkey. Already a member?
         <a href="{% url 'account_login' %}" class="app-link">Sign in</a>.
     </p>
     {% include "account/partials/first_search.html" %}
@@ -17,7 +17,6 @@
           action="{% url 'account_signup_by_passkey' %}">
         {% csrf_token %}
         {% include "account/partials/form_errors.html" with errors=form.non_field_errors %}
-        {% include "account/partials/invitation_field.html" %}
         {% if form.username %}
             <div>
                 <label for="username" class="app-label">Username</label>

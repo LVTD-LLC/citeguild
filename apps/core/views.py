@@ -40,7 +40,7 @@ from apps.core.forms import (
 )
 from apps.core.funnel_analytics import AGENT_CREDENTIAL_CREATED, track_funnel_event
 from apps.core.metric_history import metric_history
-from apps.core.models import MemberInvitation, Profile, Project, StripeWebhookEvent
+from apps.core.models import Profile, Project, StripeWebhookEvent
 from apps.core.projects import ProjectHostConflict, ProjectService
 from apps.core.sitemap_details import SitemapDetailsService
 from apps.core.sitemap_submission import SitemapSubmissionError, SitemapSubmissionService
@@ -422,11 +422,6 @@ class UserSettingsView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
             user=user,
             type=Authenticator.Type.RECOVERY_CODES,
         ).exists()
-        invitation, _ = MemberInvitation.objects.get_or_create(owner=profile)
-        context["invitation_code"] = str(invitation.code)
-        context["invitation_url"] = build_absolute_public_url(
-            reverse("account_signup") + "?invite=" + str(invitation.code)
-        )
         context["has_legacy_billing"] = bool(profile.stripe_customer_id)
         context["api_key_prefix"] = profile.api_key_prefix
         context["has_api_key"] = profile.has_api_key
