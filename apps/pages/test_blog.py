@@ -474,7 +474,7 @@ def test_source_selection_guide_renders_indexable_metadata(settings, client, sit
     assert article["url"] == expected_url
     assert article["mainEntityOfPage"]["@id"] == expected_url
     assert article["datePublished"].startswith("2026-10-10")
-    assert article["dateModified"].startswith("2026-12-20")
+    assert article["dateModified"].startswith("2026-12-21")
     assert 'id="choose-search-route"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered
     assert '<th scope="col">Where to start</th>' in rendered
@@ -1061,6 +1061,78 @@ def test_openclaw_source_guide_meets_content_contract(settings, client):
     guide = client.get(reverse("blog_post", kwargs={"slug": "find-sources-ai-writing"}))
     assert f'href="{post_path}#add-the-server"' in guide.content.decode()
     for sibling in ("codex-writing-sources", "claude-code-blog-sources"):
+        page = client.get(reverse("blog_post", kwargs={"slug": sibling}))
+        assert f'href="{post_path}"' in page.content.decode()
+    assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
+    sitemap = client.get("/sitemap.xml").content.decode()
+    assert f"<loc>{expected_url}</loc>" in sitemap
+
+
+def test_hermes_source_guide_meets_content_contract(settings, client):
+    import yaml
+
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    path = Path(__file__).parent / "posts" / "hermes-agent-writing-sources.md"
+    post = load_blog_post(path, content_dir=path.parent)
+    schema = blog_post_schema(post)
+    expected_url = "https://citeguild.com/blog/hermes-agent-writing-sources"
+
+    assert len(post.description) <= 155
+    assert len(post.content.split()) >= 1500
+    assert post.content.count("](/") >= 3
+    assert post.canonical_url == expected_url
+    assert {item["@type"] for item in schema["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    # The config block must match the hosted server and keep the key out of config.
+    config_blocks = [
+        yaml.safe_load(block)
+        for block in re.findall(r"```yaml\n(.*?)\n```", post.content, flags=re.S)
+        if "mcp_servers" in block
+    ]
+    assert len(config_blocks) == 1
+    server = config_blocks[0]["mcp_servers"]["citeguild"]
+    assert server["url"] == "https://citeguild.com/mcp/"
+    assert server["headers"] == {"Authorization": "Bearer ${CITEGUILD_API_KEY}"}
+    assert server["tools"]["resources"] is False
+    assert server["tools"]["prompts"] is False
+    assert "~/.hermes/.env" in post.content
+    assert "does not accept keys in query strings" in post.content
+    # The tool filter and session tool names must cover every tool the MCP server registers.
+    server_source = (Path(__file__).parents[1] / "mcp_server" / "server.py").read_text()
+    registered = set(re.findall(r'@mcp\.tool\(\s*name="([a-z_]+)"', server_source))
+    assert registered == {"get_user_info", "search_member_articles"}
+    assert set(server["tools"]["include"]) == registered
+    for tool in registered:
+        assert f"mcp__citeguild__{tool}" in post.content
+    # Untested routes stay labeled as untested.
+    assert "We tested the API-key route on Hermes, not OAuth" in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    response = client.get(post_path)
+    assert response.status_code == 200
+    rendered = response.content.decode()
+    assert f'<link rel="canonical" href="{expected_url}"' in rendered
+    assert '<meta name="robots" content="index, follow"' in rendered
+    for anchor_id in (
+        "store-the-key",
+        "add-the-server",
+        "check-the-connection",
+        "source-rule",
+        "scheduled-jobs",
+        "cli-alternative",
+    ):
+        assert f'id="{anchor_id}"' in rendered
+    assert 'class="blog-table-scroll app-focus"' in rendered
+
+    guide = client.get(reverse("blog_post", kwargs={"slug": "find-sources-ai-writing"}))
+    assert f'href="{post_path}#add-the-server"' in guide.content.decode()
+    siblings = ("openclaw-writing-sources", "codex-writing-sources", "claude-code-blog-sources")
+    for sibling in siblings:
         page = client.get(reverse("blog_post", kwargs={"slug": sibling}))
         assert f'href="{post_path}"' in page.content.decode()
     assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
