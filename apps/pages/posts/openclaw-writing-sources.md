@@ -2,7 +2,7 @@
 title: "How to Add Source Search to an OpenClaw Writing Agent"
 description: "Connect CiteGuild's MCP server to OpenClaw with an API key kept out of config, limit it to two tools, check it, and add a source rule to AGENTS.md."
 published_at: "2026-12-20"
-updated_at: "2026-12-20"
+updated_at: "2026-12-21"
 author: "CiteGuild"
 keywords: ["openclaw mcp server", "openclaw add mcp server", "openclaw writing agent sources", "openclaw citations", "openclaw mcp api key header"]
 topics: ["AI writing agents", "OpenClaw", "MCP", "source selection"]
@@ -206,7 +206,7 @@ CiteGuild is the wrong tool for some pieces, and adding it anyway slows the agen
 2. **The topic is breaking or very recent.** CiteGuild only knows articles that participating publishers have submitted and it has indexed. For this week's release or announcement, use web search and cite the original.
 3. **You do not have an invitation yet.** Searching requires an active member account. Until you have one, keep your existing research step. Our [comparison of source MCP servers](/blog/mcp-servers-for-finding-sources#open-web) lists options that work without one.
 
-Using Claude Code or Codex instead? The [Claude Code guide](/blog/claude-code-blog-sources) covers the plugin's OAuth sign-in, and the [Codex guide](/blog/codex-writing-sources) covers its API-key setup and `codex exec`.
+Using Hermes, Claude Code or Codex instead? The [Hermes guide](/blog/hermes-agent-writing-sources) covers `hermes mcp test` and cron jobs, the [Claude Code guide](/blog/claude-code-blog-sources) covers the plugin's OAuth sign-in, and the [Codex guide](/blog/codex-writing-sources) covers its API-key setup and `codex exec`.
 
 <h2 id="questions">Questions</h2>
 
