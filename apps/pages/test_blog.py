@@ -1,7 +1,6 @@
 import json
 import re
 import xml.etree.ElementTree as ET
-from html import escape
 from pathlib import Path
 
 import pytest
@@ -11,7 +10,6 @@ from django.core.checks import run_checks
 from django.urls import reverse
 
 from apps.pages.services import (
-    BLOG_DEFAULT_IMAGE_URL,
     BlogPostValidationError,
     blog_post_schema,
     get_blog_post,
@@ -45,10 +43,10 @@ def test_blog_index_renders_empty_state(client, blog_posts_dir):
     content = response.content.decode()
     assert "No blog posts available at the moment." in content
     assert 'href="https://canonical.example/blog/"' in content
-    escaped_default_image_url = escape(BLOG_DEFAULT_IMAGE_URL, quote=True)
-    assert f'property="og:image" content="{escaped_default_image_url}"' in content
+    default_image_url = "https://canonical.example/static/images/meta/guides.png"
+    assert f'property="og:image" content="{default_image_url}"' in content
     assert 'name="twitter:card" content="summary_large_image"' in content
-    assert f'name="twitter:image" content="{escaped_default_image_url}"' in content
+    assert f'name="twitter:image" content="{default_image_url}"' in content
 
 
 def test_blog_post_renders_markdown_and_frontmatter_metadata(client, blog_posts_dir):
@@ -280,6 +278,8 @@ def test_blog_post_schema_uses_checked_in_markdown_content(blog_posts_dir):
     breadcrumbs = schema["@graph"][1]
 
     assert article["headline"] == "Schema post"
+    assert article["image"] == "https://canonical.example/static/images/meta/guides.png"
+    assert post.image_alt == "CiteGuild. Guides for writing with sources."
     assert article["url"] == "https://canonical.example/blog/schema-post"
     assert article["articleBody"] == "The article body comes from markdown."
     assert breadcrumbs["@type"] == "BreadcrumbList"

@@ -1,26 +1,6 @@
 {% extends "base_landing.html" %}
 {% block meta %}
-    {# Written by hand so the robots tag stays on one line; mirrors components/seo.html. #}
-    <title>Technology Stack | CiteGuild</title>
-    <meta name="description"
-          content="The core technologies and services CiteGuild runs on: Django, PostgreSQL, Redis, HTMX, Alpine.js, and the tools used to build, monitor, and deploy it." />
-    <meta name="robots" content="noindex, follow" />
-    <link rel="canonical" href="{{ public_site_url }}/uses" />
-    <meta property="og:site_name" content="CiteGuild" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Technology Stack | CiteGuild" />
-    <meta property="og:description"
-          content="The core technologies and services CiteGuild runs on: Django, PostgreSQL, Redis, HTMX, Alpine.js, and the tools used to build, monitor, and deploy it." />
-    <meta property="og:url" content="{{ public_site_url }}/uses" />
-    <meta property="og:image"
-          content="https://osig.app/g?site=meta&amp;style=logo&amp;font=markerfelt&amp;title=CiteGuild&amp;subtitle=Technology%20stack" />
-    <meta property="og:locale" content="en_US" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Technology Stack | CiteGuild" />
-    <meta name="twitter:description"
-          content="The core technologies and services CiteGuild runs on: Django, PostgreSQL, Redis, HTMX, Alpine.js, and the tools used to build, monitor, and deploy it." />
-    <meta name="twitter:image"
-          content="https://osig.app/g?site=x&amp;style=logo&amp;font=markerfelt&amp;title=CiteGuild&amp;subtitle=Technology%20stack" />
+    {% include 'components/seo.html' with title="Technology Stack | CiteGuild" description="The core technologies and services CiteGuild runs on: Django, PostgreSQL, Redis, HTMX, Alpine.js, and the tools used to build, monitor, and deploy it." robots="noindex, follow" path="/uses" og_image="images/meta/technology.png" og_subtitle="Technology stack" %}
 {% endblock meta %}
 {% block content %}
     <main class="isolate">

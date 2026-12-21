@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime, time
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlsplit
 
 import frontmatter
 import markdown
@@ -26,14 +26,7 @@ BLOG_TITLE = "CiteGuild Blog"
 BLOG_DESCRIPTION = "AI-native editorial source network for relevant agent-discovered citations"
 BLOG_DEFAULT_AUTHOR = "LVTD LLC"
 BLOG_DEFAULT_AUTHOR_URL = "https://lvtd.dev"
-BLOG_DEFAULT_IMAGE_PARAMS = {
-    "site": "x",
-    "style": "logo",
-    "font": "markerfelt",
-    "title": BLOG_TITLE,
-    "subtitle": BLOG_DESCRIPTION,
-}
-BLOG_DEFAULT_IMAGE_URL = "https://osig.app/g?" + urlencode(BLOG_DEFAULT_IMAGE_PARAMS)
+BLOG_DEFAULT_IMAGE_ALT = "CiteGuild. Guides for writing with sources."
 BLOG_MARKDOWN_EXTENSIONS = ["fenced_code", "tables", ScrollableTablesExtension()]
 BLOG_REQUIRED_FRONTMATTER = ("title", "description", "published_at")
 BLOG_SLUG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -60,13 +53,18 @@ class BlogPost:
     keywords: tuple[str, ...]
     topics: tuple[str, ...]
     canonical_url: str
-    image_url: str
+    image: str
     image_alt: str
     robots: str
     item_list: tuple[tuple[str, str], ...]
     faqs: tuple[tuple[str, str], ...]
     howto_steps: tuple[tuple[str, str], ...]
     source_path: Path
+
+    @property
+    def image_url(self) -> str:
+        # Markdown validation also runs before collectstatic has built the manifest.
+        return build_absolute_public_url(self.image) if self.image else blog_image_url()
 
     def get_absolute_url(self) -> str:
         return reverse("blog_post", kwargs={"slug": self.slug})
@@ -243,8 +241,8 @@ def load_blog_post(path: Path, *, content_dir: Path | None = None) -> BlogPost:
         topics=topics,
         canonical_url=canonical_url
         or build_absolute_public_url(reverse("blog_post", kwargs={"slug": slug})),
-        image_url=build_absolute_public_url(image) if image else BLOG_DEFAULT_IMAGE_URL,
-        image_alt=image_alt,
+        image=image,
+        image_alt=image_alt if image else BLOG_DEFAULT_IMAGE_ALT,
         robots=robots,
         item_list=item_list,
         faqs=faqs,
@@ -298,6 +296,10 @@ def iter_blog_post_validation_errors() -> list[BlogPostValidationError]:
         except BlogPostValidationError as exc:
             errors.append(exc)
     return errors
+
+
+def blog_image_url() -> str:
+    return build_absolute_public_url(static("images/meta/guides.png"))
 
 
 def blog_index_url() -> str:

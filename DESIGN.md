@@ -165,6 +165,19 @@ use semantic Tailwind utilities generated from those variables (`bg-paper`,
 Light and dark mode are one palette swap on `.dark`, so templates do not carry
 `dark:` variants. Do not use Tailwind's raw gray, green, or slate scales.
 
+## Brand assets
+
+The vermilion icon pairs a serif C with closing quotation marks. Keep the same
+colours in both themes. The master SVG, browser icons and downloadable
+[media kit](apps/core/static/images/citeguild-media-kit.zip) live in
+`apps/core/static/images/`. The kit includes outlined SVGs and PNGs. Keep
+its exports in sync with the deployed artwork when updating the brand.
+
+The open book illustration uses the same registration ticks as the public
+frame. Keep the headline and wordmark inside the frame. Use a 1200 × 630 PNG
+from `images/meta/` for each public share card and describe its text in the
+image alt tags. Posts can override the guides card in their frontmatter.
+
 ## Colors
 
 | Role | Utility | Use |

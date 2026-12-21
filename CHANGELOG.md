@@ -1,5 +1,6 @@
 ## 2026-12-21
 
+- Refresh the CiteGuild mark, favicons and link previews to match the editorial redesign. Download the media kit from the footer for logos, social posts, avatars and headers.
 - Remove invitations. Signup no longer asks for an invitation code, members no longer have an invite link or code in Settings, and the `MemberInvitation` table is dropped. The waitlist is the only public way in; the owner replies to each request with the signup link, which works for anyone who opens it.
 - Add a public waitlist at `/waitlist`: visitors leave an email and, optionally, a name, site, and a note, and the owner is notified so they can reply personally with the signup link. Public calls to action now lead to the waitlist; signup stays live by direct link. Requests are stored once per email, rate-limited per network, and listed in the Django admin.
 - Redesign every page from scratch as an editorial index: warm paper, ink, a serif for headlines, a monospace for facts, one vermilion accent, and a highlighter mark for cited passages. Light and dark mode are now one palette swap in `frontend/src/styles/index.css`, so templates no longer carry `dark:` variants. Fonts (Instrument Serif, Geist, Geist Mono) are self-hosted from `frontend/static/fonts/`; no page requests a remote font or script. `DESIGN.md` is rewritten to match.

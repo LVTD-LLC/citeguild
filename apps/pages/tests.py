@@ -2,6 +2,8 @@ import json
 import re
 import time
 from html import unescape
+from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 from allauth.account.models import EmailAddress
@@ -11,6 +13,7 @@ from allauth.socialaccount.models import SocialAccount
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
+from django.contrib.staticfiles import finders
 from django.urls import reverse
 
 pytestmark = pytest.mark.django_db
@@ -25,6 +28,47 @@ def test_landing_page_uses_citeguild_logo_for_navigation_and_favicon(client):
     assert f'href="{logo_url}"' in content
     assert f'src="{logo_url}"' in content
     assert "data:image/svg+xml" not in content
+    assert 'href="/static/images/citeguild-media-kit.zip"' in content
+    for icon in ("favicon.ico", "favicon-32.png", "apple-touch-icon.png"):
+        assert f'href="/static/images/{icon}"' in content
+        assert finders.find(f"images/{icon}")
+
+
+def test_media_kit_matches_site_artwork():
+    images = Path(finders.find("images/citeguild-logo.svg")).parent
+    with ZipFile(images / "citeguild-media-kit.zip") as kit:
+        assert kit.read("logos/citeguild-logo.svg") == (images / "citeguild-logo.svg").read_bytes()
+        for icon in ("favicon.ico", "favicon-32.png", "apple-touch-icon.png"):
+            assert kit.read(f"icons/{icon}") == (images / icon).read_bytes()
+        for card in (images / "meta").glob("*.png"):
+            assert kit.read(f"meta/{card.name}") == card.read_bytes()
+
+
+@pytest.mark.parametrize(
+    ("route", "card"),
+    [
+        ("landing", "home"),
+        ("pricing", "membership"),
+        ("waitlist", "waitlist"),
+        ("privacy_policy", "privacy"),
+        ("terms_of_service", "terms"),
+        ("saas_link_building", "saas"),
+        ("uses", "technology"),
+        ("blog_posts", "guides"),
+    ],
+)
+def test_public_share_cards(client, settings, route, card):
+    settings.SITE_URL = "https://canonical.example/"
+    response = client.get(reverse(route))
+    assert response.status_code == 200
+    content = " ".join(response.content.decode().split())
+    path = f"images/meta/{card}.png"
+    assert finders.find(path)
+    url = f"https://canonical.example/static/{path}"
+    assert f'property="og:image" content="{url}"' in content
+    assert f'name="twitter:image" content="{url}"' in content
+    assert 'property="og:image:alt" content="CiteGuild.' in content
+    assert 'name="twitter:image:alt" content="CiteGuild.' in content
 
 
 def mark_password_reauthenticated(client, username):
@@ -204,7 +248,9 @@ def test_uses_page_is_noindex(client):
     response = client.get(reverse("uses"))
 
     assert response.status_code == 200
-    assert '<meta name="robots" content="noindex, follow" />' in response.content.decode()
+    assert '<meta name="robots" content="noindex, follow" />' in " ".join(
+        response.content.decode().split()
+    )
 
 
 def test_public_pages_share_the_selected_navigation_without_picker(client):
