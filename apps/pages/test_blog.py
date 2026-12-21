@@ -1091,7 +1091,7 @@ def test_hermes_source_guide_meets_content_contract(settings, client):
     # The config block must match the hosted server and keep the key out of config.
     config_blocks = [
         yaml.safe_load(block)
-        for block in re.findall(r"```yaml\n(.*?)\n```", post.content, flags=re.S)
+        for block in re.findall(r"```yaml\n(.*?)\n?```", post.content, flags=re.S)
         if "mcp_servers" in block
     ]
     assert len(config_blocks) == 1
