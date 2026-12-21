@@ -1,0 +1,26 @@
+{% extends "base_landing.html" %}
+{# Focused shell for sign-in, sign-up, verification, and recovery: no marketing navigation. #}
+{% block site_shell %}
+    <div class="flex min-h-dvh flex-col bg-paper text-ink">
+        <header class="app-gutter flex min-h-16 items-center justify-between">
+            <a href="{% url 'landing' %}"
+               class="app-focus shrink-0"
+               aria-label="Homepage">{% include 'components/brand.html' %}</a>
+            {% include 'components/theme_toggle.html' %}
+        </header>
+        <main id="content"
+              class="app-gutter flex grow flex-col items-center py-10 sm:py-16">
+            <div class="w-full max-w-md">
+                {% block content %}
+                {% endblock content %}
+            </div>
+        </main>
+        <footer class="app-gutter flex flex-wrap items-center justify-between gap-3 py-6">
+            <p class="app-meta">Free · invitation-only · no link swaps</p>
+            <div class="flex gap-6 text-sm">
+                <a class="app-nav-link" href="{% url 'privacy_policy' %}">Privacy</a>
+                <a class="app-nav-link" href="{% url 'terms_of_service' %}">Terms</a>
+            </div>
+        </footer>
+    </div>
+{% endblock site_shell %}

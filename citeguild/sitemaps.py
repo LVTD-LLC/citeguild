@@ -53,6 +53,7 @@ class StaticViewSitemap(ConfiguredSitemapMixin, sitemaps.Sitemap):
             "privacy_policy",
             "terms_of_service",
             "pricing",
+            "waitlist",
             "saas_link_building",
             "blog_posts",
         ]

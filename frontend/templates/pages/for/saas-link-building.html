@@ -1,342 +1,481 @@
 {% extends "base_landing.html" %}
 {% block meta %}
-    <title>SaaS Link Building Without Forced Swaps | CiteGuild</title>
-    <meta name="description"
-          content="SaaS link building starts with useful, source-worthy content. Make your articles discoverable to writing agents without outreach or forced swaps." />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical"
-          href="{{ public_site_url }}{% url 'saas_link_building' %}" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title"
-          content="SaaS Link Building Without Forced Swaps | CiteGuild" />
-    <meta property="og:description"
-          content="Make useful SaaS articles discoverable to writing agents without outreach, credits, or forced swaps." />
-    <meta property="og:url"
-          content="{{ public_site_url }}{% url 'saas_link_building' %}" />
-    <meta property="og:image"
-          content="https://osig.app/g?site=meta&amp;style=logo&amp;font=markerfelt&amp;title=SaaS%20link%20building&amp;subtitle=Useful%20sources%2C%20found%20by%20writing%20agents" />
-    <meta property="og:locale" content="en_US" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title"
-          content="SaaS Link Building Without Forced Swaps | CiteGuild" />
-    <meta name="twitter:description"
-          content="Make useful SaaS articles discoverable to writing agents without outreach, credits, or forced swaps." />
-    <meta name="twitter:image"
-          content="https://osig.app/g?site=x&amp;style=logo&amp;font=markerfelt&amp;title=SaaS%20link%20building&amp;subtitle=Useful%20sources%2C%20found%20by%20writing%20agents" />
+    {% include 'components/seo.html' with title="SaaS Link Building Without Forced Swaps | CiteGuild" description="SaaS link building starts with useful, source-worthy content. Make your articles discoverable to writing agents without outreach or forced swaps." path="/for/saas-link-building" og_subtitle="Useful sources, found by writing agents" %}
 {% endblock meta %}
 {% block content %}
     <main class="isolate">
-        <section class="py-20 sm:py-28 lg:py-32">
-            <div class="mx-auto max-w-7xl px-6 lg:px-8">
-                <p class="font-mono text-sm text-gray-500 dark:text-gray-400">for SaaS publishers</p>
-                <h1 class="mt-4 max-w-[20ch] text-5xl font-semibold tracking-tight text-balance sm:text-7xl">SaaS link building without forced swaps.</h1>
-                <p class="mt-7 max-w-[58ch] text-lg/8 text-pretty text-gray-600 dark:text-gray-300">A relevance-first SaaS link-building workflow starts when a useful article answers a real question in someone else’s draft. CiteGuild makes your sitemap-backed articles searchable to AI writing agents at that moment. It does not promise a placement, trade credits, or publish on anyone’s behalf.</p>
-                <p class="mt-5 text-sm text-gray-500 dark:text-gray-400">By CiteGuild · Updated <time datetime="{{ content_updated_at|date:'Y-m-d' }}">{{ content_updated_at|date:"F j, Y" }}</time></p>
-                <div class="mt-9 flex flex-wrap items-center gap-5 text-sm/6">
-                    <a href="{% url 'account_signup' %}"
-                       data-posthog-cta="signup"
+        {# Hero #}
+        <section class="app-frame">
+            <div class="app-gutter mx-auto max-w-5xl pt-20 pb-14 text-center sm:pt-28 sm:pb-16">
+                <p class="app-meta">for SaaS publishers</p>
+                <h1 class="app-display mx-auto mt-6 max-w-[17ch]">SaaS link building without forced swaps.</h1>
+                <p class="app-lede mx-auto mt-7 max-w-[60ch]">
+                    A relevance-first SaaS link-building workflow starts when a useful article answers a real question in someone else’s draft. CiteGuild makes your sitemap-backed articles searchable to AI writing agents at that moment. It does not promise a placement, trade credits, or publish on anyone’s behalf.
+                </p>
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+                    <a href="{% url 'waitlist' %}"
+                       data-posthog-cta="waitlist"
                        data-posthog-cta-location="saas_link_building_hero"
-                       class="app-focus inline-flex min-h-12 items-center justify-center rounded-xl bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 dark:bg-green-500 dark:text-gray-950 dark:hover:bg-green-400">Make my articles searchable</a>
-                    <a href="#source-readiness"
-                       class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200">See the source-readiness loop</a>
-                    <a href="#missing-from-sitemap"
-                       class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200">Can't find an article?</a>
-                    <a href="#update-published-articles"
-                       class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200">Updating an existing article?</a>
-                    <a href="#removed-from-sitemap"
-                       class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200">Removing or moving pages?</a>
+                       class="app-button-primary app-button-lg">
+                        Make my articles searchable
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                    <a href="#source-readiness" class="app-button-secondary app-button-lg">See the source-readiness loop</a>
                 </div>
+                <p class="app-meta mt-8">
+                    By CiteGuild · Updated <time datetime="{{ content_updated_at|date:'Y-m-d' }}">{{ content_updated_at|date:"F j, Y" }}</time>
+                </p>
             </div>
+            <nav class="app-band grid text-sm sm:grid-cols-3"
+                 aria-label="Troubleshooting shortcuts">
+                <a href="#missing-from-sitemap"
+                   class="app-focus app-gutter group flex items-center justify-between gap-4 border-rule py-5 sm:border-r">
+                    <span class="font-medium text-ink group-hover:text-accent">Can't find an article?</span>
+                    <span class="text-mute group-hover:text-accent" aria-hidden="true">&darr;</span>
+                </a>
+                <a href="#update-published-articles"
+                   class="app-focus app-gutter group flex items-center justify-between gap-4 border-t border-rule py-5 sm:border-t-0 sm:border-r">
+                    <span class="font-medium text-ink group-hover:text-accent">Updating an existing article?</span>
+                    <span class="text-mute group-hover:text-accent" aria-hidden="true">&darr;</span>
+                </a>
+                <a href="#removed-from-sitemap"
+                   class="app-focus app-gutter group flex items-center justify-between gap-4 border-t border-rule py-5 sm:border-t-0">
+                    <span class="font-medium text-ink group-hover:text-accent">Removing or moving pages?</span>
+                    <span class="text-mute group-hover:text-accent" aria-hidden="true">&darr;</span>
+                </a>
+            </nav>
         </section>
-        <section class="border-y border-gray-950/10 py-20 dark:border-white/10 lg:py-24">
-            <div class="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[8fr_12fr] lg:px-8">
+        {# The problem #}
+        <section class="app-frame" aria-labelledby="problem-heading">
+            <div class="app-band app-gutter grid gap-12 py-20 lg:grid-cols-[5fr_7fr] lg:py-28">
                 <div>
-                    <h2 class="max-w-[24ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">The hard part is being useful at the right moment.</h2>
-                    <p class="mt-5 max-w-[48ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">A SaaS team can publish excellent technical content and still be absent when another writer needs a source. One overlooked gap is retrieval: the article must be findable in the context of the draft.</p>
+                    <h2 id="problem-heading" class="app-h2 max-w-[16ch]">The hard part is being useful at the right moment.</h2>
+                    <p class="mt-5 max-w-[44ch] text-base/7 text-ink-soft">
+                        A SaaS team can publish excellent technical content and still be absent when another writer needs a source. One overlooked gap is retrieval: the article must be findable in the context of the draft.
+                    </p>
                 </div>
-                <div class="divide-y divide-gray-950/10 border-y border-gray-950/10 dark:divide-white/10 dark:border-white/10">
-                    <div class="grid gap-3 py-6 md:grid-cols-[7fr_13fr]">
-                        <h3 class="text-xl font-semibold">The best pages are buried</h3>
-                        <p class="max-w-[58ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">A product comparison, benchmark, migration note, or careful tutorial may sit several clicks deep in your site. A writer researching a related section cannot cite what they never find. Teams often respond by sending the same homepage or handful of campaign URLs, even when a narrower article would serve the reader better.</p>
+                <div class="divide-y divide-rule border-y border-rule">
+                    <div class="py-6">
+                        <h3 class="text-lg font-medium text-ink">The best pages are buried</h3>
+                        <p class="mt-2 max-w-[62ch] text-base/7 text-ink-soft">
+                            A product comparison, benchmark, migration note, or careful tutorial may sit several clicks deep in your site. A writer researching a related section cannot cite what they never find. Teams often respond by sending the same homepage or handful of campaign URLs, even when a narrower article would serve the reader better.
+                        </p>
                     </div>
-                    <div class="grid gap-3 py-6 md:grid-cols-[7fr_13fr]">
-                        <h3 class="text-xl font-semibold">Outreach arrives out of context</h3>
-                        <p class="max-w-[58ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">A cold pitch asks a publisher to imagine a future need. Source retrieval begins after the need already exists: the agent has a topic, question, passage, or draft section to resolve. That timing makes relevance testable before anyone considers a citation.</p>
+                    <div class="py-6">
+                        <h3 class="text-lg font-medium text-ink">Outreach arrives out of context</h3>
+                        <p class="mt-2 max-w-[62ch] text-base/7 text-ink-soft">
+                            A cold pitch asks a publisher to imagine a future need. Source retrieval begins after the need already exists: the agent has a topic, question, passage, or draft section to resolve. That timing makes relevance testable before anyone considers a citation.
+                        </p>
                     </div>
-                    <div class="grid gap-3 py-6 md:grid-cols-[7fr_13fr]">
-                        <h3 class="text-xl font-semibold">Volume can outrun editorial fit</h3>
-                        <p class="max-w-[58ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">A large prospect list can look productive while creating weak matches. For SaaS content, the useful unit is not a sent email or promised link. It is a source that supports the exact claim a reader is trying to understand, on a site where that reference belongs.</p>
+                    <div class="py-6">
+                        <h3 class="text-lg font-medium text-ink">Volume can outrun editorial fit</h3>
+                        <p class="mt-2 max-w-[62ch] text-base/7 text-ink-soft">
+                            A large prospect list can look productive while creating weak matches. For SaaS content, the useful unit is not a sent email or promised link. It is a source that supports the exact claim a reader is trying to understand, on a site where that reference belongs.
+                        </p>
                     </div>
-                    <div class="grid gap-3 py-6 md:grid-cols-[7fr_13fr]">
-                        <h3 class="text-xl font-semibold">Forced exchange creates the wrong incentive</h3>
-                        <p class="max-w-[58ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">If a link must be repaid, balanced with credits, or inserted automatically, the commercial mechanism can outrank the reader’s need. Google’s current <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="https://developers.google.com/search/docs/essentials/spam-policies">spam policies</a> identify excessive exchanges and automated link creation as link-spam examples. CiteGuild does not require either.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <section id="source-readiness" class="scroll-mt-24 py-20 lg:py-24">
-            <div class="mx-auto max-w-7xl px-6 lg:px-8">
-                <h2 class="max-w-[28ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">A source-readiness loop for SaaS link building.</h2>
-                <p class="mt-5 max-w-[66ch] text-lg/8 text-pretty text-gray-600 dark:text-gray-300">Many traditional workflows start with prospecting. CiteGuild starts one step earlier: make your strongest articles ready to be retrieved when a writing agent has a matching editorial need. The loop has five parts.</p>
-                <ol class="mt-12 divide-y divide-gray-950/10 border-y border-gray-950/10 dark:divide-white/10 dark:border-white/10">
-                    <li class="grid gap-4 py-7 md:grid-cols-[3fr_7fr]">
-                        <h3 class="text-2xl font-semibold">1. Publish something source-worthy</h3>
-                        <div class="max-w-[64ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">
-                            <p>A source needs a job. It might define a technical term, document an implementation, compare two approaches, publish original data, or explain a failure with enough detail to prevent it elsewhere. Google’s <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content">people-first content guidance</a> asks whether a page adds original information or analysis and leaves the reader able to achieve a goal. That is a useful editorial test before link building begins.</p>
-                            <p class="mt-3">Publishing original research? Use the <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'blog_post' 'original-research-methods-template' %}#methods-template">publisher research methods template</a> to record your question, selection rules, observations, calculation, and limits beside the finding. Its fictional worked example shows how exclusions and missing observations change what you can report. The worksheet makes your method inspectable; it does not validate a study or guarantee a citation.</p>
-                        </div>
-                    </li>
-                    <li class="grid gap-4 py-7 md:grid-cols-[3fr_7fr]">
-                        <h3 class="text-2xl font-semibold">2. Submit the public sitemap</h3>
-                        <div class="max-w-[64ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">
-                            <p>Add the sitemap for each legitimate SaaS site on your account. CiteGuild indexes eligible public articles and keeps the corpus aligned as sitemaps change. The <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'landing' %}#article-indexing">sitemap-backed article index</a> is deliberately narrower than an open-web crawler: publishers opt in, and private pages stay out.</p>
-                            <p class="mt-3">Submit an XML sitemap or sitemap index, not <code>llms.txt</code>, a Markdown export, or an email archive. CiteGuild discovers article URLs from the sitemap and extracts their public HTML. A file that helps another AI tool read your site is not necessarily an input CiteGuild accepts.</p>
-                            <h4 id="missing-from-sitemap"
-                                class="mt-7 scroll-mt-24 text-lg font-semibold text-gray-950 dark:text-white">Why is an article missing from CiteGuild?</h4>
-                            <p class="mt-3">Start with one article, not the whole site. A public page that opens in your browser may still be missing from the submitted sitemap. If it is listed, check whether CiteGuild processed it before troubleshooting a search.</p>
-                            <ol class="mt-4 list-decimal space-y-3 pl-6">
-                                <li><strong>Not listed in the sitemap:</strong> Open the XML sitemap you submitted. If it lists other sitemap files, follow the relevant child files and look for the final public article URL, not an old address that redirects. For example, if <code>/blog/retry-results</code> redirects to <code>/research/retry-results</code>, look for the full public URL with the new path. If it's absent, check your CMS's sitemap settings. <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="https://developer.yoast.com/features/xml-sitemaps/functional-specification/">Yoast's sitemap rules</a> exclude posts set to <code>noindex</code> or with a manually set canonical that differs from the default. <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="https://ghost.org/help/post-settings/">Ghost excludes posts with a custom canonical</a>. Do not remove a correct canonical or intentional <code>noindex</code> just to add an entry.</li>
-                                <li><strong>Listed, but not indexed in CiteGuild:</strong> Open the article while signed out and check that its main text is readable as public HTML. <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="https://ghost.org/help/public-previews/">Ghost's public preview</a> can show a teaser without exposing the full article. Leave protected content private. From the CiteGuild dashboard, open your site and select <strong>Pages</strong>. Look for the canonical URL across the list, which may span multiple pages. No matching row? Check the latest sync; recheck Pages when it finishes or investigate the error it reports. A row marked Discovered is not searchable yet. If it is Inactive, read the explanation beside it. "No longer in the active sitemap inventory" means the URL dropped out of the sitemap; see <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="#removed-from-sitemap">when a page leaves your sitemap</a> for how long you have to restore it.</li>
-                                <li><strong>Marked Active in Pages, but missing from search:</strong> Use the <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'blog_post' 'find-sources-ai-writing' %}#search-with-an-agent">first source-search walkthrough</a> with a question the article directly answers. Check that the request isn't excluding your domain. A miss on one query does not prove an indexing failure or tell you whether Google has indexed the article.</li>
-                            </ol>
-                            <h4 id="removed-from-sitemap"
-                                class="mt-7 scroll-mt-24 text-lg font-semibold text-gray-950 dark:text-white">When a page leaves your sitemap</h4>
-                            <p class="mt-3">CiteGuild treats your submitted sitemap as the list of pages you want in the network. When a URL disappears from it, CiteGuild removes the page in stages. That way, one incomplete sitemap response cannot wipe out a site, and an accidental removal can still be undone.</p>
-                            <ol class="mt-4 list-decimal space-y-3 pl-6">
-                                <li><strong>Missing from one sitemap check:</strong> Nothing changes yet. The page stays searchable.</li>
-                                <li><strong>Missing from two consecutive checks:</strong> The page becomes Inactive in Pages with the note "no longer in the active sitemap inventory." It leaves source search, and its incoming and outgoing links stop counting as active detected citations. Sitemap checks run approximately daily, so expect this within a few days of the removal, not on a fixed schedule.</li>
-                                <li><strong>Back in the sitemap within 30 days:</strong> The next completed sync finds it, and CiteGuild fetches the page again under the same record. Check Pages after that sync rather than assuming it is searchable.</li>
-                                <li><strong>Still missing after 30 days:</strong> If a completed sitemap check from the previous 72 hours confirms that the URL is still absent, CiteGuild permanently deletes the page, its search entry, stored crawl data, and its detected-link records. If you add the URL back later, it is processed as a newly discovered page, and the deleted link history does not return. This rule applies only to sitemap removals. Pages that are Inactive because they returned a 404 or asked not to be indexed are not deleted by it.</li>
-                            </ol>
-                            <p class="mt-4">Planning a redesign, a CMS migration, or new URLs? CiteGuild identifies a page by its canonical URL, so an article at a new address is processed as a new page. The old address then goes through the stages above unless the sitemap still lists it. Publish the new sitemap when you switch, then review Pages after the next two syncs. If an entire section went missing, fix the sitemap within the 30 days.</p>
-                            <p class="mt-4 text-sm/6">Removal stages checked December 17, 2026 against CiteGuild’s <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="https://github.com/LVTD-LLC/citeguild/blob/ef2f17348b1d890c0ff353db0466699657d5feb8/apps/core/article_ingestion.py">sitemap reconciliation</a> and <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="https://github.com/LVTD-LLC/citeguild/blob/ef2f17348b1d890c0ff353db0466699657d5feb8/apps/core/article_retention.py">retention cleanup</a>. Google handles sitemap changes separately, and removing a URL from the sitemap you submit to CiteGuild does not remove it from Google.</p>
-                            <h4 id="update-published-articles"
-                                class="mt-7 scroll-mt-24 text-lg font-semibold text-gray-950 dark:text-white">After updating an article indexed by CiteGuild</h4>
-                            <p class="mt-3">Keep revised evidence useful to the next writer. Updating your website does not instantly update CiteGuild’s search index, and CiteGuild indexing is separate from Google indexing.</p>
-                            <ol class="mt-4 list-decimal space-y-3 pl-6">
-                                <li><strong>Publish the corrected evidence.</strong> Keep the method, result, and limitations readable at the public article URL. If the URL changes, check the new canonical and the sitemap entry rather than leaving only the old address. A changed URL is <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="#removed-from-sitemap">processed as a new page</a>.</li>
-                                <li><strong>Check the sitemap’s change date.</strong> If your sitemap includes <code>lastmod</code>, make it reflect the article’s real content update. Do not stamp every URL with today’s date on each build. CiteGuild’s approximately daily reconciliation uses changed, valid <code>lastmod</code> values to choose which existing articles to fetch again; unchanged or missing dates can leave them for a later periodic refresh.</li>
-                                <li><strong>Check processing, not just discovery.</strong> Review the site’s latest sync on the dashboard and its Pages view. A found-page count does not prove the revised article text is searchable. Processing or service failures can delay retrieval.</li>
-                                <li><strong>Review the source again.</strong> After CiteGuild processes the update, try a question the revised article actually answers. Open the original and check the new passage before citing it. An indexed article may not appear for every query, and a search result is not proof that an older draft’s claim is still supported.</li>
-                            </ol>
-                            <p class="mt-4 text-sm/6">Refresh behavior checked November 7, 2026 against <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="https://github.com/LVTD-LLC/citeguild/blob/3423fa43a8986172ec70c203ea8d07fdf045953c/apps/core/crawl_jobs.py">CiteGuild’s reconciliation implementation</a>. This describes the normal workflow, not a guaranteed refresh deadline. Google’s separate <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap#lastmod">sitemap guidance</a> also calls for accurate modification dates; submitting to Google does not refresh CiteGuild.</p>
-                        </div>
-                    </li>
-                    <li class="grid gap-4 py-7 md:grid-cols-[3fr_7fr]">
-                        <h3 class="text-2xl font-semibold">3. Retrieve against the draft</h3>
-                        <p class="max-w-[64ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">A writing agent searches with the topic, question, passage, or section it is working on. CiteGuild returns active member articles ranked by relevance through the same <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'landing' %}#agent-retrieval">MCP, CLI, and API retrieval contract</a>. The result includes enough context for the caller to judge whether opening the source is worthwhile.</p>
-                    </li>
-                    <li class="grid gap-4 py-7 md:grid-cols-[3fr_7fr]">
-                        <h3 class="text-2xl font-semibold">4. Keep the editorial decision outside CiteGuild</h3>
-                        <p class="max-w-[64ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">The agent evaluates accuracy, topical fit, originality, and reader value. It can use a source, reject it, or keep researching. CiteGuild never inserts a link automatically, chooses anchor text, or publishes the draft. This relevance gate is the difference between source discovery and a placement system.</p>
-                    </li>
-                    <li class="grid gap-4 py-7 md:grid-cols-[3fr_7fr]">
-                        <h3 class="text-2xl font-semibold">5. Observe what was actually published</h3>
-                        <p class="max-w-[64ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">When CiteGuild later crawls member pages, it can record <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'landing' %}#citation-observation">detected member-to-member citations</a>. Observation is not attribution: the record shows that a link exists, not that CiteGuild caused it. That distinction keeps reporting factual.</p>
-                    </li>
-                </ol>
-            </div>
-        </section>
-        <section class="bg-gray-50 py-20 dark:bg-gray-900/40 lg:py-24">
-            <div class="mx-auto max-w-7xl px-6 lg:px-8">
-                <h2 class="max-w-[26ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">What CiteGuild changes—and what stays yours.</h2>
-                <div class="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2">
-                    <div>
-                        <h3 class="text-2xl font-semibold">Your eligible article library becomes queryable</h3>
-                        <p class="mt-4 max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">You do not have to pick one campaign URL for every pitch. Eligible articles from unlimited sitemap-backed sites can participate, so the retrieval layer can surface the page that best fits the draft rather than the page your team happens to be promoting that week.</p>
-                    </div>
-                    <div>
-                        <h3 class="text-2xl font-semibold">The agent searches when context exists</h3>
-                        <p class="mt-4 max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">A query can carry the wording and surrounding subject of the draft. That does not make every match good, but it gives the agent a concrete basis for reviewing the source instead of matching only on domain metrics or a broad category label.</p>
-                    </div>
-                    <div>
-                        <h3 class="text-2xl font-semibold">You keep publishing control</h3>
-                        <p class="mt-4 max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">CiteGuild is not a site editor, guest-post marketplace, or outreach inbox. Your team decides what to publish. The other publisher or its agent decides what to cite. If money or another commercial arrangement is involved elsewhere, Google documents when publishers should <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links">qualify outbound links</a>.</p>
-                    </div>
-                    <div>
-                        <h3 class="text-2xl font-semibold">The membership stays simple</h3>
-                        <p class="mt-4 max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">CiteGuild has one <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'pricing' %}">free, invitation-only membership</a> for unlimited legitimate sites. No payment is required. Ask an existing member for an invitation.</p>
+                    <div class="py-6">
+                        <h3 class="text-lg font-medium text-ink">Forced exchange creates the wrong incentive</h3>
+                        <p class="mt-2 max-w-[62ch] text-base/7 text-ink-soft">
+                            If a link must be repaid, balanced with credits, or inserted automatically, the commercial mechanism can outrank the reader’s need. Google’s current <a class="app-link"
+    href="https://developers.google.com/search/docs/essentials/spam-policies">spam policies</a> identify excessive exchanges and automated link creation as link-spam examples. CiteGuild does not require either.
+                        </p>
                     </div>
                 </div>
             </div>
         </section>
-        <section class="py-20 lg:py-24">
-            <div class="mx-auto max-w-7xl px-6 lg:px-8">
-                <h2 class="max-w-[27ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Where this fits in a SaaS link-building program.</h2>
-                <div class="mt-10 max-w-[70ch] space-y-5 text-base/7 text-pretty text-gray-600 dark:text-gray-300">
-                    <p>CiteGuild handles source discoverability for opted-in articles. It does not replace the work of making those articles worth citing. A complete program can still include product-led research, documentation, partner education, digital PR, journalist requests, and direct relationship building.</p>
-                    <p>Use CiteGuild when you already publish useful material and want writing agents to find it during research. Use direct outreach when you have a specific person, story, or partnership in mind. Use a source-request platform when a journalist or writer is actively collecting expert responses; our <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'blog_post' slug='haro-alternatives' %}">current HARO alternatives guide</a> compares that separate workflow.</p>
-                    <p>The boundary matters. A relevant source can earn an editorial citation, but no retrieval system can promise that outcome. The article still has to support the claim, the publisher still has to trust it, and the finished piece still has to serve its reader.</p>
+        {# The source-readiness loop #}
+        <section id="source-readiness"
+                 class="app-frame scroll-mt-20"
+                 aria-labelledby="source-readiness-heading">
+            <div class="app-band app-gutter pt-20 pb-12 lg:pt-28">
+                <h2 id="source-readiness-heading" class="app-h2 max-w-[20ch]">A source-readiness loop for SaaS link building.</h2>
+                <p class="app-lede mt-5 max-w-[62ch]">
+                    Many traditional workflows start with prospecting. CiteGuild starts one step earlier: make your strongest articles ready to be retrieved when a writing agent has a matching editorial need. The loop has five parts.
+                </p>
+            </div>
+            <ol role="list">
+                <li class="app-band app-gutter grid gap-4 py-10 lg:grid-cols-[5fr_7fr] lg:gap-12">
+                    <h3 class="app-h3 max-w-[18ch]">1. Publish something source-worthy</h3>
+                    <div class="max-w-[66ch] space-y-4 text-base/7 text-ink-soft">
+                        <p>
+                            A source needs a job. It might define a technical term, document an implementation, compare two approaches, publish original data, or explain a failure with enough detail to prevent it elsewhere. Google’s <a class="app-link"
+    href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content">people-first content guidance</a> asks whether a page adds original information or analysis and leaves the reader able to achieve a goal. That is a useful editorial test before link building begins.
+                        </p>
+                        <p>
+                            Publishing original research? Use the <a class="app-link"
+    href="{% url 'blog_post' 'original-research-methods-template' %}#methods-template">publisher research methods template</a> to record your question, selection rules, observations, calculation, and limits beside the finding. Its fictional worked example shows how exclusions and missing observations change what you can report. The worksheet makes your method inspectable; it does not validate a study or guarantee a citation.
+                        </p>
+                    </div>
+                </li>
+                <li class="app-band app-gutter grid gap-4 py-10 lg:grid-cols-[5fr_7fr] lg:gap-12">
+                    <h3 class="app-h3 max-w-[18ch]">2. Submit the public sitemap</h3>
+                    <div class="max-w-[66ch] text-base/7 text-ink-soft">
+                        <p>
+                            Add the sitemap for each legitimate SaaS site on your account. CiteGuild indexes eligible public articles and keeps the corpus aligned as sitemaps change. The <a class="app-link" href="{% url 'landing' %}#article-indexing">sitemap-backed article index</a> is deliberately narrower than an open-web crawler: publishers opt in, and private pages stay out.
+                        </p>
+                        <p class="mt-4">
+                            Submit an XML sitemap or sitemap index, not <code class="rounded-md bg-sunk px-1.5 py-0.5 font-mono text-[0.85em] text-ink">llms.txt</code>, a Markdown export, or an email archive. CiteGuild discovers article URLs from the sitemap and extracts their public HTML. A file that helps another AI tool read your site is not necessarily an input CiteGuild accepts.
+                        </p>
+                        <h4 id="missing-from-sitemap"
+                            class="mt-10 scroll-mt-24 border-t border-rule pt-8 text-lg font-medium text-ink">
+                            Why is an article missing from CiteGuild?
+                        </h4>
+                        <p class="mt-3">
+                            Start with one article, not the whole site. A public page that opens in your browser may still be missing from the submitted sitemap. If it is listed, check whether CiteGuild processed it before troubleshooting a search.
+                        </p>
+                        <ol class="mt-4 list-decimal space-y-3 pl-6 marker:font-mono marker:text-sm marker:text-mute">
+                            <li>
+                                <strong class="font-medium text-ink">Not listed in the sitemap:</strong> Open the XML sitemap you submitted. If it lists other sitemap files, follow the relevant child files and look for the final public article URL, not an old address that redirects. For example, if <code class="rounded-md bg-sunk px-1.5 py-0.5 font-mono text-[0.85em] text-ink">/blog/retry-results</code> redirects to <code class="rounded-md bg-sunk px-1.5 py-0.5 font-mono text-[0.85em] text-ink">/research/retry-results</code>, look for the full public URL with the new path. If it's absent, check your CMS's sitemap settings. <a class="app-link"
+    href="https://developer.yoast.com/features/xml-sitemaps/functional-specification/">Yoast's sitemap rules</a> exclude posts set to <code class="rounded-md bg-sunk px-1.5 py-0.5 font-mono text-[0.85em] text-ink">noindex</code> or with a manually set canonical that differs from the default. <a class="app-link" href="https://ghost.org/help/post-settings/">Ghost excludes posts with a custom canonical</a>. Do not remove a correct canonical or intentional <code class="rounded-md bg-sunk px-1.5 py-0.5 font-mono text-[0.85em] text-ink">noindex</code> just to add an entry.
+                            </li>
+                            <li>
+                                <strong class="font-medium text-ink">Listed, but not indexed in CiteGuild:</strong> Open the article while signed out and check that its main text is readable as public HTML. <a class="app-link" href="https://ghost.org/help/public-previews/">Ghost's public preview</a> can show a teaser without exposing the full article. Leave protected content private. From the CiteGuild dashboard, open your site and select <strong class="font-medium text-ink">Pages</strong>. Look for the canonical URL across the list, which may span multiple pages. No matching row? Check the latest sync; recheck Pages when it finishes or investigate the error it reports. A row marked Discovered is not searchable yet. If it is Inactive, read the explanation beside it. "No longer in the active sitemap inventory" means the URL dropped out of the sitemap; see <a class="app-link" href="#removed-from-sitemap">when a page leaves your sitemap</a> for how long you have to restore it.
+                            </li>
+                            <li>
+                                <strong class="font-medium text-ink">Marked Active in Pages, but missing from search:</strong> Use the <a class="app-link"
+    href="{% url 'blog_post' 'find-sources-ai-writing' %}#search-with-an-agent">first source-search walkthrough</a> with a question the article directly answers. Check that the request isn't excluding your domain. A miss on one query does not prove an indexing failure or tell you whether Google has indexed the article.
+                            </li>
+                        </ol>
+                        <h4 id="removed-from-sitemap"
+                            class="mt-10 scroll-mt-24 border-t border-rule pt-8 text-lg font-medium text-ink">
+                            When a page leaves your sitemap
+                        </h4>
+                        <p class="mt-3">
+                            CiteGuild treats your submitted sitemap as the list of pages you want in the network. When a URL disappears from it, CiteGuild removes the page in stages. That way, one incomplete sitemap response cannot wipe out a site, and an accidental removal can still be undone.
+                        </p>
+                        <ol class="mt-4 list-decimal space-y-3 pl-6 marker:font-mono marker:text-sm marker:text-mute">
+                            <li>
+                                <strong class="font-medium text-ink">Missing from one sitemap check:</strong> Nothing changes yet. The page stays searchable.
+                            </li>
+                            <li>
+                                <strong class="font-medium text-ink">Missing from two consecutive checks:</strong> The page becomes Inactive in Pages with the note "no longer in the active sitemap inventory." It leaves source search, and its incoming and outgoing links stop counting as active detected citations. Sitemap checks run approximately daily, so expect this within a few days of the removal, not on a fixed schedule.
+                            </li>
+                            <li>
+                                <strong class="font-medium text-ink">Back in the sitemap within 30 days:</strong> The next completed sync finds it, and CiteGuild fetches the page again under the same record. Check Pages after that sync rather than assuming it is searchable.
+                            </li>
+                            <li>
+                                <strong class="font-medium text-ink">Still missing after 30 days:</strong> If a completed sitemap check from the previous 72 hours confirms that the URL is still absent, CiteGuild permanently deletes the page, its search entry, stored crawl data, and its detected-link records. If you add the URL back later, it is processed as a newly discovered page, and the deleted link history does not return. This rule applies only to sitemap removals. Pages that are Inactive because they returned a 404 or asked not to be indexed are not deleted by it.
+                            </li>
+                        </ol>
+                        <p class="mt-4">
+                            Planning a redesign, a CMS migration, or new URLs? CiteGuild identifies a page by its canonical URL, so an article at a new address is processed as a new page. The old address then goes through the stages above unless the sitemap still lists it. Publish the new sitemap when you switch, then review Pages after the next two syncs. If an entire section went missing, fix the sitemap within the 30 days.
+                        </p>
+                        <p class="mt-4 text-sm/6 text-mute">
+                            Removal stages checked December 17, 2026 against CiteGuild’s <a class="app-link"
+    href="https://github.com/LVTD-LLC/citeguild/blob/ef2f17348b1d890c0ff353db0466699657d5feb8/apps/core/article_ingestion.py">sitemap reconciliation</a> and <a class="app-link"
+    href="https://github.com/LVTD-LLC/citeguild/blob/ef2f17348b1d890c0ff353db0466699657d5feb8/apps/core/article_retention.py">retention cleanup</a>. Google handles sitemap changes separately, and removing a URL from the sitemap you submit to CiteGuild does not remove it from Google.
+                        </p>
+                        <h4 id="update-published-articles"
+                            class="mt-10 scroll-mt-24 border-t border-rule pt-8 text-lg font-medium text-ink">
+                            After updating an article indexed by CiteGuild
+                        </h4>
+                        <p class="mt-3">
+                            Keep revised evidence useful to the next writer. Updating your website does not instantly update CiteGuild’s search index, and CiteGuild indexing is separate from Google indexing.
+                        </p>
+                        <ol class="mt-4 list-decimal space-y-3 pl-6 marker:font-mono marker:text-sm marker:text-mute">
+                            <li>
+                                <strong class="font-medium text-ink">Publish the corrected evidence.</strong> Keep the method, result, and limitations readable at the public article URL. If the URL changes, check the new canonical and the sitemap entry rather than leaving only the old address. A changed URL is <a class="app-link" href="#removed-from-sitemap">processed as a new page</a>.
+                            </li>
+                            <li>
+                                <strong class="font-medium text-ink">Check the sitemap’s change date.</strong> If your sitemap includes <code class="rounded-md bg-sunk px-1.5 py-0.5 font-mono text-[0.85em] text-ink">lastmod</code>, make it reflect the article’s real content update. Do not stamp every URL with today’s date on each build. CiteGuild’s approximately daily reconciliation uses changed, valid <code class="rounded-md bg-sunk px-1.5 py-0.5 font-mono text-[0.85em] text-ink">lastmod</code> values to choose which existing articles to fetch again; unchanged or missing dates can leave them for a later periodic refresh.
+                            </li>
+                            <li>
+                                <strong class="font-medium text-ink">Check processing, not just discovery.</strong> Review the site’s latest sync on the dashboard and its Pages view. A found-page count does not prove the revised article text is searchable. Processing or service failures can delay retrieval.
+                            </li>
+                            <li>
+                                <strong class="font-medium text-ink">Review the source again.</strong> After CiteGuild processes the update, try a question the revised article actually answers. Open the original and check the new passage before citing it. An indexed article may not appear for every query, and a search result is not proof that an older draft’s claim is still supported.
+                            </li>
+                        </ol>
+                        <p class="mt-4 text-sm/6 text-mute">
+                            Refresh behavior checked November 7, 2026 against <a class="app-link"
+    href="https://github.com/LVTD-LLC/citeguild/blob/3423fa43a8986172ec70c203ea8d07fdf045953c/apps/core/crawl_jobs.py">CiteGuild’s reconciliation implementation</a>. This describes the normal workflow, not a guaranteed refresh deadline. Google’s separate <a class="app-link"
+    href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap#lastmod">sitemap guidance</a> also calls for accurate modification dates; submitting to Google does not refresh CiteGuild.
+                        </p>
+                    </div>
+                </li>
+                <li class="app-band app-gutter grid gap-4 py-10 lg:grid-cols-[5fr_7fr] lg:gap-12">
+                    <h3 class="app-h3 max-w-[18ch]">3. Retrieve against the draft</h3>
+                    <p class="max-w-[66ch] text-base/7 text-ink-soft">
+                        A writing agent searches with the topic, question, passage, or section it is working on. CiteGuild returns active member articles ranked by relevance through the same <a class="app-link" href="{% url 'landing' %}#agent-retrieval">MCP, CLI, and API retrieval contract</a>. The result includes enough context for the caller to judge whether opening the source is worthwhile.
+                    </p>
+                </li>
+                <li class="app-band app-gutter grid gap-4 py-10 lg:grid-cols-[5fr_7fr] lg:gap-12">
+                    <h3 class="app-h3 max-w-[18ch]">4. Keep the editorial decision outside CiteGuild</h3>
+                    <p class="max-w-[66ch] text-base/7 text-ink-soft">
+                        The agent evaluates accuracy, topical fit, originality, and reader value. It can use a source, reject it, or keep researching. CiteGuild never inserts a link automatically, chooses anchor text, or publishes the draft. This relevance gate is the difference between source discovery and a placement system.
+                    </p>
+                </li>
+                <li class="app-band app-gutter grid gap-4 py-10 lg:grid-cols-[5fr_7fr] lg:gap-12">
+                    <h3 class="app-h3 max-w-[18ch]">5. Observe what was actually published</h3>
+                    <p class="max-w-[66ch] text-base/7 text-ink-soft">
+                        When CiteGuild later crawls member pages, it can record <a class="app-link" href="{% url 'landing' %}#citation-observation">detected member-to-member citations</a>. Observation is not attribution: the record shows that a link exists, not that CiteGuild caused it. That distinction keeps reporting factual.
+                    </p>
+                </li>
+            </ol>
+        </section>
+        {# What changes #}
+        <section class="app-frame" aria-labelledby="changes-heading">
+            <div class="app-band app-gutter pt-20 pb-12 lg:pt-28">
+                <h2 id="changes-heading" class="app-h2 max-w-[20ch]">What CiteGuild changes—and what stays yours.</h2>
+            </div>
+            <div class="app-band grid md:grid-cols-2">
+                <div class="app-gutter border-rule py-10 md:border-r">
+                    <h3 class="app-h3">Your eligible article library becomes queryable</h3>
+                    <p class="mt-3 max-w-[56ch] text-base/7 text-ink-soft">
+                        You do not have to pick one campaign URL for every pitch. Eligible articles from unlimited sitemap-backed sites can participate, so the retrieval layer can surface the page that best fits the draft rather than the page your team happens to be promoting that week.
+                    </p>
+                </div>
+                <div class="app-gutter border-t border-rule py-10 md:border-t-0">
+                    <h3 class="app-h3">The agent searches when context exists</h3>
+                    <p class="mt-3 max-w-[56ch] text-base/7 text-ink-soft">
+                        A query can carry the wording and surrounding subject of the draft. That does not make every match good, but it gives the agent a concrete basis for reviewing the source instead of matching only on domain metrics or a broad category label.
+                    </p>
+                </div>
+                <div class="app-gutter border-t border-rule py-10 md:border-r">
+                    <h3 class="app-h3">You keep publishing control</h3>
+                    <p class="mt-3 max-w-[56ch] text-base/7 text-ink-soft">
+                        CiteGuild is not a site editor, guest-post marketplace, or outreach inbox. Your team decides what to publish. The other publisher or its agent decides what to cite. If money or another commercial arrangement is involved elsewhere, Google documents when publishers should <a class="app-link"
+    href="https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links">qualify outbound links</a>.
+                    </p>
+                </div>
+                <div class="app-gutter border-t border-rule py-10">
+                    <h3 class="app-h3">The membership stays simple</h3>
+                    <p class="mt-3 max-w-[56ch] text-base/7 text-ink-soft">
+                        CiteGuild has one <a class="app-link" href="{% url 'pricing' %}">free, invitation-only membership</a> for unlimited legitimate sites. No payment is required. Ask an existing member for an invitation.
+                    </p>
                 </div>
             </div>
         </section>
-        <section class="bg-gray-50 py-20 dark:bg-gray-900/40 lg:py-24">
-            <div class="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[9fr_11fr] lg:px-8">
-                <div>
-                    <h2 class="max-w-[22ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">What retrieval looks like inside a draft.</h2>
-                    <p class="mt-5 max-w-[50ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">The query should carry the editorial problem, not a request for any available backlink. A useful agent prompt might ask for evidence, an implementation detail, or a source that challenges the draft.</p>
-                </div>
-                <div class="border-y border-gray-950/10 py-7 dark:border-white/10">
-                    <p class="font-mono text-sm/6 text-gray-500 dark:text-gray-400">Example search context</p>
-                    <p class="mt-4 text-lg/8 text-pretty text-gray-900 dark:text-gray-100">“I’m explaining retries for outgoing Stripe API v1 requests. Find a technical source that distinguishes a replayed response from a new operation, including the limits of idempotency keys. Exclude our own domain.”</p>
-                    <p class="mt-6 text-base/7 text-pretty text-gray-600 dark:text-gray-300">CiteGuild may return a member article that matches the topic. The agent still opens it, checks the example, verifies that the source supports the sentence, and decides whether to cite it. If the result is vague, stale, promotional, or off-topic, the correct action is to reject it.</p>
+        {# Where it fits #}
+        <section class="app-frame" aria-labelledby="fit-heading">
+            <div class="app-band app-gutter grid gap-10 py-20 lg:grid-cols-[5fr_7fr] lg:py-28">
+                <h2 id="fit-heading" class="app-h2 max-w-[16ch]">Where this fits in a SaaS link-building program.</h2>
+                <div class="max-w-[66ch] space-y-5 text-base/7 text-ink-soft">
+                    <p>
+                        CiteGuild handles source discoverability for opted-in articles. It does not replace the work of making those articles worth citing. A complete program can still include product-led research, documentation, partner education, digital PR, journalist requests, and direct relationship building.
+                    </p>
+                    <p>
+                        Use CiteGuild when you already publish useful material and want writing agents to find it during research. Use direct outreach when you have a specific person, story, or partnership in mind. Use a source-request platform when a journalist or writer is actively collecting expert responses; our <a class="app-link"
+    href="{% url 'blog_post' slug='haro-alternatives' %}">current HARO alternatives guide</a> compares that separate workflow.
+                    </p>
+                    <p>
+                        The boundary matters. A relevant source can earn an editorial citation, but no retrieval system can promise that outcome. The article still has to support the claim, the publisher still has to trust it, and the finished piece still has to serve its reader.
+                    </p>
                 </div>
             </div>
         </section>
+        {# Retrieval inside a draft: the prompt is shown as the request it is. #}
+        <section class="app-frame" aria-labelledby="retrieval-heading">
+            <div class="app-band grid lg:grid-cols-[5fr_7fr]">
+                <div class="app-gutter py-12 lg:py-20">
+                    <h2 id="retrieval-heading" class="app-h2 max-w-[14ch]">What retrieval looks like inside a draft.</h2>
+                    <p class="mt-5 max-w-[46ch] text-base/7 text-ink-soft">
+                        The query should carry the editorial problem, not a request for any available backlink. A useful agent prompt might ask for evidence, an implementation detail, or a source that challenges the draft.
+                    </p>
+                </div>
+                <div class="bg-code px-5 py-12 text-on-code sm:px-8 lg:px-12 lg:py-20">
+                    <p class="font-mono text-xs tracking-wide text-code-mute">Example search context</p>
+                    <p class="mt-5 max-w-[52ch] font-serif text-2xl/9">
+                        “I’m explaining retries for outgoing Stripe API v1 requests. Find a technical source that distinguishes a replayed response from a new operation, including the limits of idempotency keys. Exclude our own domain.”
+                    </p>
+                    <p class="mt-8 max-w-[60ch] border-t border-white/10 pt-6 text-base/7 text-code-mute">
+                        CiteGuild may return a member article that matches the topic. The agent still opens it, checks the example, verifies that the source supports the sentence, and decides whether to cite it. If the result is vague, stale, promotional, or off-topic, the correct action is to reject it.
+                    </p>
+                </div>
+            </div>
+        </section>
+        {# Worked example #}
         <section id="worked-example"
-                 class="scroll-mt-24 border-y border-gray-950/10 py-20 dark:border-white/10 lg:py-24">
-            <div class="mx-auto max-w-7xl px-6 lg:px-8">
-                <h2 class="max-w-[28ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Worked example: turn a broad claim into a useful source.</h2>
-                <p class="mt-5 max-w-[66ch] text-lg/8 text-pretty text-gray-600 dark:text-gray-300">A source-worthy SaaS article gives another writer a claim they can check, the evidence behind it, and the conditions where it stops applying. Here is an editorial example using Stripe’s published API documentation—not a CiteGuild benchmark, a tested integration, or a claim that Stripe belongs to the network.</p>
-                <figure class="mt-8 max-w-lg text-gray-700 dark:text-gray-200">
+                 class="app-frame scroll-mt-20"
+                 aria-labelledby="worked-example-heading">
+            <div class="app-band app-gutter grid gap-10 pt-20 pb-12 lg:grid-cols-[7fr_5fr] lg:items-end lg:pt-28">
+                <div>
+                    <h2 id="worked-example-heading" class="app-h2 max-w-[20ch]">Worked example: turn a broad claim into a useful source.</h2>
+                    <p class="app-lede mt-5 max-w-[60ch]">
+                        A source-worthy SaaS article gives another writer a claim they can check, the evidence behind it, and the conditions where it stops applying. Here is an editorial example using Stripe’s published API documentation—not a CiteGuild benchmark, a tested integration, or a claim that Stripe belongs to the network.
+                    </p>
+                </div>
+                <figure class="max-w-md text-ink">
                     <svg viewBox="0 0 480 88"
                          role="img"
                          aria-labelledby="saas-readiness-title saas-readiness-desc"
                          class="h-auto w-full">
                         <title id="saas-readiness-title">Three parts of a checkable source</title>
                         <desc id="saas-readiness-desc">A bounded claim connects to supporting evidence and explicit limits. All three belong together in the article.</desc>
-                        <g fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="2" y="12" width="132" height="60" rx="10" />
+                        <g fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="2" y="12" width="132" height="60" rx="8" />
                         <path d="M140 42h24m-7-6 7 6-7 6" />
-                        <rect x="174" y="12" width="132" height="60" rx="10" />
+                        <rect x="174" y="12" width="132" height="60" rx="8" />
                         <path d="M312 42h24m-7-6 7 6-7 6" />
-                        <rect x="346" y="12" width="132" height="60" rx="10" />
+                        <rect x="346" y="12" width="132" height="60" rx="8" />
                         </g>
-                        <g fill="currentColor" text-anchor="middle" font-size="24">
-                        <text x="68" y="50">Claim</text>
-                        <text x="240" y="50">Evidence</text>
-                        <text x="412" y="50">Limits</text>
+                        <g fill="currentColor" text-anchor="middle" font-size="22" font-family="Instrument Serif, Georgia, serif">
+                        <text x="68" y="49">Claim</text>
+                        <text x="240" y="49">Evidence</text>
+                        <text x="412" y="49">Limits</text>
                         </g>
                     </svg>
-                    <figcaption class="mt-2 text-sm/6 text-gray-600 dark:text-gray-300">Keep the boundary beside the claim, not hidden in a footnote.</figcaption>
+                    <figcaption class="app-meta mt-3">Keep the boundary beside the claim, not hidden in a footnote.</figcaption>
                 </figure>
-                <div class="mt-10 max-w-4xl space-y-8 text-base/7 text-gray-600 dark:text-gray-300">
-                    <div>
-                        <h3 class="text-2xl font-semibold text-gray-950 dark:text-gray-100">Start with the sentence that cannot be checked.</h3>
-                        <p class="mt-3">“Idempotency makes retries safe” leaves the writer guessing: which API, which request, and safe from what? A generic definition is not enough to support a claim about a particular implementation.</p>
+            </div>
+            <div>
+                <div class="app-band app-gutter grid gap-4 py-10 lg:grid-cols-[5fr_7fr] lg:gap-12">
+                    <h3 class="app-h3 max-w-[20ch]">Start with the sentence that cannot be checked.</h3>
+                    <div class="max-w-[66ch] space-y-4 text-base/7 text-ink-soft">
+                        <p>
+                            “Idempotency makes retries safe” leaves the writer guessing: which API, which request, and safe from what? A generic definition is not enough to support a claim about a particular implementation.
+                        </p>
                     </div>
-                    <div>
-                        <h3 class="text-2xl font-semibold text-gray-950 dark:text-gray-100">Replace it with a bounded claim.</h3>
-                        <p class="mt-3">For Stripe API v1 POST requests, retrying an executed request with the same idempotency key returns the saved status and body, including a saved 500 error. That statement depends on matching parameters and the key still being retained. Stripe’s <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="https://docs.stripe.com/api/idempotent_requests">idempotent-request documentation</a>, checked October 13, 2026, is the primary source—not an uncited reliability claim.</p>
-                        <p class="mt-3">Keep its limits alongside the statement: changing parameters causes an error; keys may be removed once at least 24 hours old; validation failures and concurrent-request conflicts do not save a result before execution begins. The same page distinguishes API v2 behavior. None of this establishes how an incoming webhook handler deduplicates events.</p>
+                </div>
+                <div class="app-band app-gutter grid gap-4 py-10 lg:grid-cols-[5fr_7fr] lg:gap-12">
+                    <h3 class="app-h3 max-w-[20ch]">Replace it with a bounded claim.</h3>
+                    <div class="max-w-[66ch] space-y-4 text-base/7 text-ink-soft">
+                        <p>
+                            For Stripe API v1 POST requests, retrying an executed request with the same idempotency key returns the saved status and body, including a saved 500 error. That statement depends on matching parameters and the key still being retained. Stripe’s <a class="app-link"
+    href="https://docs.stripe.com/api/idempotent_requests">idempotent-request documentation</a>, checked October 13, 2026, is the primary source—not an uncited reliability claim.
+                        </p>
+                        <p>
+                            Keep its limits alongside the statement: changing parameters causes an error; keys may be removed once at least 24 hours old; validation failures and concurrent-request conflicts do not save a result before execution begins. The same page distinguishes API v2 behavior. None of this establishes how an incoming webhook handler deduplicates events.
+                        </p>
                     </div>
-                    <div>
-                        <h3 class="text-2xl font-semibold text-gray-950 dark:text-gray-100">Show what your article would add.</h3>
-                        <p class="mt-3">Repeating the documentation gives a writer little reason to cite your SaaS site instead. Add a worked implementation or a reproducible test of one narrow question. A proposed test could submit identical parameters twice with one key in an isolated sandbox, then compare the status, response body, and resource identity. Record the endpoint, API version, test date, and setup so someone else can repeat it.</p>
-                        <p class="mt-3">That is a test plan, not a reported result. Publish observations only after running it. Separate what the documentation promises from what you observed, and remove credentials and customer data from any example. A successful retry in one setup would not establish universal reliability or a backlink gain.</p>
+                </div>
+                <div class="app-band app-gutter grid gap-4 py-10 lg:grid-cols-[5fr_7fr] lg:gap-12">
+                    <h3 class="app-h3 max-w-[20ch]">Show what your article would add.</h3>
+                    <div class="max-w-[66ch] space-y-4 text-base/7 text-ink-soft">
+                        <p>
+                            Repeating the documentation gives a writer little reason to cite your SaaS site instead. Add a worked implementation or a reproducible test of one narrow question. A proposed test could submit identical parameters twice with one key in an isolated sandbox, then compare the status, response body, and resource identity. Record the endpoint, API version, test date, and setup so someone else can repeat it.
+                        </p>
+                        <p>
+                            That is a test plan, not a reported result. Publish observations only after running it. Separate what the documentation promises from what you observed, and remove credentials and customer data from any example. A successful retry in one setup would not establish universal reliability or a backlink gain.
+                        </p>
                     </div>
-                    <div>
-                        <h3 class="text-2xl font-semibold text-gray-950 dark:text-gray-100">Give the next writer an honest decision.</h3>
-                        <p class="mt-3">A writer explaining Stripe API v1 response replay can evaluate this narrow evidence. A writer claiming that every payment system prevents duplicate charges cannot use it to support that broader sentence. They should narrow the claim, find a different source, or leave it out.</p>
-                        <p class="mt-3">Before submitting your sitemap, check one article: does it name the question, link its primary evidence, explain its own contribution, and state its limits? If not, improve that article first. When an agent retrieves it, use the <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'blog_post' 'find-sources-ai-writing' %}">claim-level source-selection checklist</a> to decide whether it actually helps the draft. Searchability is an opportunity for evaluation, not a promise of a citation.</p>
+                </div>
+                <div class="app-band app-gutter grid gap-4 py-10 lg:grid-cols-[5fr_7fr] lg:gap-12">
+                    <h3 class="app-h3 max-w-[20ch]">Give the next writer an honest decision.</h3>
+                    <div class="max-w-[66ch] space-y-4 text-base/7 text-ink-soft">
+                        <p>
+                            A writer explaining Stripe API v1 response replay can evaluate this narrow evidence. A writer claiming that every payment system prevents duplicate charges cannot use it to support that broader sentence. They should narrow the claim, find a different source, or leave it out.
+                        </p>
+                        <p>
+                            Before submitting your sitemap, check one article: does it name the question, link its primary evidence, explain its own contribution, and state its limits? If not, improve that article first. When an agent retrieves it, use the <a class="app-link"
+    href="{% url 'blog_post' 'find-sources-ai-writing' %}">claim-level source-selection checklist</a> to decide whether it actually helps the draft. Searchability is an opportunity for evaluation, not a promise of a citation.
+                        </p>
                     </div>
                 </div>
             </div>
         </section>
-        <section class="py-20 lg:py-24">
-            <div class="mx-auto max-w-7xl px-6 lg:px-8">
-                <h2 class="max-w-[28ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Measure source usefulness, not promised link volume.</h2>
-                <p class="mt-5 max-w-[68ch] text-lg/8 text-pretty text-gray-600 dark:text-gray-300">A source network should be judged by whether agents repeatedly find material worth evaluating. Link totals alone miss the quality of the match and can reward the wrong behavior.</p>
-                <div class="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2">
-                    <div>
-                        <h3 class="text-2xl font-semibold">Retrieval signals</h3>
-                        <p class="mt-4 max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">Track active articles, searches per connected account, result selections when that signal exists, and repeat searches over time. These show whether the corpus is available and whether agents see enough potential value to inspect results.</p>
-                    </div>
-                    <div>
-                        <h3 class="text-2xl font-semibold">Published evidence</h3>
-                        <p class="mt-4 max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">Track detected citations, the number of sites participating, and whether those links remain active. Label them as observations. Without an explicit attribution signal, do not report that CiteGuild created a backlink.</p>
-                    </div>
-                    <div>
-                        <h3 class="text-2xl font-semibold">Reader and business outcomes</h3>
-                        <p class="mt-4 max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">Use your own analytics to inspect qualified referral visits, assisted signups, and whether cited pages help readers continue their research. A relevant nofollow mention or referral can be useful even when it does not pass ranking credit.</p>
-                    </div>
-                    <div>
-                        <h3 class="text-2xl font-semibold">When to choose something else</h3>
-                        <p class="mt-4 max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">Choose an agency or direct outreach when you need managed prospecting, relationship building, digital PR, or placement negotiation. Choose CiteGuild when you want an opted-in article corpus that writing agents can search during content production.</p>
-                    </div>
+        {# Measurement #}
+        <section class="app-frame" aria-labelledby="measure-heading">
+            <div class="app-band app-gutter pt-20 pb-12 lg:pt-28">
+                <h2 id="measure-heading" class="app-h2 max-w-[20ch]">Measure source usefulness, not promised link volume.</h2>
+                <p class="app-lede mt-5 max-w-[62ch]">
+                    A source network should be judged by whether agents repeatedly find material worth evaluating. Link totals alone miss the quality of the match and can reward the wrong behavior.
+                </p>
+            </div>
+            <div class="app-band grid md:grid-cols-2">
+                <div class="app-gutter border-rule py-10 md:border-r">
+                    <h3 class="app-h3">Retrieval signals</h3>
+                    <p class="mt-3 max-w-[56ch] text-base/7 text-ink-soft">
+                        Track active articles, searches per connected account, result selections when that signal exists, and repeat searches over time. These show whether the corpus is available and whether agents see enough potential value to inspect results.
+                    </p>
+                </div>
+                <div class="app-gutter border-t border-rule py-10 md:border-t-0">
+                    <h3 class="app-h3">Published evidence</h3>
+                    <p class="mt-3 max-w-[56ch] text-base/7 text-ink-soft">
+                        Track detected citations, the number of sites participating, and whether those links remain active. Label them as observations. Without an explicit attribution signal, do not report that CiteGuild created a backlink.
+                    </p>
+                </div>
+                <div class="app-gutter border-t border-rule py-10 md:border-r">
+                    <h3 class="app-h3">Reader and business outcomes</h3>
+                    <p class="mt-3 max-w-[56ch] text-base/7 text-ink-soft">
+                        Use your own analytics to inspect qualified referral visits, assisted signups, and whether cited pages help readers continue their research. A relevant nofollow mention or referral can be useful even when it does not pass ranking credit.
+                    </p>
+                </div>
+                <div class="app-gutter border-t border-rule py-10">
+                    <h3 class="app-h3">When to choose something else</h3>
+                    <p class="mt-3 max-w-[56ch] text-base/7 text-ink-soft">
+                        Choose an agency or direct outreach when you need managed prospecting, relationship building, digital PR, or placement negotiation. Choose CiteGuild when you want an opted-in article corpus that writing agents can search during content production.
+                    </p>
                 </div>
             </div>
         </section>
-        <section class="border-y border-gray-950/10 py-20 dark:border-white/10 lg:py-24">
-            <div class="mx-auto max-w-7xl px-6 lg:px-8">
-                <h2 class="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">SaaS link-building questions</h2>
-                <dl class="mt-10 max-w-4xl divide-y divide-gray-950/10 border-y border-gray-950/10 dark:divide-white/10 dark:border-white/10">
+        {# Questions. The FAQPage structured data for these lives in the JSON-LD block below. #}
+        <section id="faq" class="app-frame scroll-mt-20" aria-labelledby="faq-heading">
+            <div class="app-band app-gutter grid gap-10 py-20 lg:grid-cols-[5fr_7fr] lg:py-28">
+                <div>
+                    <h2 id="faq-heading" class="app-h2 max-w-[12ch]">SaaS link-building questions</h2>
+                    <p class="app-lede mt-5 max-w-[36ch]">
+                        Joining is covered on the <a class="app-link" href="{% url 'pricing' %}">membership page</a>.
+                    </p>
+                </div>
+                <dl class="divide-y divide-rule border-y border-rule">
                     <div class="py-6">
-                        <dt class="text-lg font-semibold">What is SaaS link building?</dt>
-                        <dd class="mt-3 text-base/7 text-pretty text-gray-600 dark:text-gray-300">
+                        <dt class="text-lg font-medium text-ink">What is SaaS link building?</dt>
+                        <dd class="mt-3 max-w-[62ch] text-base/7 text-ink-soft">
                             SaaS link building is the work of earning relevant editorial links to a software company’s useful pages. Strong links begin with a real reader need and a source that helps answer it.
                         </dd>
                     </div>
                     <div class="py-6">
-                        <dt class="text-lg font-semibold">Does CiteGuild guarantee backlinks?</dt>
-                        <dd class="mt-3 text-base/7 text-pretty text-gray-600 dark:text-gray-300">
+                        <dt class="text-lg font-medium text-ink">Does CiteGuild guarantee backlinks?</dt>
+                        <dd class="mt-3 max-w-[62ch] text-base/7 text-ink-soft">
                             No. CiteGuild makes eligible member articles searchable to writing agents. The agent decides whether a source fits its draft, and the publisher retains control over anything it publishes.
                         </dd>
                     </div>
                     <div class="py-6">
-                        <dt class="text-lg font-semibold">Does CiteGuild require reciprocal links or credits?</dt>
-                        <dd class="mt-3 text-base/7 text-pretty text-gray-600 dark:text-gray-300">
+                        <dt class="text-lg font-medium text-ink">Does CiteGuild require reciprocal links or credits?</dt>
+                        <dd class="mt-3 max-w-[62ch] text-base/7 text-ink-soft">
                             No. CiteGuild does not balance credits, require reciprocal links, sell placements, or prescribe anchor text.
                         </dd>
                     </div>
                     <div class="py-6">
-                        <dt class="text-lg font-semibold">How do SaaS articles become searchable in CiteGuild?</dt>
-                        <dd class="mt-3 text-base/7 text-pretty text-gray-600 dark:text-gray-300">
+                        <dt class="text-lg font-medium text-ink">How do SaaS articles become searchable in CiteGuild?</dt>
+                        <dd class="mt-3 max-w-[62ch] text-base/7 text-ink-soft">
                             Membership is free and invitation-only. A member submits a public sitemap. CiteGuild indexes eligible articles and exposes relevance-ranked retrieval through MCP, CLI, and API.
                         </dd>
                     </div>
                     <div class="py-6">
-                        <dt class="text-lg font-semibold">Can I submit llms.txt instead of a sitemap?</dt>
-                        <dd class="mt-3 text-base/7 text-pretty text-gray-600 dark:text-gray-300">
+                        <dt class="text-lg font-medium text-ink">Can I submit llms.txt instead of a sitemap?</dt>
+                        <dd class="mt-3 max-w-[62ch] text-base/7 text-ink-soft">
                             No. CiteGuild requires an XML sitemap or sitemap index to discover article URLs, then extracts public HTML articles. It does not import llms.txt or Markdown exports as substitutes. Keep subscriber-only evidence private; a public preview is not the full protected article.
                         </dd>
                     </div>
                     <div class="py-6">
-                        <dt class="text-lg font-semibold">What happens if I remove a page from my sitemap?</dt>
-                        <dd class="mt-3 text-base/7 text-pretty text-gray-600 dark:text-gray-300">
+                        <dt class="text-lg font-medium text-ink">What happens if I remove a page from my sitemap?</dt>
+                        <dd class="mt-3 max-w-[62ch] text-base/7 text-ink-soft">
                             After two consecutive sitemap checks without the URL, CiteGuild marks the page Inactive and removes it from source search and active detected citations. Put it back within 30 days to restore it. After 30 days, and once a recent sitemap check confirms it is still absent, CiteGuild permanently deletes the page and its detected-link records.
                         </dd>
                     </div>
                     <div class="py-6">
-                        <dt class="text-lg font-semibold">Does CiteGuild automatically insert or publish a source?</dt>
-                        <dd class="mt-3 text-base/7 text-pretty text-gray-600 dark:text-gray-300">
+                        <dt class="text-lg font-medium text-ink">Does CiteGuild automatically insert or publish a source?</dt>
+                        <dd class="mt-3 max-w-[62ch] text-base/7 text-ink-soft">
                             No. CiteGuild returns source candidates and context for evaluation. The writing agent or publisher decides whether a citation helps and controls any separate publishing workflow.
                         </dd>
                     </div>
                 </dl>
             </div>
         </section>
-        <section class="bg-green-700 py-16 text-white dark:border-y dark:border-white/10 dark:bg-gray-950">
-            <div class="mx-auto flex max-w-7xl flex-col gap-8 px-6 sm:flex-row sm:items-end sm:justify-between lg:px-8">
-                <div>
-                    <h2 class="max-w-[24ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Make the useful article findable.</h2>
-                    <p class="mt-4 max-w-[52ch] text-lg/8 text-pretty text-green-50 dark:text-gray-300">Add your sitemap-backed SaaS sites for free with an invitation. Writing agents can search the member corpus; every citation remains an editorial decision.</p>
+        {# Closing call to action #}
+        <section class="app-frame" aria-labelledby="join-heading">
+            <div class="app-band app-gutter py-20 text-center lg:py-28">
+                <h2 id="join-heading" class="app-display mx-auto max-w-[14ch]">
+                    Make the useful article <em class="text-accent">findable.</em>
+                </h2>
+                <p class="app-lede mx-auto mt-6 max-w-[52ch]">
+                    Add your sitemap-backed SaaS sites for free with an invitation. Writing agents can search the member corpus; every citation remains an editorial decision.
+                </p>
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+                    <a class="app-button-primary app-button-lg"
+                       href="{% url 'waitlist' %}"
+                       data-posthog-cta="waitlist"
+                       data-posthog-cta-location="saas_link_building_footer">
+                        Join the waitlist
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                    <a class="app-button-secondary app-button-lg" href="{% url 'pricing' %}">How invitations work</a>
                 </div>
-                <a class="app-focus border-b border-white pb-1 font-semibold text-white dark:border-green-400 dark:text-green-300"
-                   href="{% url 'account_signup' %}"
-                   data-posthog-cta="signup"
-                   data-posthog-cta-location="saas_link_building_footer">Join CiteGuild</a>
+                <p class="mt-8 text-sm/6 text-ink-soft">
+                    Or keep reading: <a class="app-link" href="{% url 'blog_posts' %}">all guides</a> · <a class="app-link" href="{% url 'landing' %}">how CiteGuild works</a>
+                </p>
             </div>
         </section>
     </main>

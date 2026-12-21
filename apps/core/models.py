@@ -142,6 +142,22 @@ class MemberInvitation(BaseModel):
     code = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
 
 
+class WaitlistEntry(BaseModel):
+    """A person who asked to join before receiving a member invitation."""
+
+    email = models.EmailField(unique=True)
+    name = models.CharField(max_length=120, blank=True)
+    site_url = models.URLField(max_length=2048, blank=True)
+    note = models.TextField(max_length=1000, blank=True)
+    invited_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Waitlist entry {self.pk}"
+
+
 class StripeWebhookEvent(BaseModel):
     event_id = models.CharField(max_length=255, unique=True)
     event_type = models.CharField(max_length=255)

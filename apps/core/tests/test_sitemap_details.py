@@ -109,16 +109,16 @@ def test_sitemap_details_shows_owned_site_and_cross_site_link_details(auth_clien
     assert "pages/sitemap_details.html" in [template.name for template in response.templates]
     assert owned_target.project.name in content
     assert owned_target.project.normalized_sitemap_url in content
-    assert "Pages" in content
-    assert "Incoming" in content
-    assert "Outgoing" in content
+    assert "Active articles" in content
+    assert "Detected citations received" in content
+    assert "Detected citations given" in content
     assert '<h2 id="manage-sitemap-heading"' in content
     assert '<summary id="manage-sitemap-heading"' not in content
     assert reverse("sitemap_articles", args=[owned_target.project.uuid]) in content
     assert f"{reverse('sitemap_links', args=[owned_target.project.uuid])}?direction=in" in content
     assert "A useful target" not in content
     assert 'aria-label="Domain Rating 44"' in content
-    assert "DR 44" in content
+    assert "Domain Rating" in content
     assert response.context["details"].links_received.paginator.per_page == 20
     assert response.context["details"].linking_domain_count == 1
     assert response.context["details"].linked_domain_count == 0
@@ -135,7 +135,7 @@ def test_sitemap_details_shows_owned_site_and_cross_site_link_details(auth_clien
     response = auth_client.get(reverse("sitemap_details", args=[owned_source.project.uuid]))
     content = response.content.decode()
 
-    assert "Outgoing" in content
+    assert "Detected citations given" in content
     assert "A useful reference" not in content
     assert response.context["details"].links_given.paginator.per_page == 20
     assert response.context["details"].linked_domain_count == 1
@@ -206,7 +206,7 @@ def test_indexed_pages_view_is_owner_scoped_and_paginated(auth_client, profile):
     assert reverse("sitemap_details", args=[first.project.uuid]) in response.content.decode()
     assert all(article.indexing_guidance for article in response.context["details"].articles)
     content = response.content.decode()
-    assert "Pages and indexing" in content
+    assert "Articles and indexing" in content
     assert "CiteGuild indexing is separate from Google indexing" in content
     assert "Indexed in CiteGuild" in content
     assert reverse("blog_post", args=["find-sources-ai-writing"]) in content
@@ -467,14 +467,16 @@ def test_site_details_distinguishes_pending_sync_from_failure(auth_client, profi
 
     pending = auth_client.get(url).content.decode()
     assert "Latest sync: Queued." in pending
-    assert "Check Pages after the sync finishes" in pending
-    assert "retry on your dashboard" not in pending
+    retry_url = reverse("retry_site_sync", args=[project.uuid])
+    assert "after the sync finishes" in pending
+    assert f'action="{retry_url}"' not in pending
 
     sync.state = ProjectSyncStates.FAILED
     sync.error_code = "fetch_failed"
     sync.save()
     failed = auth_client.get(url).content.decode()
     assert "Latest sync: Failed." in failed
-    assert "Check Pages after the sync finishes" not in failed
-    assert f'href="{reverse("home")}#site-list-heading"' in failed
-    assert "retry on your dashboard" in failed
+    assert "after the sync finishes" not in failed
+    assert "fetch_failed" in failed
+    assert f'action="{retry_url}"' in failed
+    assert "Retry sync" in failed

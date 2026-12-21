@@ -30,6 +30,10 @@ useful sources; it does not buy, require, or guarantee a link.
 - New registrations require a valid reusable invitation code/link from an active
   existing member. Each member's code and link are available in Settings.
 - Existing accounts retain access without entering an invitation.
+- People without an invitation join a public waitlist (`/waitlist`). The owner
+  reads each request and replies personally with an invitation link. Public
+  pages lead to the waitlist; the signup page stays reachable by direct link
+  and still requires a valid invitation.
 - Each active account may add unlimited legitimate sitemap-backed sites, subject
   to anti-abuse, crawl-rate, storage, and security controls.
 - New Stripe checkouts are disabled. Legacy subscription/invoice management and

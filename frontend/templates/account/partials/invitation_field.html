@@ -1,0 +1,11 @@
+{% load widget_tweaks %}
+{# Invitation code field shared by password and passkey sign-up. Pass `form`. #}
+<div>
+    <label for="id_invitation_code" class="app-label">Invitation code</label>
+    {% render_field form.invitation_code class="app-input mt-2 block min-h-11 w-full font-mono" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="invitation-code-help" %}
+    {% include "account/partials/field_errors.html" with errors=form.invitation_code.errors %}
+    <p id="invitation-code-help" class="app-help">
+        Membership is free. Ask an existing member for their invitation code or link.
+    </p>
+    {% include "account/partials/invitation_help.html" %}
+</div>

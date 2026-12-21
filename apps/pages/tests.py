@@ -40,13 +40,16 @@ def test_landing_page_explains_source_discovery_and_backlink_outcome(client):
 
     assert response.status_code == 200
     content = response.content.decode()
-    assert "Help writing agents find—and cite—your articles." in content
+    assert content.count("<h1") == 1
+    assert "Where AI writing agents find sources worth" in content
     assert "earn backlinks without outreach or link swaps" in content
+    assert "CiteGuild never inserts a link." in content
+    assert "No guaranteed backlinks" in content
     assert 'aria-label="Homepage"' in content
     assert "citeguild-logo.svg" in content
     assert "data-uidotsh-pick=" not in content
     assert "https://ui.sh/ui-picker.js" not in content
-    assert "join with an invite" in content
+    assert "Join the waitlist" in content
     assert "Start for Free" not in content
     assert "Get Started" not in content
     assert "The source desk for AI writing agents" not in content
@@ -211,7 +214,9 @@ def test_public_pages_share_the_selected_navigation_without_picker(client):
     content = response.content.decode()
     assert 'aria-label="Homepage"' in content
     assert "citeguild-logo.svg" in content
-    assert "join with an invite" in content
+    assert "Join the waitlist" in content
+    assert ">Membership</a>" in content
+    assert 'aria-current="page"' in content
     assert "https://ui.sh/ui-picker.js" not in content
 
 

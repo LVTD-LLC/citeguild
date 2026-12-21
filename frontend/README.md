@@ -8,6 +8,13 @@ asset build:
 - HTMX and Alpine.js are copied from npm packages to
   `frontend/static/vendors/js/`.
 - Browser modules are copied from `frontend/src/js/` to `frontend/static/js/`.
+- Brand fonts (Instrument Serif, Geist, Geist Mono) are copied from
+  `@fontsource` npm packages to `frontend/static/fonts/` and loaded with
+  `@font-face` in `index.css`. No page requests a remote font.
+- Colors are CSS variables in `index.css` with a `.dark` override. Use the
+  semantic utilities (`bg-paper`, `text-ink`, `border-rule`, `text-accent`)
+  and `app-*` classes from `DESIGN.md` instead of raw Tailwind color scales or
+  `dark:` variants.
 - Keyboard shortcuts live in `frontend/src/js/modules/shortcuts.js` and are
   registered from `data-shortcut-key` attributes on rendered controls.
 

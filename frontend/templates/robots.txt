@@ -1,4 +1,33 @@
+# CiteGuild welcomes search engines and AI crawlers on its public pages.
+# A plain-text summary for language models lives at /llms.txt.
+
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /home
+Disallow: /settings
+Disallow: /sites/
+Disallow: /admin-panel
+Disallow: /api/
+Disallow: /mcp/
+
+# AI search and assistant crawlers: named so the permission is explicit.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+Disallow: /home
+Disallow: /settings
+Disallow: /sites/
+Disallow: /admin-panel
+Disallow: /api/
+Disallow: /mcp/
 
 Sitemap: {{ public_site_url }}{% url 'django.contrib.sitemaps.views.sitemap' %}

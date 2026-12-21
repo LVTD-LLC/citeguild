@@ -1,61 +1,193 @@
 {% extends "base_landing.html" %}
-{% load static %}
 {% block meta %}
+    {# Written by hand so the robots tag stays on one line; mirrors components/seo.html. #}
     <title>Technology Stack | CiteGuild</title>
     <meta name="description"
-          content="The core technologies and services used by CiteGuild." />
+          content="The core technologies and services CiteGuild runs on: Django, PostgreSQL, Redis, HTMX, Alpine.js, and the tools used to build, monitor, and deploy it." />
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="{{ public_site_url }}/uses" />
+    <meta property="og:site_name" content="CiteGuild" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Technology Stack | CiteGuild" />
-    <meta property="og:url" content="{{ public_site_url }}/uses" />
     <meta property="og:description"
-          content="The core technologies and services used by CiteGuild." />
+          content="The core technologies and services CiteGuild runs on: Django, PostgreSQL, Redis, HTMX, Alpine.js, and the tools used to build, monitor, and deploy it." />
+    <meta property="og:url" content="{{ public_site_url }}/uses" />
     <meta property="og:image"
-          content="https://osig.app/g?site=x&style=logo&font=markerfelt&title=CiteGuild&subtitle=Technology%20stack" />
+          content="https://osig.app/g?site=meta&amp;style=logo&amp;font=markerfelt&amp;title=CiteGuild&amp;subtitle=Technology%20stack" />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Technology Stack | CiteGuild" />
     <meta name="twitter:description"
-          content="The core technologies and services used by CiteGuild." />
+          content="The core technologies and services CiteGuild runs on: Django, PostgreSQL, Redis, HTMX, Alpine.js, and the tools used to build, monitor, and deploy it." />
     <meta name="twitter:image"
-          content="https://osig.app/g?site=x&style=logo&font=markerfelt&title=CiteGuild&subtitle=Technology%20stack" />
+          content="https://osig.app/g?site=x&amp;style=logo&amp;font=markerfelt&amp;title=CiteGuild&amp;subtitle=Technology%20stack" />
 {% endblock meta %}
 {% block content %}
-    <div class="container px-4 py-8 mx-auto prose">
-        <h1>Technology stack</h1>
-        <p>CiteGuild is built with reliable, well-supported tools that keep the product simple to run and easy to extend.</p>
-        <ul>
-            <li><strong><a href="https://sentry.io/" target="_blank" rel="noopener noreferrer">Sentry</a>:</strong> For error tracking and performance monitoring, ensuring a smooth user experience.</li>
-            <li><strong><a href="https://www.python.org/"
-   target="_blank"
-   rel="noopener noreferrer">Python 3.14.5</a>:</strong> The backend runtime.</li>
-            <li><strong><a href="https://www.djangoproject.com/"
-   target="_blank"
-   rel="noopener noreferrer">Django 6.0.5</a>:</strong> Our primary web framework, providing a robust foundation for our backend.</li>
-            <li><strong><a href="https://django-q2.readthedocs.io/"
-   target="_blank"
-   rel="noopener noreferrer">Django-Q2</a>:</strong> A task queue and scheduler for Django, helping us manage background tasks efficiently.</li>
-            <li><strong><a href="https://nodejs.org/" target="_blank" rel="noopener noreferrer">Node.js 24.15.0 LTS</a>:</strong> The frontend build runtime.</li>
-            <li><strong><a href="https://caprover.com/"
-   target="_blank"
-   rel="noopener noreferrer">CapRover</a>:</strong> Our deployment and server management tool, simplifying our DevOps processes.</li>
-            <li><strong><a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>:</strong> For version control and collaborative development of our codebase.</li>
-            <li><strong><a href="https://redis.io/" target="_blank" rel="noopener noreferrer">Redis 8.6.3</a>:</strong> An in-memory data structure store, used as a database, cache, and message broker.</li>
-            <li><strong><a href="https://www.postgresql.org/"
-   target="_blank"
-   rel="noopener noreferrer">PostgreSQL 18</a>:</strong> Our primary relational database management system.</li>
-            <li><strong><a href="https://openrouter.ai/"
-   target="_blank"
-   rel="noopener noreferrer">OpenRouter</a>:</strong> Routing AI features across supported model providers.</li>
-            <li><strong><a href="https://htmx.org/" target="_blank" rel="noopener noreferrer">HTMX</a>:</strong> For server-rendered partial updates that keep Django templates in charge.</li>
-            <li><strong><a href="https://alpinejs.dev/"
-   target="_blank"
-   rel="noopener noreferrer">Alpine.js</a>:</strong> For small browser-only UI state like dropdowns, modals, and theme controls.</li>
-            <li><strong><a href="https://whitenoise.evans.io/"
-   target="_blank"
-   rel="noopener noreferrer">WhiteNoise</a>:</strong> For efficient serving of static files.</li>
-        </ul>
-        <p>If you have questions about these technology choices, contact us at <a href="mailto:rasul%40lvtd.dev">rasul@lvtd.dev</a>.</p>
-    </div>
+    <main class="isolate">
+        <header class="app-frame">
+            <div class="app-gutter pt-16 pb-12 sm:pt-24 sm:pb-14">
+                <p class="app-meta">Colophon</p>
+                <h1 class="mt-5 font-serif text-5xl leading-[1.04] tracking-[-0.01em] text-ink sm:text-6xl">Technology stack</h1>
+                <p class="app-lede mt-6 max-w-[56ch]">
+                    CiteGuild is built with reliable, well-supported tools that keep the product simple to run and easy to extend.
+                </p>
+            </div>
+        </header>
+        <section class="app-frame" aria-labelledby="stack-heading">
+            <div class="app-band app-gutter py-12 lg:py-16">
+                <h2 id="stack-heading" class="sr-only">What CiteGuild runs on</h2>
+                <dl class="max-w-4xl divide-y divide-rule border-y border-rule text-base/7">
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://sentry.io/"
+                               target="_blank"
+                               rel="noopener noreferrer">Sentry</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            For error tracking and performance monitoring, ensuring a smooth user experience.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://www.python.org/"
+                               target="_blank"
+                               rel="noopener noreferrer">Python 3.14.5</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            The backend runtime.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://www.djangoproject.com/"
+                               target="_blank"
+                               rel="noopener noreferrer">Django 6.0.5</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            Our primary web framework, providing a robust foundation for our backend.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://django-q2.readthedocs.io/"
+                               target="_blank"
+                               rel="noopener noreferrer">Django-Q2</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            A task queue and scheduler for Django, helping us manage background tasks efficiently.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://nodejs.org/"
+                               target="_blank"
+                               rel="noopener noreferrer">Node.js 24.15.0 LTS</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            The frontend build runtime.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://kamal-deploy.org/"
+                               target="_blank"
+                               rel="noopener noreferrer">Kamal</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            Our deployment and server management tool, simplifying our DevOps processes.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://github.com/"
+                               target="_blank"
+                               rel="noopener noreferrer">GitHub</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            For version control and collaborative development of our codebase.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://redis.io/"
+                               target="_blank"
+                               rel="noopener noreferrer">Redis 8.6.3</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            An in-memory data structure store, used as a database, cache, and message broker.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://www.postgresql.org/"
+                               target="_blank"
+                               rel="noopener noreferrer">PostgreSQL 18</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            Our primary relational database management system.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://openrouter.ai/"
+                               target="_blank"
+                               rel="noopener noreferrer">OpenRouter</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            Routing AI features across supported model providers.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://htmx.org/"
+                               target="_blank"
+                               rel="noopener noreferrer">HTMX</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            For server-rendered partial updates that keep Django templates in charge.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://alpinejs.dev/"
+                               target="_blank"
+                               rel="noopener noreferrer">Alpine.js</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            For small browser-only UI state like dropdowns, modals, and theme controls.
+                        </dd>
+                    </div>
+                    <div class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <dt>
+                            <a class="app-link"
+                               href="https://whitenoise.evans.io/"
+                               target="_blank"
+                               rel="noopener noreferrer">WhiteNoise</a>
+                        </dt>
+                        <dd class="text-ink-soft">
+                            For efficient serving of static files.
+                        </dd>
+                    </div>
+                </dl>
+                <p class="mt-8 max-w-[62ch] text-base/7 text-ink-soft">
+                    If you have questions about these technology choices, contact us at <a class="app-link" href="mailto:rasul%40lvtd.dev">rasul@lvtd.dev</a>.
+                </p>
+                <p class="mt-4 text-sm/6 text-ink-soft">
+                    Looking for the product instead? See <a class="app-link" href="{% url 'landing' %}#how-it-works">how CiteGuild works</a> or read the <a class="app-link" href="{% url 'blog_posts' %}">guides</a>.
+                </p>
+            </div>
+        </section>
+    </main>
 {% endblock content %}

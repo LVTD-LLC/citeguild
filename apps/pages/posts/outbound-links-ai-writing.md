@@ -137,16 +137,34 @@ Usage: python3 check_links.py draft.md [--site example.com]
 FIX lines block publishing (exit status 1). NOTE lines are for the editor.
 Add <!-- link-ok --> to a line to skip the checks for links on that line.
 """
+
 import re
 import sys
 from collections import Counter
 from urllib.parse import parse_qsl, urlsplit
 
 GENERIC = {
-    "click here", "here", "read more", "learn more", "more", "this", "link",
-    "this link", "website", "this website", "article", "this article",
-    "this post", "this page", "source", "this source", "study", "this study",
-    "report", "this report", "see here",
+    "click here",
+    "here",
+    "read more",
+    "learn more",
+    "more",
+    "this",
+    "link",
+    "this link",
+    "website",
+    "this website",
+    "article",
+    "this article",
+    "this post",
+    "this page",
+    "source",
+    "this source",
+    "study",
+    "this study",
+    "report",
+    "this report",
+    "see here",
 }
 FENCES = ("`" * 3, "~" * 3)
 TRACKING = {"fbclid", "gclid", "gbraid", "wbraid", "dclid", "msclkid", "mc_cid", "mc_eid"}
@@ -187,7 +205,7 @@ def main(path, site):
             external = bool(parts.netloc) and host != site
             where = f"line {number}: {url}"
             anchor = plain(text or "")
-            if previous_end is not None and not line[previous_end:match.start()].strip(" /|"):
+            if previous_end is not None and not line[previous_end : match.start()].strip(" /|"):
                 fixes.append(f"{where}: chained to the previous link; give each link its own words")
             previous_end = match.end()
             if not anchor:
@@ -202,8 +220,10 @@ def main(path, site):
                 continue
             seen[url.split("#")[0].rstrip("/")] += 1
             if parts.path in ("", "/") and not parts.query:
-                fixes.append(f"{where}: links a homepage; cite the page that supports the "
-                             "sentence, or mark the line <!-- link-ok --> if you name the site")
+                fixes.append(
+                    f"{where}: links a homepage; cite the page that supports the "
+                    "sentence, or mark the line <!-- link-ok --> if you name the site"
+                )
             keys = {key.lower() for key, _ in parse_qsl(parts.query)}
             if any(key.startswith("utm_") or key in TRACKING for key in keys):
                 fixes.append(f"{where}: remove tracking parameters from the URL")
@@ -217,8 +237,10 @@ def main(path, site):
     for line in notes:
         print("NOTE", line)
     domains = {urlsplit(url).hostname for url in seen}
-    print(f"External links: {sum(seen.values())} across {len(domains)} site(s). "
-          f"To fix: {len(fixes)}. Notes: {len(notes)}. The count is not a target.")
+    print(
+        f"External links: {sum(seen.values())} across {len(domains)} site(s). "
+        f"To fix: {len(fixes)}. Notes: {len(notes)}. The count is not a target."
+    )
     return 1 if fixes else 0
 
 
@@ -228,7 +250,7 @@ if __name__ == "__main__":
     if "--site" in args:
         index = args.index("--site")
         site = args[index + 1].lower().removeprefix("www.")
-        del args[index:index + 2]
+        del args[index : index + 2]
     if len(args) != 1:
         sys.exit(__doc__)
     sys.exit(main(args[0], site))

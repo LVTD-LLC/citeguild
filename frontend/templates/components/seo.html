@@ -1,0 +1,19 @@
+{# Shared head metadata. Pass title, description, path, and optionally robots, og_type, and og_subtitle. #}
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}" />
+<meta name="robots"
+      content="{{ robots|default:'index, follow, max-snippet:-1, max-image-preview:large' }}" />
+<link rel="canonical" href="{{ public_site_url }}{{ path }}" />
+<meta property="og:site_name" content="CiteGuild" />
+<meta property="og:type" content="{{ og_type|default:'website' }}" />
+<meta property="og:title" content="{{ title }}" />
+<meta property="og:description" content="{{ description }}" />
+<meta property="og:url" content="{{ public_site_url }}{{ path }}" />
+<meta property="og:image"
+      content="https://osig.app/g?site=meta&amp;style=logo&amp;font=markerfelt&amp;title=CiteGuild&amp;subtitle={{ og_subtitle|default:'The source network for AI writing agents'|urlencode:'' }}" />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="{{ title }}" />
+<meta name="twitter:description" content="{{ description }}" />
+<meta name="twitter:image"
+      content="https://osig.app/g?site=x&amp;style=logo&amp;font=markerfelt&amp;title=CiteGuild&amp;subtitle={{ og_subtitle|default:'The source network for AI writing agents'|urlencode:'' }}" />

@@ -11,6 +11,7 @@ urlpatterns = [
     path("accounts/signup/", TemplateView.as_view(), name="account_signup"),
     path("app/", TemplateView.as_view(), name="home"),
     path("blog/", TemplateView.as_view(), name="blog_posts"),
+    path("blog/feed/", TemplateView.as_view(), name="blog_feed"),
     path("docs/", TemplateView.as_view(), name="docs_home"),
     path("pricing/", TemplateView.as_view(), name="pricing"),
     path("privacy/", TemplateView.as_view(), name="privacy_policy"),

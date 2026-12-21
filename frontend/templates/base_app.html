@@ -2,148 +2,141 @@
 <!DOCTYPE html>
 <html lang="en" class="antialiased">
     <head>
-        <!-- Required meta tags -->
         <meta charset="utf-8" />
-        <meta name="viewport"
-              content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-        <!-- Other meta stuff -->
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         {% include 'components/favicon.html' %}
         {% block meta %}
-            <title>CiteGuild</title>
-            <meta name="description"
-                  content="AI-native editorial source network for relevant agent-discovered citations" />
+            <title>{% block title %}CiteGuild{% endblock title %}</title>
             <meta name="robots" content="noindex, nofollow" />
         {% endblock meta %}
         {% include 'components/sentry.html' %}
         {% include 'components/posthog.html' %}
-        <script>
-    // Set theme early to avoid a flash of incorrect theme.
-    (function () {
-      try {
-        var theme = localStorage.getItem("theme");
-        if (!theme) {
-          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        }
-        if (theme === "dark") {
-          document.documentElement.classList.add("dark");
-        } else {
-          document.documentElement.classList.remove("dark");
-        }
-      } catch (e) {
-        // no-op
-      }
-    })();
-        </script>
-        <link rel="stylesheet" href="{% static 'css/app.css' %}" />
-        <style>[x-cloak] { display: none !important; }</style>
-        <script>
-    document.addEventListener("htmx:configRequest", function (event) {
-      event.detail.headers["X-CSRFToken"] = "{{ csrf_token }}";
-    });
-    document.addEventListener("DOMContentLoaded", function () {
-      if (window.htmx) {
-        window.htmx.config.historyRestoreAsHxRequest = false;
-      }
-    });
-        </script>
-        <script defer src="{% static 'vendors/js/htmx.min.js' %}"></script>
-        <script defer src="{% static 'vendors/js/alpine.min.js' %}"></script>
-        <script type="module" src="{% static 'js/app.js' %}"></script>
+        {% include 'components/head_assets.html' %}
     </head>
     <body {% if posthog_pageview_enabled %}data-posthog-pageview-enabled="true" data-posthog-route="{{ posthog_pageview_route }}" data-posthog-content-group="{{ posthog_content_group }}"{% if posthog_public_content_id %} data-posthog-public-content-id="{{ posthog_public_content_id }}"{% endif %}{% endif %} {% if request.user.is_authenticated %}data-user-settings-cache{% endif %}>
+        <a href="#content"
+           class="app-button-primary sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50">Skip to content</a>
         {% block default_messages %}
             {% include 'components/messages.html' with messages=messages %}
         {% endblock default_messages %}
-        <div class="min-h-dvh bg-white text-gray-950 dark:bg-gray-950 dark:text-gray-100">
-            <header class="sticky top-0 z-20 border-b border-gray-950/10 bg-white dark:border-white/10 dark:bg-gray-950">
-                <div class="mx-auto flex min-h-16 max-w-7xl items-center gap-8 px-6 font-mono lg:px-8">
-                    <a href="{% url 'home' %}"
-                       class="app-focus shrink-0"
-                       aria-label="Homepage">{% include 'components/brand_mark.html' %}</a>
-                    <nav class="hidden items-center gap-6 text-sm text-gray-500 dark:text-gray-400 lg:flex">
+        {% with route=request.resolver_match.url_name %}
+            <div class="flex min-h-dvh flex-col bg-paper text-ink">
+                <header class="sticky top-0 z-30 border-b border-rule bg-paper">
+                    <div class="mx-auto flex min-h-14 w-full max-w-6xl items-center gap-6 px-5 sm:px-8">
                         <a href="{% url 'home' %}"
-                           class="app-focus hover:text-gray-950 dark:hover:text-white {% if request.resolver_match.url_name == 'home' %}text-gray-950 dark:text-white{% endif %}"
-                           data-shortcut-key="h"
-                           data-shortcut-label="Dashboard">dashboard</a>
-                        {% if user.is_authenticated %}
-                            <a href="{% url 'settings' %}"
-                               class="app-focus hover:text-gray-950 dark:hover:text-white {% if request.resolver_match.url_name == 'settings' %}text-gray-950 dark:text-white{% endif %}"
-                               data-shortcut-key="s"
-                               data-shortcut-label="Settings">settings</a>
-                            {% if user.is_superuser %}
-                                <a href="{% url 'admin_panel' %}"
-                                   class="app-focus hover:text-gray-950 dark:hover:text-white {% if request.resolver_match.url_name == 'admin_panel' %}text-gray-950 dark:text-white{% endif %}"
-                                   data-shortcut-key="a"
-                                   data-shortcut-label="Admin">admin</a>
-                            {% endif %}
-                        {% endif %}
-                    </nav>
-                    <div class="ml-auto hidden items-center gap-5 text-sm text-gray-500 dark:text-gray-400 lg:flex">
-                        <button type="button"
-                                data-theme-toggle
-                                data-shortcut-key="t"
-                                data-shortcut-label="Toggle theme"
-                                class="app-focus hover:text-gray-950 dark:hover:text-white"
-                                aria-label="Toggle theme"><span data-theme-label>Theme</span></button>
-                        {% if user.is_authenticated %}
-                            <form method="post" action="{% url 'account_logout' %}">
-                                {% csrf_token %}
-                                <button type="submit"
-                                        class="app-focus hover:text-gray-950 dark:hover:text-white">sign out</button>
-                            </form>
-                        {% else %}
-                            <a href="{% url 'account_login' %}"
-                               class="app-focus hover:text-gray-950 dark:hover:text-white">sign in</a>
-                            <a href="{% url 'account_signup' %}"
-                               class="app-focus rounded-lg border border-gray-950/20 px-3 py-2 font-semibold text-gray-950 hover:border-gray-950/50 dark:border-white/20 dark:text-white dark:hover:border-white/50">join with an invite</a>
-                        {% endif %}
-                    </div>
-                    <details class="relative ml-auto lg:hidden">
-                        <summary class="app-focus cursor-pointer list-none text-sm">menu</summary>
-                        <nav class="absolute right-0 top-9 z-30 w-56 rounded-xl bg-white p-5 shadow-lg ring-1 ring-gray-950/10 dark:bg-gray-900 dark:shadow-none dark:ring-white/10">
-                            <div class="flex flex-col gap-5 text-base text-gray-700 sm:text-sm dark:text-gray-200">
-                                <a class="app-focus" href="{% url 'home' %}">dashboard</a>
-                                {% if user.is_authenticated %}
-                                    <a class="app-focus" href="{% url 'settings' %}">settings</a>
-                                    {% if user.is_superuser %}<a class="app-focus" href="{% url 'admin_panel' %}">admin</a>{% endif %}
-                                    <form method="post" action="{% url 'account_logout' %}">
-                                        {% csrf_token %}
-                                        <button type="submit" class="app-focus">sign out</button>
-                                    </form>
-                                {% else %}
-                                    <a class="app-focus" href="{% url 'account_login' %}">sign in</a>
-                                    <a class="app-focus font-semibold text-green-700 dark:text-green-400"
-                                       href="{% url 'account_signup' %}">join with an invite</a>
+                           class="app-focus shrink-0"
+                           aria-label="Homepage">{% include 'components/brand.html' %}</a>
+                        <nav class="hidden items-center gap-6 md:flex" aria-label="Primary">
+                            <a href="{% url 'home' %}"
+                               class="app-nav-link"
+                               {% if route == 'home' or route == 'sitemap_details' or route == 'sitemap_articles' or route == 'sitemap_links' %}aria-current="page"{% endif %}
+                               data-shortcut-key="h"
+                               data-shortcut-label="Dashboard">Sites</a>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'docs_home' %}"
+                                   class="app-nav-link"
+                                   {% if route == 'docs_home' or route == 'docs_page' %}aria-current="page"{% endif %}
+                                   data-shortcut-key="d"
+                                   data-shortcut-label="Docs">Docs</a>
+                                <a href="{% url 'settings' %}"
+                                   class="app-nav-link"
+                                   {% if route == 'settings' %}aria-current="page"{% endif %}
+                                   data-shortcut-key="s"
+                                   data-shortcut-label="Settings">Settings</a>
+                                {% if user.is_superuser %}
+                                    <a href="{% url 'admin_panel' %}"
+                                       class="app-nav-link"
+                                       {% if route == 'admin_panel' %}aria-current="page"{% endif %}
+                                       data-shortcut-key="a"
+                                       data-shortcut-label="Admin">Admin</a>
                                 {% endif %}
-                                <button type="button"
-                                        data-theme-toggle
-                                        class="app-focus text-left"
-                                        aria-label="Toggle theme"><span data-theme-label>Theme</span></button>
-                            </div>
+                            {% endif %}
                         </nav>
-                    </details>
-                </div>
-            </header>
-            <main class="isolate min-w-0">
-                {% block content %}
-                {% endblock content %}
-            </main>
-            <footer class="border-t border-gray-950/10 bg-white dark:border-white/10 dark:bg-gray-950">
-                <div class="mx-auto flex max-w-7xl flex-col gap-5 px-6 py-8 font-mono text-base text-gray-500 sm:flex-row sm:items-center sm:text-sm lg:px-8 dark:text-gray-400">
-                    <a href="{% url 'home' %}"
-                       class="app-focus inline-flex shrink-0"
-                       aria-label="Homepage">{% include 'components/brand_mark.html' %}</a>
-                    <span>&copy; {% now "Y" %} CiteGuild</span>
-                    <div class="flex gap-5 sm:ml-auto">
-                        <a class="app-focus hover:text-gray-950 dark:hover:text-white"
-                           href="{% url 'privacy_policy' %}">privacy</a>
-                        <a class="app-focus hover:text-gray-950 dark:hover:text-white"
-                           href="{% url 'terms_of_service' %}">terms</a>
+                        <div class="ml-auto hidden items-center gap-2 md:flex">
+                            {% include 'components/theme_toggle.html' with shortcut=True %}
+                            {% if user.is_authenticated %}
+                                <form method="post" action="{% url 'account_logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="app-button-ghost app-button-sm">Sign out</button>
+                                </form>
+                            {% else %}
+                                <a href="{% url 'account_login' %}"
+                                   class="app-button-ghost app-button-sm">Sign in</a>
+                                <a href="{% url 'waitlist' %}"
+                                   class="app-button-primary app-button-sm">Join the waitlist</a>
+                            {% endif %}
+                        </div>
+                        <div class="ml-auto flex items-center gap-1 md:hidden">
+                            {% include 'components/theme_toggle.html' %}
+                            <details class="group">
+                                <summary class="app-focus inline-flex size-9 list-none items-center justify-center rounded-full text-ink hover:bg-sunk"
+                                         aria-label="Menu">
+                                    <svg class="size-5 group-open:hidden"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.6"
+                                         stroke-linecap="round"
+                                         aria-hidden="true">
+                                        <path d="M4 8h16M4 16h16" />
+                                    </svg>
+                                    <svg class="hidden size-5 group-open:block"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.6"
+                                         stroke-linecap="round"
+                                         aria-hidden="true">
+                                        <path d="M6 6l12 12M18 6L6 18" />
+                                    </svg>
+                                </summary>
+                                <nav class="absolute inset-x-0 top-full border-b border-rule bg-paper"
+                                     aria-label="Mobile">
+                                    <div class="flex flex-col px-5 py-3 sm:px-8">
+                                        <a class="app-focus border-b border-rule py-3 text-base font-medium"
+                                           href="{% url 'home' %}">Sites</a>
+                                        {% if user.is_authenticated %}
+                                            <a class="app-focus border-b border-rule py-3 text-base font-medium"
+                                               href="{% url 'docs_home' %}">Docs</a>
+                                            <a class="app-focus border-b border-rule py-3 text-base font-medium"
+                                               href="{% url 'settings' %}">Settings</a>
+                                            {% if user.is_superuser %}
+                                                <a class="app-focus border-b border-rule py-3 text-base font-medium"
+                                                   href="{% url 'admin_panel' %}">Admin</a>
+                                            {% endif %}
+                                            <form method="post" action="{% url 'account_logout' %}" class="py-3">
+                                                {% csrf_token %}
+                                                <button type="submit" class="app-button-secondary w-full">Sign out</button>
+                                            </form>
+                                        {% else %}
+                                            <div class="flex flex-col gap-3 py-4">
+                                                <a class="app-button-primary" href="{% url 'waitlist' %}">Join the waitlist</a>
+                                                <a class="app-button-secondary" href="{% url 'account_login' %}">Sign in</a>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </nav>
+                            </details>
+                        </div>
                     </div>
-                </div>
-            </footer>
-        </div>
+                </header>
+                <main id="content" class="isolate min-w-0 grow">
+                    {% block content %}
+                    {% endblock content %}
+                </main>
+                <footer class="border-t border-rule">
+                    <div class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 py-6 sm:flex-row sm:items-center sm:px-8">
+                        <p class="app-meta">&copy; {% now "Y" %} CiteGuild</p>
+                        <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm sm:ml-auto">
+                            <a class="app-nav-link" href="{% url 'blog_posts' %}">Guides</a>
+                            <a class="app-nav-link" href="{% url 'privacy_policy' %}">Privacy</a>
+                            <a class="app-nav-link" href="{% url 'terms_of_service' %}">Terms</a>
+                            <a class="app-nav-link" href="mailto:rasul@lvtd.dev">Support</a>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        {% endwith %}
         {% block schema %}
         {% endblock schema %}
         {% include 'components/chatwoot.html' %}

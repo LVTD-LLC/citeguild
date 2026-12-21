@@ -1,0 +1,36 @@
+{% comment %}
+Shared header for the three site pages. Expects `project` and `active_tab`
+("overview", "articles", or "links").
+{% endcomment %}
+<nav aria-label="Breadcrumb" class="text-sm">
+    <a href="{% url 'home' %}"
+       class="app-focus inline-flex min-h-10 items-center gap-1.5 text-mute hover:text-ink"><span aria-hidden="true">←</span> Sites</a>
+</nav>
+<header class="mt-2">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 class="app-title min-w-0 break-words">{{ project.name }}</h1>
+        <p class="app-badge {% if project.state == 'active' %}app-badge-ok{% else %}app-badge-warn{% endif %}">
+            <span class="app-dot" aria-hidden="true"></span>{{ project.get_state_display }}
+        </p>
+    </div>
+    <p class="app-meta mt-2 min-w-0">
+        <a href="{{ project.normalized_sitemap_url }}"
+           class="app-focus block max-w-full truncate hover:text-ink hover:underline"
+           title="{{ project.normalized_sitemap_url }}"
+           target="_blank"
+           rel="noopener noreferrer">{{ project.normalized_sitemap_url }}</a>
+    </p>
+</header>
+<div class="mt-6 border-b border-rule">
+    <nav class="-mb-px flex gap-6 overflow-x-auto" aria-label="Site sections">
+        <a href="{% url 'sitemap_details' project.uuid %}"
+           class="app-tab mb-0 pt-3"
+           {% if active_tab == 'overview' %}aria-current="page"{% endif %}>Overview</a>
+        <a href="{% url 'sitemap_articles' project.uuid %}"
+           class="app-tab mb-0 pt-3"
+           {% if active_tab == 'articles' %}aria-current="page"{% endif %}>Articles</a>
+        <a href="{% url 'sitemap_links' project.uuid %}"
+           class="app-tab mb-0 pt-3"
+           {% if active_tab == 'links' %}aria-current="page"{% endif %}>Links</a>
+    </nav>
+</div>

@@ -106,3 +106,57 @@ class SitemapDeleteForm(forms.Form):
         if confirmation != self.project_name:
             raise forms.ValidationError("Enter the site name exactly to confirm deletion.")
         return confirmation
+
+
+class WaitlistForm(forms.Form):
+    """Public request to join; the website field is a honeypot left empty by people."""
+
+    email = forms.EmailField(
+        label="Email",
+        max_length=254,
+        widget=forms.EmailInput(
+            attrs={
+                "autocomplete": "email",
+                "class": "app-input mt-2 block w-full",
+                "placeholder": "you@example.com",
+            }
+        ),
+    )
+    name = forms.CharField(
+        label="Name",
+        max_length=120,
+        required=False,
+        widget=forms.TextInput(
+            attrs={"autocomplete": "name", "class": "app-input mt-2 block w-full"}
+        ),
+    )
+    site_url = forms.URLField(
+        label="Your site",
+        max_length=2048,
+        required=False,
+        assume_scheme="https",
+        widget=forms.URLInput(
+            attrs={
+                "autocomplete": "url",
+                "class": "app-input mt-2 block w-full",
+                "placeholder": "https://example.com",
+            }
+        ),
+    )
+    note = forms.CharField(
+        label="What would you use CiteGuild for?",
+        max_length=1000,
+        required=False,
+        widget=forms.Textarea(attrs={"class": "app-input mt-2 block w-full", "rows": 4}),
+    )
+    website = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={"autocomplete": "off", "tabindex": "-1"}),
+    )
+
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()
+
+    @property
+    def is_probably_automated(self):
+        return bool(self.cleaned_data.get("website"))

@@ -1,34 +1,38 @@
 {% extends "base_app.html" %}
-{% block title %}Network links · {{ project.name }} · {{ block.super }}{% endblock title %}
+{% block title %}Detected citations · {{ project.name }} · {{ block.super }}{% endblock title %}
 {% block content %}
-    <div class="mx-auto w-full max-w-6xl px-6 py-10 lg:px-8">
-        <nav aria-label="Breadcrumb"
-             class="text-base text-gray-500 sm:text-sm dark:text-gray-400">
-            <a href="{% url 'sitemap_details' project.uuid %}"
-               class="text-green-700 dark:text-green-300">← {{ project.name }}</a>
-        </nav>
-        <header class="mt-6 border-b border-gray-950/10 pb-7 dark:border-white/10">
-            <p class="font-semibold text-green-700 dark:text-green-300">Network links</p>
-            <h1 class="mt-2 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{{ project.name }}</h1>
-            <p class="mt-2 max-w-2xl text-pretty text-base text-gray-600 sm:text-sm dark:text-gray-300">Only links between different CiteGuild member sites are included. External and same-site links are excluded.</p>
-        </header>
-        <nav class="mt-7 flex gap-7 overflow-x-auto border-b border-gray-950/10 dark:border-white/10"
-             aria-label="Network link direction">
-            <a href="?direction=in"
-               {% if details.direction == 'in' %}aria-current="page"{% endif %}
-               class="app-focus shrink-0 border-b-2 px-1 pb-4 font-semibold {% if details.direction == 'in' %}border-green-700 text-green-700 dark:border-green-300 dark:text-green-300{% else %}border-transparent text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white{% endif %}">Links in</a>
-            <a href="?direction=out"
-               {% if details.direction == 'out' %}aria-current="page"{% endif %}
-               class="app-focus shrink-0 border-b-2 px-1 pb-4 font-semibold {% if details.direction == 'out' %}border-green-700 text-green-700 dark:border-green-300 dark:text-green-300{% else %}border-transparent text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white{% endif %}">Links out</a>
-        </nav>
+    <div class="mx-auto w-full max-w-6xl px-5 pt-6 pb-16 sm:px-8">
+        {% include "pages/partials/site_header.html" with active_tab="links" %}
+        <section class="py-8" aria-labelledby="network-links-heading">
+            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <div class="min-w-0">
+                    <h2 id="network-links-heading" class="app-section-title">Detected citations</h2>
+                    <p class="app-help mt-1 max-w-[72ch]">
+                        Only links between different CiteGuild member sites are included. External and same-site links are excluded. A recorded link is an observation, not something CiteGuild arranged.
+                    </p>
+                </div>
+                <nav class="flex shrink-0 gap-1" aria-label="Network link direction">
+                    <a href="?direction=in"
+                       {% if details.direction == 'in' %}aria-current="page"{% endif %}
+                       class="{% if details.direction == 'in' %}app-button-secondary{% else %}app-button-ghost{% endif %}">Received</a>
+                    <a href="?direction=out"
+                       {% if details.direction == 'out' %}aria-current="page"{% endif %}
+                       class="{% if details.direction == 'out' %}app-button-secondary{% else %}app-button-ghost{% endif %}">Given</a>
+                </nav>
+            </div>
+        </section>
         {% if details.domain_summaries %}
-            <section class="@container border-b border-gray-950/10 py-6 dark:border-white/10"
+            <section class="grid gap-x-10 gap-y-3 border-t border-rule py-6 md:grid-cols-[16rem_minmax(0,1fr)]"
                      aria-labelledby="network-domain-heading">
-                <div class="flex flex-col gap-2 @md:flex-row @md:items-baseline @md:justify-between">
-                    <h2 id="network-domain-heading" class="text-balance font-semibold">
-                        {% if details.direction == 'in' %}Linking domains{% else %}Linked domains{% endif %}
+                <div>
+                    <h2 id="network-domain-heading" class="app-section-title">
+                        {% if details.direction == 'in' %}
+                            Linking domains
+                        {% else %}
+                            Linked domains
+                        {% endif %}
                     </h2>
-                    <p class="text-base text-gray-500 sm:text-sm dark:text-gray-400">
+                    <p class="app-meta mt-1">
                         {% if details.domain_count > details.domain_summaries|length %}
                             Top {{ details.domain_summaries|length }} of {{ details.domain_count }} network domains
                         {% else %}
@@ -36,67 +40,141 @@
                         {% endif %}
                     </p>
                 </div>
-                <ul class="mt-4 flex flex-wrap gap-2" role="list">
+                <ul class="min-w-0 divide-y divide-rule" role="list">
                     {% for summary in details.domain_summaries %}
-                        <li class="flex min-w-0 items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 dark:bg-gray-800">
-                            <p class="max-w-60 truncate text-base font-medium sm:text-sm">{{ summary.domain }}</p>
-                            <p class="shrink-0 text-base tabular-nums text-gray-600 sm:text-sm dark:text-gray-300">{{ summary.link_count }} link{{ summary.link_count|pluralize }}</p>
+                        <li class="flex items-baseline justify-between gap-4 py-2 first:pt-0 last:pb-0">
+                            <p class="min-w-0 truncate font-mono text-sm text-ink"
+                               title="{{ summary.domain }}">{{ summary.domain }}</p>
+                            <p class="app-meta shrink-0 tabular-nums">{{ summary.link_count }} link{{ summary.link_count|pluralize }}</p>
                         </li>
                     {% endfor %}
                 </ul>
             </section>
         {% endif %}
-        {% if details.links %}
-            <ul class="divide-y divide-gray-950/10 dark:divide-white/10" role="list">
-                {% for link in details.links %}
-                    <li class="py-6">
-                        <div class="flex items-start justify-between gap-5">
-                            <div class="min-w-0">
-                                <p class="truncate font-semibold">{{ link.anchor_text|default:"No anchor text" }}</p>
-                                {% if details.direction == 'in' %}
-                                    <p class="mt-2 text-base text-gray-600 sm:text-sm dark:text-gray-300">From {{ link.source_article.project.normalized_host }}</p>
-                                    <p class="mt-1 truncate text-base sm:text-sm">
-                                        <a href="{{ link.source_article.normalized_canonical_url }}"
-                                           class="text-green-700 dark:text-green-300"
-                                           target="_blank"
-                                           rel="noopener noreferrer">{{ link.source_article.normalized_canonical_url }}</a>
-                                    </p>
-                                {% else %}
-                                    <p class="mt-2 text-base text-gray-600 sm:text-sm dark:text-gray-300">To {{ link.target_project.normalized_host }}</p>
-                                    <p class="mt-1 truncate text-base sm:text-sm">
-                                        <a href="{{ link.normalized_destination_url }}"
-                                           class="text-green-700 dark:text-green-300"
-                                           target="_blank"
-                                           rel="noopener noreferrer">{{ link.normalized_destination_url }}</a>
-                                    </p>
-                                {% endif %}
-                                <p class="mt-2 text-base text-gray-500 sm:text-sm dark:text-gray-400">Last detected {{ link.last_detected_at|date:"M j, Y" }}</p>
-                            </div>
-                            <p class="shrink-0 text-base font-semibold sm:text-sm {% if link.is_active %}text-green-700 dark:text-green-300{% else %}text-gray-500 dark:text-gray-400{% endif %}">{% if link.is_active %}Active{% else %}Historical{% endif %}</p>
-                        </div>
-                    </li>
-                {% endfor %}
-            </ul>
-            {% if details.links.paginator.num_pages > 1 %}
-                <nav class="mt-6 flex items-center justify-between gap-4 border-t border-gray-950/10 pt-6 text-base sm:text-sm dark:border-white/10"
-                     aria-label="Network links pagination">
-                    {% if details.links.has_previous %}
-                        <a href="?direction={{ details.direction }}&amp;page={{ details.links.previous_page_number }}"
-                           class="app-button-secondary">Previous</a>
-                    {% else %}
-                        <span></span>
-                    {% endif %}
-                    <span>Page {{ details.links.number }} of {{ details.links.paginator.num_pages }}</span>
-                    {% if details.links.has_next %}
-                        <a href="?direction={{ details.direction }}&amp;page={{ details.links.next_page_number }}"
-                           class="app-button-secondary">Next</a>
-                    {% else %}
-                        <span></span>
-                    {% endif %}
-                </nav>
+        <section id="links"
+                 aria-label="{% if details.direction == 'in' %}Detected citations received{% else %}Detected citations given{% endif %}">
+            {% if details.links %}
+                <div class="overflow-x-auto border-y border-rule">
+                    <table class="block w-full text-left text-sm md:table md:min-w-[52rem] md:table-fixed"
+                           role="table">
+                        <caption class="sr-only">
+                            {% if details.direction == 'in' %}
+                                Links from other member sites to this site
+                            {% else %}
+                                Links from this site to other member sites
+                            {% endif %}
+                        </caption>
+                        <thead class="hidden md:table-header-group" role="rowgroup">
+                            <tr class="border-b border-rule text-mute" role="row">
+                                <th scope="col"
+                                    role="columnheader"
+                                    class="app-label-caps w-[28%] py-3 pr-4">Anchor text</th>
+                                <th scope="col"
+                                    role="columnheader"
+                                    class="app-label-caps w-[20%] px-4 py-3">
+                                    {% if details.direction == 'in' %}
+                                        From site
+                                    {% else %}
+                                        To site
+                                    {% endif %}
+                                </th>
+                                <th scope="col" role="columnheader" class="app-label-caps px-4 py-3">
+                                    {% if details.direction == 'in' %}
+                                        Linking page
+                                    {% else %}
+                                        Destination
+                                    {% endif %}
+                                </th>
+                                <th scope="col" role="columnheader" class="app-label-caps w-32 px-4 py-3">Last detected</th>
+                                <th scope="col" role="columnheader" class="app-label-caps w-28 py-3 pl-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="block divide-y divide-rule md:table-row-group" role="rowgroup">
+                            {% for link in details.links %}
+                                <tr class="block py-4 md:table-row md:py-0" role="row">
+                                    <td class="block min-w-0 md:table-cell md:py-3.5 md:pr-4 md:align-top"
+                                        role="cell">
+                                        <p class="truncate font-medium text-ink"
+                                           title="{{ link.anchor_text|default:'No anchor text' }}">
+                                            {{ link.anchor_text|default:"No anchor text" }}
+                                        </p>
+                                    </td>
+                                    {% if details.direction == 'in' %}
+                                        <td class="mt-1 block min-w-0 md:mt-0 md:table-cell md:px-4 md:py-3.5 md:align-top"
+                                            role="cell">
+                                            <p class="truncate font-mono text-xs/5 text-ink-soft"
+                                               title="{{ link.source_article.project.normalized_host }}">
+                                                <span class="md:hidden">From</span> {{ link.source_article.project.normalized_host }}
+                                            </p>
+                                        </td>
+                                        <td class="mt-1 block min-w-0 md:mt-0 md:table-cell md:px-4 md:py-3.5 md:align-top"
+                                            role="cell">
+                                            <a href="{{ link.source_article.normalized_canonical_url }}"
+                                               class="app-meta app-focus block truncate leading-5 hover:text-ink hover:underline"
+                                               title="{{ link.source_article.normalized_canonical_url }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer">{{ link.source_article.normalized_canonical_url }}</a>
+                                        </td>
+                                    {% else %}
+                                        <td class="mt-1 block min-w-0 md:mt-0 md:table-cell md:px-4 md:py-3.5 md:align-top"
+                                            role="cell">
+                                            <p class="truncate font-mono text-xs/5 text-ink-soft"
+                                               title="{{ link.target_project.normalized_host }}">
+                                                <span class="md:hidden">To</span> {{ link.target_project.normalized_host }}
+                                            </p>
+                                        </td>
+                                        <td class="mt-1 block min-w-0 md:mt-0 md:table-cell md:px-4 md:py-3.5 md:align-top"
+                                            role="cell">
+                                            <a href="{{ link.normalized_destination_url }}"
+                                               class="app-meta app-focus block truncate leading-5 hover:text-ink hover:underline"
+                                               title="{{ link.normalized_destination_url }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer">{{ link.normalized_destination_url }}</a>
+                                        </td>
+                                    {% endif %}
+                                    <td class="app-meta mt-3 mr-3 inline-block leading-5 whitespace-nowrap md:mt-0 md:mr-0 md:table-cell md:px-4 md:py-3.5 md:align-top"
+                                        role="cell">
+                                        <span class="md:hidden">Last detected</span>
+                                        {{ link.last_detected_at|date:"M j, Y" }}
+                                    </td>
+                                    <td class="mt-3 inline-block md:mt-0 md:table-cell md:py-3.5 md:pl-4 md:align-top"
+                                        role="cell">
+                                        {% if link.is_active %}
+                                            <span class="app-badge app-badge-ok"><span class="app-dot" aria-hidden="true"></span>Active</span>
+                                        {% else %}
+                                            <span class="app-badge"><span class="app-dot" aria-hidden="true"></span>Historical</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% include "components/link_pagination.html" with page=details.links parameter="page" other_parameter="direction" other_page=details.direction anchor="links" label="Network links" %}
+            {% else %}
+                <div class="border-y border-rule py-10">
+                    <h3 class="app-section-title">
+                        {% if details.direction == 'in' %}
+                            No citations received yet
+                        {% else %}
+                            No citations given yet
+                        {% endif %}
+                    </h3>
+                    <p class="app-help mt-1 max-w-[72ch]">
+                        No network links in this direction have been detected.
+                        {% if details.direction == 'in' %}
+                            When another member's article links to one of this site's articles, the link appears here once a later sync has read that article.
+                        {% else %}
+                            When one of this site's articles links to another member's article, the link appears here once a later sync has read that article.
+                        {% endif %}
+                        Links are recorded when they are observed; CiteGuild does not place or guarantee them.
+                    </p>
+                    <p class="mt-5">
+                        <a href="{% url 'sitemap_articles' project.uuid %}"
+                           class="app-button-secondary">Check indexed articles</a>
+                    </p>
+                </div>
             {% endif %}
-        {% else %}
-            <p class="mt-8 border-y border-gray-950/10 py-8 text-base text-gray-600 dark:border-white/10 dark:text-gray-300">No network links in this direction have been detected.</p>
-        {% endif %}
+        </section>
     </div>
 {% endblock content %}

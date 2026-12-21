@@ -1,57 +1,61 @@
-{% extends "base_landing.html" %}
+{% extends "base_auth.html" %}
 {% load widget_tweaks %}
 {% block meta %}
-    <title>Verify Sign-In | CiteGuild</title>
+    <title>Verify your sign-in | CiteGuild</title>
     <meta name="robots" content="noindex, nofollow" />
 {% endblock meta %}
 {% block content %}
-    <section class="mx-auto w-full max-w-md px-6 py-12"
-             aria-labelledby="mfa-heading">
-        <h1 id="mfa-heading" class="text-2xl font-bold tracking-tight">Verify your sign-in</h1>
-        <p class="app-text-muted mt-3 text-sm leading-6">
+    <section aria-labelledby="mfa-heading">
+        <h1 id="mfa-heading" class="app-title">Verify your sign-in</h1>
+        <p class="mt-3 text-ink-soft">
             Your account has a passkey or security key. When you sign in with a password, we also ask for that key to protect your account.
         </p>
         {% url 'mfa_authenticate' as action_url %}
         {% if webauthn_form %}
             <form id="webauthn_form"
-                  class="mt-6"
+                  class="mt-8"
                   method="post"
                   action="{{ action_url }}">
                 {% csrf_token %}
                 {{ webauthn_form.credential }}
-                <div class="text-sm text-red-700 dark:text-red-300" role="alert">
+                <div class="text-sm font-medium text-danger" role="alert">
                     {{ webauthn_form.non_field_errors }}
                     {{ webauthn_form.credential.errors }}
                 </div>
                 <button id="mfa_webauthn_authenticate"
                         type="button"
-                        class="app-button-primary w-full">Use your passkey</button>
+                        class="app-button-primary app-button-lg w-full">Use your passkey</button>
             </form>
+            <div class="mt-6">{% include "account/partials/or_divider.html" %}</div>
         {% endif %}
-        <form class="mt-8 space-y-4" method="post" action="{{ action_url }}">
+        <form class="mt-6 space-y-5" method="post" action="{{ action_url }}">
             {% csrf_token %}
-            <div class="text-sm text-red-700 dark:text-red-300" role="alert">{{ form.non_field_errors }}</div>
+            <div class="text-sm font-medium text-danger" role="alert">{{ form.non_field_errors }}</div>
             <div>
-                <label for="{{ form.code.id_for_label }}" class="block text-sm font-medium">
+                <label for="{{ form.code.id_for_label }}" class="app-label">
                     {% if "totp" in MFA_SUPPORTED_TYPES %}Authenticator or recovery code{% else %}Recovery code{% endif %}
                 </label>
-                <p id="recovery-help" class="app-text-muted mt-2 text-sm leading-6">
+                {% if "totp" in MFA_SUPPORTED_TYPES %}
+                    {% render_field form.code class="app-input mt-2 block min-h-11 w-full font-mono" placeholder="" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" aria-describedby="recovery-help" %}
+                {% else %}
+                    {% render_field form.code class="app-input mt-2 block min-h-11 w-full font-mono" placeholder="" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="recovery-help" %}
+                {% endif %}
+                <div class="mt-2 text-sm font-medium text-danger" role="alert">{{ form.code.errors }}</div>
+                <p id="recovery-help" class="app-help">
                     {% if "totp" in MFA_SUPPORTED_TYPES %}
                         Enter a code from your authenticator app or a saved recovery code.
                     {% else %}
                         If you cannot use your passkey, enter one of the recovery codes you saved when setting it up. This is not a code sent by email.
                     {% endif %}
                 </p>
-                {% render_field form.code class="app-input mt-3 w-full" placeholder="Recovery code" aria-describedby="recovery-help" %}
-                <div class="mt-2 text-sm text-red-700 dark:text-red-300" role="alert">{{ form.code.errors }}</div>
             </div>
-            <button type="submit" class="app-button-secondary w-full">Verify code</button>
+            <button type="submit" class="app-button-secondary app-button-lg w-full">Verify code</button>
         </form>
-        <div class="app-text-muted mt-8 text-sm leading-6">
+        <div class="mt-8 space-y-3 border-t border-rule pt-6 text-sm/6 text-mute">
             <p>
                 Passkeys are tied to the domain where you created them. A passkey created on citeguild.lvtd.dev will not work on citeguild.dev. Use a saved recovery code, then add a new passkey in Settings.
             </p>
-            <p class="mt-3">If you no longer have your recovery codes, contact the site administrator for account recovery.</p>
+            <p>If you no longer have your recovery codes, contact the site administrator for account recovery.</p>
         </div>
         <form id="logout-from-stage"
               class="mt-6"
@@ -59,7 +63,7 @@
               action="{% url 'account_logout' %}">
             {% csrf_token %}
             <input type="hidden" name="next" value="{% url 'account_login' %}" />
-            <button type="submit" class="app-button-secondary w-full">Cancel and return to sign in</button>
+            <button type="submit" class="app-button-ghost w-full">Cancel and return to sign in</button>
         </form>
         {% if webauthn_form %}
             {{ js_data|json_script:"js_data" }}

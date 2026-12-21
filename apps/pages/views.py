@@ -13,12 +13,14 @@ from django.shortcuts import redirect, render
 from django.template import Context, Template
 from django.urls import reverse
 from django.views.decorators.http import require_safe
-from django.views.generic import TemplateView
+from django.views.generic import FormView, TemplateView
 
 from apps.core.analytics import SIGNUP_COMPLETED, has_analytics_consent, track_event
 from apps.core.choices import ProfileStates
+from apps.core.forms import WaitlistForm
 from apps.core.models import Profile
 from apps.core.views import REDACTED_API_KEY, build_absolute_public_url, build_agent_setup_prompt
+from apps.core.waitlist import client_rate_limited, join_waitlist
 from apps.pages.feeds import blog_feed_url
 from apps.pages.services import (
     BLOG_DEFAULT_IMAGE_URL,
@@ -136,6 +138,39 @@ class AccountSignupView(SignupTrackingMixin, SignupView):
 class AccountSignupByPasskeyView(SignupTrackingMixin, SignupByPasskeyView):
     template_name = "account/signup_by_passkey.html"
     tracking_source_name = "passkey"
+
+
+def _waitlist_client_key(request) -> str:
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    return forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
+
+
+class WaitlistView(FormView):
+    """Collect requests to join; membership itself still needs an invitation."""
+
+    template_name = "pages/waitlist.html"
+    form_class = WaitlistForm
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["joined"] = self.request.GET.get("joined") == "1"
+        return context
+
+    def form_valid(self, form):
+        if form.is_probably_automated:
+            return redirect(f"{reverse('waitlist')}?joined=1")
+        if client_rate_limited(_waitlist_client_key(self.request)):
+            form.add_error(
+                None, "Too many requests from this network. Please try again in an hour."
+            )
+            return self.render_to_response(self.get_context_data(form=form), status=429)
+        join_waitlist(
+            email=form.cleaned_data["email"],
+            name=form.cleaned_data["name"],
+            site_url=form.cleaned_data["site_url"],
+            note=form.cleaned_data["note"],
+        )
+        return redirect(f"{reverse('waitlist')}?joined=1")
 
 
 class PricingView(TemplateView):

@@ -1,215 +1,267 @@
 {% extends 'base_app.html' %}
 {% load widget_tweaks %}
-{% block meta %}
-    <title>User Settings | CiteGuild</title>
-    <meta name="robots" content="noindex, nofollow" />
-{% endblock meta %}
+{% block title %}Settings · {{ block.super }}{% endblock title %}
 {% block content %}
-    <div class="mx-auto max-w-5xl px-6 py-14 lg:px-8 lg:py-18">
-        <div class="border-b border-gray-950/10 pb-10 dark:border-white/10">
-            <h1 class="text-4xl font-semibold tracking-tight text-balance">Settings</h1>
-            <p class="app-text-muted mt-4 max-w-[58ch] text-base/7 text-pretty">Manage your account, sign-in methods, API access, and invitations.</p>
-        </div>
-        <div class="mt-8">{% include "components/confirm-email.html" with email_verified=email_verified %}</div>
-        <section class="grid gap-6 border-b border-gray-950/10 py-10 md:grid-cols-[7fr_13fr] dark:border-white/10"
-                 aria-labelledby="email-settings-heading">
-            <div>
-                <h2 id="email-settings-heading" class="text-xl font-semibold">Account email</h2>
-                <p class="app-text-muted mt-2 text-base/7 text-pretty sm:text-sm/6">Used to sign in and receive account notices.</p>
-            </div>
-            <div class="min-w-0">
-                <p class="break-all text-base/7 sm:text-sm/6">{{ user.email }}</p>
-                <p class="app-text-muted mt-2 text-base/7 text-pretty sm:text-sm/6">A new address must be confirmed before it becomes your sign-in email.</p>
-                <div class="mt-4"><a href="{% url 'account_email' %}" class="app-button-secondary">Change email</a></div>
-            </div>
-        </section>
-        <section class="grid gap-6 border-b border-gray-950/10 py-10 md:grid-cols-[7fr_13fr] dark:border-white/10"
-                 aria-labelledby="personal-settings-heading">
-            <div>
-                <h2 id="personal-settings-heading" class="text-xl font-semibold">Personal information</h2>
-                <p class="app-text-muted mt-2 text-base/7 text-pretty sm:text-sm/6">Optional details attached to your account.</p>
-            </div>
-            <form id="settings-form" action="" method="post" class="min-w-0">
-                {% csrf_token %}
-                {{ form.non_field_errors }}
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        {{ form.first_name.errors | safe }}
-                        <label for="{{ form.first_name.id_for_label }}"
-                               class="font-medium text-gray-700 dark:text-gray-200">First name</label>
-                        {% render_field form.first_name id="first-name" name="first-name" type="text" autocomplete="given-name" class="app-input mt-2 w-full" %}
-                    </div>
-                    <div>
-                        {{ form.last_name.errors | safe }}
-                        <label for="{{ form.last_name.id_for_label }}"
-                               class="font-medium text-gray-700 dark:text-gray-200">Last name</label>
-                        {% render_field form.last_name id="last-name" name="last-name" type="text" autocomplete="family-name" class="app-input mt-2 w-full" %}
-                    </div>
-                </div>
-                <div class="mt-5">
-                    <button type="submit" class="app-button-primary">Save changes</button>
-                </div>
-            </form>
-        </section>
-        <section class="grid gap-6 border-b border-gray-950/10 py-10 md:grid-cols-[7fr_13fr] dark:border-white/10"
-                 aria-labelledby="passkey-settings-heading">
-            <div>
-                <h2 id="passkey-settings-heading" class="text-xl font-semibold">Passkeys</h2>
-                <p class="app-text-muted mt-2 text-base/7 text-pretty sm:text-sm/6">Sign in without typing your password.</p>
-                <p class="app-text-muted mt-2 text-sm leading-6">Adding a passkey also protects password sign-ins with an extra verification step. Save your recovery codes in case you lose access to your passkey.</p>
-            </div>
-            <div class="min-w-0">
-                <p class="app-text-muted text-base/7 text-pretty sm:text-sm/6">
-                    {% if passkey_count %}You have {{ passkey_count }} passkey{{ passkey_count|pluralize }} set up.{% else %}No passkeys are configured yet.{% endif %}
-                </p>
-                <div class="mt-4 flex flex-wrap gap-3">
-                    {% if email_verified %}
-                        <a href="{% url 'mfa_add_webauthn' %}" class="app-button-secondary">Add passkey</a>
-                    {% else %}
-                        <button type="button"
-                                disabled
-                                aria-disabled="true"
-                                class="app-button-secondary cursor-not-allowed opacity-60">Confirm email to add passkey</button>
-                    {% endif %}
-                    {% if passkey_count %}
-                        <a href="{% url 'mfa_list_webauthn' %}" class="app-button-secondary">Manage passkeys</a>
-                        {% if has_recovery_codes %}
-                            <a href="{% url 'mfa_view_recovery_codes' %}"
-                               class="app-button-secondary">View recovery codes</a>
-                        {% else %}
-                            <a href="{% url 'mfa_generate_recovery_codes' %}"
-                               class="app-button-secondary">Generate recovery codes</a>
-                        {% endif %}
-                    {% endif %}
-                </div>
-            </div>
-        </section>
-        <section class="grid gap-6 border-b border-gray-950/10 py-10 md:grid-cols-[7fr_13fr] dark:border-white/10"
-                 aria-labelledby="api-key-settings-heading">
-            <div>
-                <h2 id="api-key-settings-heading" class="text-xl font-semibold">API access</h2>
-                <p class="app-text-muted mt-2 text-base/7 text-pretty sm:text-sm/6">Every account receives one private key for the API, CLI, and MCP.</p>
-            </div>
-            <div class="min-w-0">
-                <p class="app-text-muted text-base/7 text-pretty sm:text-sm/6">Send the key with an <code class="font-mono text-gray-950 dark:text-white">Authorization: Bearer</code> or <code class="font-mono text-gray-950 dark:text-white">X-API-Key</code> header.</p>
-                {% if new_api_key %}
-                    <div class="app-panel mt-4 p-4">
-                        <p class="font-medium text-amber-900 dark:text-amber-100">Copy this key now. It will not be shown again on this page.</p>
-                        <code class="mt-3 block overflow-x-auto rounded-lg bg-white p-3 font-mono text-base sm:text-sm dark:bg-gray-950">{{ new_api_key }}</code>
-                    </div>
-                {% elif has_api_key %}
-                    <p class="app-text-muted mt-3 text-base/7 sm:text-sm/6">Active key prefix: <code class="font-mono text-gray-950 dark:text-white">{{ api_key_prefix }}</code></p>
-                {% else %}
-                    <p class="app-text-muted mt-3 text-base/7 sm:text-sm/6">No API key has been generated yet.</p>
-                {% endif %}
-                <form method="post" action="{% url 'rotate_api_key' %}" class="mt-4">
-                    {% csrf_token %}
-                    <button type="submit" class="app-button-secondary">{% if has_api_key %}Rotate key{% else %}Generate key{% endif %}</button>
-                </form>
-            </div>
-        </section>
-        <section class="grid gap-6 border-b border-gray-950/10 py-10 md:grid-cols-[7fr_13fr] dark:border-white/10"
-                 aria-labelledby="invitation-heading">
-            <div>
-                <h2 id="invitation-heading" class="text-xl font-semibold">Invite someone</h2>
-                <p class="app-text-muted mt-2 text-sm/6">CiteGuild is free and invitation-only. Your reusable link lets others join.</p>
-            </div>
-            <div class="min-w-0">
-                <label for="invitation-url" class="block text-sm font-medium">Your invite link</label>
-                <input id="invitation-url"
-                       value="{{ invitation_url }}"
-                       readonly
-                       class="app-input mt-2 block w-full" />
-                <button type="button"
-                        data-copy-button
-                        data-copy-source="#invitation-url"
-                        class="app-button-secondary mt-3"><span data-copy-label>Copy invite link</span></button>
-                <label for="invitation-code" class="mt-5 block text-sm font-medium">Invitation code</label>
-                <input id="invitation-code"
-                       value="{{ invitation_code }}"
-                       readonly
-                       class="app-input mt-2 block w-full font-mono" />
-            </div>
-        </section>
-        {% if has_legacy_billing %}
-            <section class="border-b border-gray-950/10 py-10 dark:border-white/10"
-                     aria-labelledby="billing-settings-heading">
-                <h2 id="billing-settings-heading" class="text-xl font-semibold">Previous billing</h2>
-                <p class="app-text-muted mt-2">Payment is no longer required. Manage any existing subscription or invoices here.</p>
-                <form method="post"
-                      action="{% url 'create_customer_portal_session' %}"
-                      class="mt-4">
-                    {% csrf_token %}
-                    <button type="submit" class="app-button-secondary">Manage billing</button>
-                </form>
-            </section>
+    <div class="mx-auto w-full max-w-6xl px-5 pt-8 pb-16 sm:px-8">
+        <header>
+            <h1 class="app-title">Settings</h1>
+            <p class="mt-2 max-w-[64ch] text-sm/6 text-ink-soft">Manage your account, sign-in methods, API access, and invitations.</p>
+        </header>
+        {% if not email_verified %}
+            <div class="mt-6">{% include "components/confirm-email.html" with email_verified=email_verified %}</div>
         {% endif %}
-        <section class="grid gap-6 py-10 md:grid-cols-[7fr_13fr]"
-                 aria-labelledby="danger-settings-heading"
-                 x-data="{ open: false, confirmation: '' }"
-                 @keydown.escape.window="open = false">
-            <div>
-                <h2 id="danger-settings-heading" class="text-xl font-semibold">Delete account</h2>
-                <p class="app-text-muted mt-2 text-base/7 text-pretty sm:text-sm/6">Permanently remove your account and related data.</p>
-            </div>
-            <div>
-                <p class="text-base/7 text-pretty text-red-800 sm:text-sm/6 dark:text-red-200">This cannot be undone.</p>
-                <button type="button"
-                        @click="open = true; confirmation = ''; $nextTick(() => $refs.deleteConfirmation.focus())"
-                        class="app-button-danger mt-4">Delete account</button>
-            </div>
-            <div x-cloak
-                 x-show="open"
-                 x-transition.opacity
-                 class="fixed inset-0 z-50 flex items-center justify-center"
-                 role="dialog"
-                 aria-modal="true"
-                 aria-label="Delete account confirmation">
-                <div class="absolute inset-0 bg-black/50" @click="open = false"></div>
-                <div x-show="open"
-                     x-transition.scale.origin.center
-                     class="relative mx-4 w-full max-w-lg rounded-xl bg-white p-6 shadow-xl ring-1 ring-gray-950/10 dark:bg-gray-900 dark:shadow-none dark:ring-white/10">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <h4 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Delete account</h4>
-                            <p class="mt-2 text-base/7 text-pretty text-gray-600 sm:text-sm/6 dark:text-gray-300">
-                                This action is irreversible. To confirm, type <span class="font-mono font-semibold">DELETE</span> below.
-                            </p>
-                        </div>
-                        <button type="button"
-                                class="app-focus p-1 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
-                                @click="open = false"
-                                aria-label="Close">
-                            <span aria-hidden="true">×</span>
-                        </button>
+        <div class="mt-8 border-t border-rule lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-x-12">
+            <nav class="-mx-5 flex gap-x-5 overflow-x-auto border-b border-rule px-5 whitespace-nowrap sm:-mx-8 sm:px-8 lg:sticky lg:top-20 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:border-b-0 lg:px-0 lg:py-6"
+                 aria-label="Settings sections">
+                <a href="#email-settings-heading"
+                   class="app-nav-link flex min-h-10 shrink-0 items-center">Account email</a>
+                <a href="#personal-settings-heading"
+                   class="app-nav-link flex min-h-10 shrink-0 items-center">Personal information</a>
+                <a href="#passkey-settings-heading"
+                   class="app-nav-link flex min-h-10 shrink-0 items-center">Passkeys</a>
+                <a href="#api-key-settings-heading"
+                   class="app-nav-link flex min-h-10 shrink-0 items-center">API key</a>
+                <a href="#invitation-heading"
+                   class="app-nav-link flex min-h-10 shrink-0 items-center">Invitations</a>
+                {% if has_legacy_billing %}
+                    <a href="#billing-settings-heading"
+                       class="app-nav-link flex min-h-10 shrink-0 items-center">Previous billing</a>
+                {% endif %}
+                <a href="#danger-settings-heading"
+                   class="app-nav-link flex min-h-10 shrink-0 items-center">Delete account</a>
+            </nav>
+            <div class="min-w-0 divide-y divide-rule">
+                <section class="py-8" aria-labelledby="email-settings-heading">
+                    <h2 id="email-settings-heading" class="app-section-title">Account email</h2>
+                    <p class="app-help mt-1">Used to sign in and receive account notices.</p>
+                    <p class="mt-4 font-mono text-sm break-all text-ink">{{ user.email }}</p>
+                    <p class="app-help max-w-[64ch]">A new address must be confirmed before it becomes your sign-in email.</p>
+                    <div class="mt-4">
+                        <a href="{% url 'account_email' %}" class="app-button-secondary">Change email</a>
                     </div>
-                    <form method="post"
-                          action="{% url 'delete_account' %}"
-                          class="mt-6 space-y-4">
+                </section>
+                <section class="py-8" aria-labelledby="personal-settings-heading">
+                    <h2 id="personal-settings-heading" class="app-section-title">Personal information</h2>
+                    <p class="app-help mt-1">Optional details attached to your account.</p>
+                    <form id="settings-form" action="" method="post" class="mt-5 max-w-xl">
                         {% csrf_token %}
-                        <div>
-                            <label for="delete-confirmation"
-                                   class="font-medium text-gray-700 dark:text-gray-300">Confirmation</label>
-                            <input id="delete-confirmation"
-                                   name="confirmation"
-                                   type="text"
-                                   autocomplete="off"
-                                   x-ref="deleteConfirmation"
-                                   x-model="confirmation"
-                                   placeholder="Type DELETE"
-                                   class="app-input mt-2 w-full" />
+                        {{ form.non_field_errors }}
+                        <div class="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="first-name" class="app-label">First name</label>
+                                <div class="mt-2">
+                                    {{ form.first_name.errors | safe }}
+                                    {% render_field form.first_name id="first-name" type="text" autocomplete="given-name" class="app-input block w-full" %}
+                                </div>
+                            </div>
+                            <div>
+                                <label for="last-name" class="app-label">Last name</label>
+                                <div class="mt-2">
+                                    {{ form.last_name.errors | safe }}
+                                    {% render_field form.last_name id="last-name" type="text" autocomplete="family-name" class="app-input block w-full" %}
+                                </div>
+                            </div>
                         </div>
-                        <div class="flex items-center justify-end gap-3">
-                            <button type="button" class="app-button-secondary" @click="open = false">Cancel</button>
-                            <button type="submit"
-                                    :disabled="confirmation !== 'DELETE'"
-                                    class="inline-flex min-h-9 items-center justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-50">
-                                Yes, delete my account
-                            </button>
+                        <div class="mt-5">
+                            <button type="submit" class="app-button-primary">Save changes</button>
                         </div>
                     </form>
-                </div>
+                </section>
+                <section class="py-8" aria-labelledby="passkey-settings-heading">
+                    <h2 id="passkey-settings-heading" class="app-section-title">Passkeys</h2>
+                    <p class="app-help mt-1">Sign in without typing your password.</p>
+                    <p class="mt-4 flex items-center gap-2 text-sm font-medium text-ink">
+                        <span class="app-dot {% if passkey_count %}text-ok{% else %}text-mute{% endif %}"
+                              aria-hidden="true"></span>
+                        {% if passkey_count %}
+                            You have {{ passkey_count }} passkey{{ passkey_count|pluralize }} set up.
+                        {% else %}
+                            No passkeys are configured yet.
+                        {% endif %}
+                    </p>
+                    <p class="app-help max-w-[64ch]">
+                        Adding a passkey also protects password sign-ins with an extra verification step. Save your recovery codes in case you lose access to your passkey.
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        {% if email_verified %}
+                            <a href="{% url 'mfa_add_webauthn' %}" class="app-button-secondary">Add passkey</a>
+                        {% else %}
+                            <button type="button"
+                                    disabled
+                                    aria-disabled="true"
+                                    class="app-button-secondary">Confirm email to add passkey</button>
+                        {% endif %}
+                        {% if passkey_count %}
+                            <a href="{% url 'mfa_list_webauthn' %}" class="app-button-secondary">Manage passkeys</a>
+                            {% if has_recovery_codes %}
+                                <a href="{% url 'mfa_view_recovery_codes' %}"
+                                   class="app-button-secondary">View recovery codes</a>
+                            {% else %}
+                                <a href="{% url 'mfa_generate_recovery_codes' %}"
+                                   class="app-button-secondary">Generate recovery codes</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </section>
+                <section class="py-8" aria-labelledby="api-key-settings-heading">
+                    <h2 id="api-key-settings-heading" class="app-section-title">API key</h2>
+                    <p class="app-help mt-1 max-w-[64ch]">
+                        One private key per account. Your writing agent uses it to search member articles through the MCP server, the CLI, or the API.
+                    </p>
+                    <div class="mt-5 max-w-xl">
+                        {% if new_api_key %}
+                            <div class="app-alert app-alert-warn" role="status">
+                                <p class="font-semibold">Copy this key now. It will not be shown again on this page.</p>
+                            </div>
+                            <label for="new-api-key" class="app-label mt-4">Your new API key</label>
+                            <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+                                <input id="new-api-key"
+                                       type="text"
+                                       value="{{ new_api_key }}"
+                                       readonly
+                                       autocomplete="off"
+                                       spellcheck="false"
+                                       class="app-input block w-full min-w-0 font-mono" />
+                                <button type="button"
+                                        data-copy-button
+                                        data-copy-source="#new-api-key"
+                                        class="app-button-primary shrink-0">
+                                    <span data-copy-label>Copy key</span>
+                                </button>
+                            </div>
+                        {% elif has_api_key %}
+                            <dl class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+                                <dt class="font-medium text-ink">Active key prefix:</dt>
+                                <dd>
+                                    <code class="rounded-md bg-sunk px-1.5 py-0.5 font-mono text-ink">{{ api_key_prefix }}</code>
+                                </dd>
+                            </dl>
+                            <p class="app-help">The full key is shown once, when it is generated. If you have lost it, rotate to get a new one.</p>
+                        {% else %}
+                            <p class="flex items-center gap-2 text-sm font-medium text-ink">
+                                <span class="app-dot text-mute" aria-hidden="true"></span>
+                                No API key has been generated yet.
+                            </p>
+                        {% endif %}
+                        <pre class="app-code-panel mt-5" aria-label="Request headers that carry the key"><code><span class="text-code-mute"># send the key with either header</span>
+Authorization: Bearer $CITEGUILD_API_KEY
+X-API-Key: $CITEGUILD_API_KEY</code></pre>
+                        <form method="post"
+                              action="{% url 'rotate_api_key' %}"
+                              class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                            {% csrf_token %}
+                            <button type="submit" class="app-button-secondary">
+                                {% if has_api_key %}
+                                    Rotate key
+                                {% else %}
+                                    Generate key
+                                {% endif %}
+                            </button>
+                            {% if has_api_key %}
+                                <p class="text-sm text-mute">Rotating replaces the current key, which stops working.</p>
+                            {% endif %}
+                        </form>
+                    </div>
+                </section>
+                <section class="py-8" aria-labelledby="invitation-heading">
+                    <h2 id="invitation-heading" class="app-section-title">Invite someone</h2>
+                    <p class="app-help mt-1 max-w-[64ch]">
+                        CiteGuild is free and invitation-only. Your reusable link lets others join; send it to publishers whose articles you would want an agent to find.
+                    </p>
+                    <div class="mt-5 max-w-xl">
+                        <label for="invitation-url" class="app-label">Your invite link</label>
+                        <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+                            <input id="invitation-url"
+                                   type="text"
+                                   value="{{ invitation_url }}"
+                                   readonly
+                                   class="app-input block w-full min-w-0 font-mono" />
+                            <button type="button"
+                                    data-copy-button
+                                    data-copy-source="#invitation-url"
+                                    class="app-button-primary shrink-0">
+                                <span data-copy-label>Copy invite link</span>
+                            </button>
+                        </div>
+                        <p class="app-help">Opens the sign-up page with your invitation already filled in.</p>
+                        <label for="invitation-code" class="app-label mt-6">Invitation code</label>
+                        <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+                            <input id="invitation-code"
+                                   type="text"
+                                   value="{{ invitation_code }}"
+                                   readonly
+                                   class="app-input block w-full min-w-0 font-mono" />
+                            <button type="button"
+                                    data-copy-button
+                                    data-copy-source="#invitation-code"
+                                    class="app-button-secondary shrink-0">
+                                <span data-copy-label>Copy code</span>
+                            </button>
+                        </div>
+                        <p class="app-help">The same invitation as a code, for someone who is already on the sign-up page.</p>
+                    </div>
+                </section>
+                {% if has_legacy_billing %}
+                    <section class="py-8" aria-labelledby="billing-settings-heading">
+                        <h2 id="billing-settings-heading" class="app-section-title">Previous billing</h2>
+                        <p class="app-help mt-1 max-w-[64ch]">Payment is no longer required. Manage any existing subscription or invoices here.</p>
+                        <form method="post"
+                              action="{% url 'create_customer_portal_session' %}"
+                              class="mt-4">
+                            {% csrf_token %}
+                            <button type="submit" class="app-button-secondary">Manage billing</button>
+                        </form>
+                    </section>
+                {% endif %}
+                <section class="pt-8"
+                         aria-labelledby="danger-settings-heading"
+                         x-data="{ open: false, confirmation: '' }"
+                         @keydown.escape.window="open = false">
+                    <div class="rounded-xl border border-danger/40 p-5 sm:p-6">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div class="min-w-0">
+                                <h2 id="danger-settings-heading" class="app-section-title text-danger">Delete account</h2>
+                                <p class="app-help mt-1 max-w-[56ch]">
+                                    Permanently remove your account and related data, including your sites and their indexed articles. This cannot be undone.
+                                </p>
+                            </div>
+                            <button type="button"
+                                    aria-haspopup="dialog"
+                                    @click="open = true; confirmation = ''; $nextTick(() => $refs.deleteConfirmation.focus())"
+                                    class="app-button-danger shrink-0 self-start">Delete account</button>
+                        </div>
+                    </div>
+                    <dialog class="app-dialog"
+                            aria-labelledby="delete-account-dialog-title"
+                            x-effect="open ? ($el.open || $el.showModal()) : ($el.open && $el.close())"
+                            @close="open = false">
+                        <form method="post" action="{% url 'delete_account' %}" class="p-6">
+                            {% csrf_token %}
+                            <h3 id="delete-account-dialog-title" class="app-section-title">Delete account</h3>
+                            <p class="mt-2 text-sm/6 text-ink-soft">
+                                This action is irreversible. To confirm, type <span class="font-mono font-semibold text-ink">DELETE</span> below.
+                            </p>
+                            <div class="mt-5">
+                                <label for="delete-confirmation" class="app-label">Confirmation</label>
+                                <input id="delete-confirmation"
+                                       name="confirmation"
+                                       type="text"
+                                       autocomplete="off"
+                                       x-ref="deleteConfirmation"
+                                       x-model="confirmation"
+                                       placeholder="DELETE"
+                                       class="app-input mt-2 block w-full font-mono" />
+                            </div>
+                            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                                <button type="button" class="app-button-secondary" @click="open = false">Cancel</button>
+                                <button type="submit"
+                                        :disabled="confirmation !== 'DELETE'"
+                                        class="app-button-danger">Yes, delete my account</button>
+                            </div>
+                        </form>
+                    </dialog>
+                </section>
             </div>
-        </section>
+        </div>
     </div>
 {% endblock content %}

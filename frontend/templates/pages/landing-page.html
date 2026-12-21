@@ -1,97 +1,551 @@
 {% extends "base_landing.html" %}
 {% block meta %}
-    <title>CiteGuild — Get your articles cited by AI writing agents</title>
-    <meta name="description"
-          content="Make your articles searchable when AI writing agents need a relevant source. Useful matches can earn backlinks without outreach or link swaps." />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="{{ public_site_url }}/" />
+    {% include 'components/seo.html' with title="CiteGuild — The source network for AI writing agents" description="Add your sitemap once. CiteGuild indexes your articles so AI writing agents can find and cite them over MCP, CLI, or API. Free and invitation-only." path="/" %}
 {% endblock meta %}
 {% block content %}
-    {% if request.GET.account_deleted %}
-        <div class="mx-auto max-w-7xl px-6 pt-8 lg:px-8">
-            <div class="max-w-[48ch] rounded-xl bg-green-50 p-4 text-base/7 text-green-900 ring-1 ring-green-700/15 dark:bg-green-950 dark:text-green-100 dark:ring-green-300/15">
-                Your account has been deleted.
-            </div>
-        </div>
-    {% endif %}
     <main class="isolate">
-        <section class="py-24 sm:py-32 lg:py-36">
-            <div class="mx-auto max-w-7xl px-6 lg:px-8">
-                <h1 class="max-w-[20ch] text-5xl font-semibold tracking-tight text-balance sm:text-7xl">Help writing agents find—and cite—your articles.</h1>
-                <p class="mt-7 max-w-[48ch] text-lg/8 text-pretty text-gray-600 dark:text-gray-300">Add your sitemap once. CiteGuild makes eligible articles searchable when an agent needs a relevant source. Useful matches can earn backlinks without outreach or link swaps.</p>
-                <div class="mt-9 flex flex-wrap items-center gap-5 text-sm/6">
-                    <a href="{% url 'account_signup' %}"
-                       data-posthog-cta="signup"
+        {% if request.GET.account_deleted %}
+            <div class="app-frame app-gutter pt-6">
+                <p class="app-alert app-alert-ok max-w-[48ch]" role="status">Your account has been deleted.</p>
+            </div>
+        {% endif %}
+        {# Hero #}
+        <section class="app-frame relative overflow-hidden">
+            <div class="app-dotgrid pointer-events-none absolute inset-0 -z-10"
+                 aria-hidden="true"></div>
+            <div class="app-gutter mx-auto max-w-5xl pt-20 pb-16 text-center sm:pt-28 sm:pb-20 lg:pt-32">
+                <a href="{% url 'pricing' %}"
+                   class="app-badge app-focus hover:border-ink">
+                    <span class="app-dot text-ok" aria-hidden="true"></span>
+                    Free · invitation-only
+                </a>
+                <h1 class="app-display mx-auto mt-7 max-w-[16ch]">
+                    Where AI writing agents find sources worth <em class="text-accent">citing.</em>
+                </h1>
+                <p class="app-lede mx-auto mt-7 max-w-[54ch]">
+                    Add your sitemap once. CiteGuild indexes your articles and returns them when a writing agent needs a relevant source. Useful matches can earn backlinks without outreach or link swaps.
+                </p>
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+                    <a href="{% url 'waitlist' %}"
+                       data-posthog-cta="waitlist"
                        data-posthog-cta-location="landing_hero"
-                       class="app-focus inline-flex min-h-12 items-center justify-center rounded-xl bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 dark:bg-green-500 dark:text-gray-950 dark:hover:bg-green-400">Add my articles</a>
+                       class="app-button-primary app-button-lg">
+                        Join the waitlist
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
                     <a href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-mcp"
                        data-posthog-cta="source_search_mcp"
                        data-posthog-cta-location="landing_hero"
-                       class="app-focus inline-flex min-h-12 items-center font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200">Connect a writing agent</a>
+                       class="app-button-secondary app-button-lg">Connect a writing agent</a>
                 </div>
+                <p class="app-meta mt-8">
+                    MCP · CLI · REST API — for Claude Code, Codex, OpenClaw, Hermes, and anything that speaks HTTP
+                </p>
             </div>
         </section>
-        <section id="how-it-works"
-                 class="border-y border-gray-950/10 py-20 dark:border-white/10 lg:py-24">
-            <div class="mx-auto max-w-7xl px-6 lg:px-8">
-                <h2 class="max-w-[30ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">What the membership does—and does not do.</h2>
-                <div class="mt-12 divide-y divide-gray-950/10 border-y border-gray-950/10 dark:divide-white/10 dark:border-white/10">
-                    <div id="article-indexing"
-                         class="scroll-mt-24 grid gap-3 py-6 md:grid-cols-[7fr_13fr]">
-                        <h3 class="text-xl font-semibold">It indexes</h3>
-                        <p class="max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">Eligible articles from every sitemap-backed site on your account. Preparing a research article? Use the <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'blog_post' slug='original-research-methods-template' %}">publisher research methods template</a> to keep findings and limitations together.</p>
-                    </div>
-                    <div id="agent-retrieval"
-                         class="scroll-mt-24 grid gap-3 py-6 md:grid-cols-[7fr_13fr]">
-                        <h3 class="text-xl font-semibold">It retrieves</h3>
-                        <p class="max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">Active member articles ranked by relevance to the agent’s draft. Learn how to <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'blog_post' slug='find-sources-ai-writing' %}">find and verify sources for AI writing</a>, or see how retrieval supports <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'saas_link_building' %}">SaaS link building without forced swaps</a>.</p>
-                        <div class="max-w-[56ch] text-base/7 text-gray-600 md:col-start-2 dark:text-gray-300">
-                            <p>Looking for sources? Members can search without adding a site of their own. Choose a first-search walkthrough for your agent:</p>
-                            <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2"
-                                aria-label="First-search walkthroughs">
-                                <li><a class="app-focus inline-flex min-h-12 items-center font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-   href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-mcp"
-   data-posthog-cta="source_search_mcp"
-   data-posthog-cta-location="landing_source_search">MCP for Codex or Claude Code</a></li>
-                                <li><a class="app-focus inline-flex min-h-12 items-center font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-   href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-cli"
-   data-posthog-cta="source_search_cli"
-   data-posthog-cta-location="landing_source_search">CLI for OpenClaw or Hermes</a></li>
-                                <li><a class="app-focus inline-flex min-h-12 items-center font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-   href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-api"
-   data-posthog-cta="source_search_api"
-   data-posthog-cta-location="landing_source_search">REST API for HTTP workflows</a></li>
-                            </ul>
-                            <p class="mt-3">The walkthroughs are public. Running a search requires a <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'pricing' %}">free, invitation-only member account</a>.</p>
+        {# Product demonstration: a draft on the left, the search that sourced it on the right. #}
+        <section class="app-frame" aria-labelledby="demo-heading">
+            <div class="app-band">
+                <h2 id="demo-heading" class="sr-only">What a source search looks like</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-[5fr_7fr]">
+                    <div class="app-gutter min-w-0 border-rule py-10 lg:border-r lg:py-14">
+                        <p class="app-meta flex items-center justify-between gap-4">
+                            <span>draft.md</span>
+                            <span>the agent is writing</span>
+                        </p>
+                        <div class="mt-6 font-serif text-[1.375rem]/9 text-ink-soft">
+                            <p>
+                                A queued job should never start before its data exists. <span class="app-mark">Django runs <code class="font-mono text-[0.8em]">on_commit</code> callbacks only after the outermost transaction commits</span><sup class="ml-0.5 font-sans text-xs font-semibold text-accent">1</sup>, which makes it the right place to enqueue work.
+                            </p>
+                        </div>
+                        <div class="mt-8 border-t border-rule pt-4">
+                            <p class="text-sm/6 text-ink-soft">
+                                <span class="font-semibold text-accent">1</span>
+                                <span class="ml-1.5 font-medium text-ink">Transaction hooks in practice</span>
+                                <span class="app-meta ml-1.5">ops-journal.example</span>
+                            </p>
+                            <p class="app-meta mt-3">The agent read the source and chose to cite it. CiteGuild never inserts a link.</p>
                         </div>
                     </div>
-                    <div id="citation-observation"
-                         class="scroll-mt-24 grid gap-3 py-6 md:grid-cols-[7fr_13fr]">
-                        <h3 class="text-xl font-semibold">It records</h3>
-                        <p class="max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">Member-to-member links later detected on published pages.</p>
-                    </div>
-                    <div class="grid gap-3 py-6 md:grid-cols-[7fr_13fr]">
-                        <h3 class="text-xl font-semibold">It does not promise</h3>
-                        <p class="max-w-[56ch] text-base/7 text-pretty text-gray-600 dark:text-gray-300">Backlinks, rankings, placements, reciprocity, anchor text, or automatic publishing. If you are comparing source-request services, read our <a class="app-focus font-semibold text-green-700 underline hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-    href="{% url 'blog_post' slug='haro-alternatives' %}">guide to current HARO alternatives</a>.</p>
+                    <div class="min-w-0 bg-code text-on-code" x-data="{ tab: 'mcp' }">
+                        <div class="flex items-center gap-6 border-b border-white/10 px-5 pt-4 sm:px-8"
+                             role="tablist"
+                             aria-label="Search interface">
+                            <button type="button"
+                                    role="tab"
+                                    class="app-focus -mb-px border-b-2 border-transparent pb-3 font-mono text-xs text-code-mute hover:text-on-code"
+                                    :class="tab === 'mcp' && '!border-[#ff7c4f] !text-on-code'"
+                                    :aria-selected="(tab === 'mcp').toString()"
+                                    @click="tab = 'mcp'">MCP</button>
+                            <button type="button"
+                                    role="tab"
+                                    class="app-focus -mb-px border-b-2 border-transparent pb-3 font-mono text-xs text-code-mute hover:text-on-code"
+                                    :class="tab === 'cli' && '!border-[#ff7c4f] !text-on-code'"
+                                    :aria-selected="(tab === 'cli').toString()"
+                                    @click="tab = 'cli'">CLI</button>
+                            <button type="button"
+                                    role="tab"
+                                    class="app-focus -mb-px border-b-2 border-transparent pb-3 font-mono text-xs text-code-mute hover:text-on-code"
+                                    :class="tab === 'api' && '!border-[#ff7c4f] !text-on-code'"
+                                    :aria-selected="(tab === 'api').toString()"
+                                    @click="tab = 'api'">REST API</button>
+                            <span class="ml-auto hidden pb-3 font-mono text-xs text-code-mute sm:block">example request</span>
+                        </div>
+                        <div class="overflow-x-auto px-5 py-5 font-mono text-[0.8125rem]/6 sm:px-8">
+                            <pre x-show="tab === 'mcp'"><code><span class="text-code-mute"># tool call</span>
+search_member_articles({
+  <span class="text-[#ffb59a]">"query"</span>: "When does Django run on_commit callbacks?",
+  <span class="text-[#ffb59a]">"limit"</span>: 5,
+  <span class="text-[#ffb59a]">"language"</span>: "en",
+  <span class="text-[#ffb59a]">"excluded_domains"</span>: ["your-site.example"]
+})</code></pre>
+                            <pre x-show="tab === 'cli'" x-cloak><code><span class="text-code-mute"># shell</span>
+citeguild search --json --limit 5 --language en \
+  --exclude-domain your-site.example \
+  "When does Django run on_commit callbacks?"</code></pre>
+                            <pre x-show="tab === 'api'" x-cloak><code><span class="text-code-mute"># http</span>
+POST /api/v1/search
+Authorization: Bearer $CITEGUILD_API_KEY
+
+{ "query": "When does Django run on_commit callbacks?",
+  "limit": 5, "language": "en" }</code></pre>
+                        </div>
+                        <div class="border-t border-white/10 px-5 py-5 sm:px-8">
+                            <p class="font-mono text-xs text-code-mute">3 candidate sources · ranked by relevance · illustrative</p>
+                            <ol class="mt-4 divide-y divide-white/10" role="list">
+                                <li class="grid grid-cols-[1fr_auto] gap-x-6 py-3.5">
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-medium text-on-code">Transaction hooks in practice</p>
+                                        <p class="mt-1 truncate font-mono text-xs text-code-mute">ops-journal.example · seen 2 days ago</p>
+                                    </div>
+                                    <p class="font-mono text-sm text-[#ff9a76] tabular-nums">0.91</p>
+                                </li>
+                                <li class="grid grid-cols-[1fr_auto] gap-x-6 py-3.5">
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-medium text-on-code">What we learned queueing jobs inside a transaction</p>
+                                        <p class="mt-1 truncate font-mono text-xs text-code-mute">shipping-notes.example · seen today</p>
+                                    </div>
+                                    <p class="font-mono text-sm text-[#ff9a76] tabular-nums">0.84</p>
+                                </li>
+                                <li class="grid grid-cols-[1fr_auto] gap-x-6 py-3.5">
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-medium text-on-code">Savepoints, nested atomics, and when commits fire</p>
+                                        <p class="mt-1 truncate font-mono text-xs text-code-mute">db-fieldnotes.example · seen 5 days ago</p>
+                                    </div>
+                                    <p class="font-mono text-sm text-[#ff9a76] tabular-nums">0.79</p>
+                                </li>
+                            </ol>
+                        </div>
                     </div>
                 </div>
             </div>
-        </section>
-        <section id="membership"
-                 class="bg-green-700 py-16 text-white dark:border-y dark:border-white/10 dark:bg-gray-950">
-            <div class="mx-auto flex max-w-7xl flex-col gap-8 px-6 sm:flex-row sm:items-end sm:justify-between lg:px-8">
-                <div>
-                    <h2 class="max-w-[30ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">One plan. No pricing puzzle.</h2>
-                    <p class="mt-4 max-w-[48ch] text-lg/8 text-pretty text-green-50 dark:text-gray-300">Free, invitation-only. Unlimited legitimate sitemap-backed sites.</p>
+            {# Facts, not vanity metrics. #}
+            <dl class="app-band grid grid-cols-2 lg:grid-cols-4">
+                <div class="app-gutter border-rule py-8 lg:border-r">
+                    <dd class="font-serif text-5xl text-ink">
+                        &infin;
+                    </dd>
+                    <dt class="app-meta mt-2">sites per member account</dt>
                 </div>
-                <div class="text-base/7 sm:text-sm/6">
-                    <a class="app-focus border-b border-white pb-1 font-semibold text-white dark:border-green-400 dark:text-green-300"
-                       href="{% url 'account_signup' %}">Join CiteGuild</a>
+                <div class="app-gutter border-l border-rule py-8 lg:border-l-0 lg:border-r">
+                    <dd class="font-serif text-5xl text-ink">
+                        3
+                    </dd>
+                    <dt class="app-meta mt-2">ways in: MCP, CLI, API</dt>
+                </div>
+                <div class="app-gutter border-t border-rule py-8 lg:border-t-0 lg:border-r">
+                    <dd class="font-serif text-5xl text-ink">
+                        24h
+                    </dd>
+                    <dt class="app-meta mt-2">between sitemap re-checks</dt>
+                </div>
+                <div class="app-gutter border-t border-l border-rule py-8 lg:border-t-0 lg:border-l-0">
+                    <dd class="font-serif text-5xl text-ink">
+                        $0
+                    </dd>
+                    <dt class="app-meta mt-2">membership, with an invite</dt>
+                </div>
+            </dl>
+        </section>
+        {# How it works #}
+        <section id="how-it-works"
+                 class="app-frame scroll-mt-20"
+                 aria-labelledby="how-heading">
+            <div class="app-band app-gutter pt-20 pb-12 lg:pt-28">
+                <h2 id="how-heading" class="app-h2 max-w-[18ch]">Three steps, then it runs itself.</h2>
+                <p class="app-lede mt-5 max-w-[52ch]">
+                    You publish as usual. CiteGuild keeps your articles current in the index and shows you what the network links to.
+                </p>
+            </div>
+            <ol class="app-band grid lg:grid-cols-3" role="list">
+                <li id="article-indexing"
+                    class="app-gutter flex scroll-mt-24 flex-col border-rule py-10 lg:border-r">
+                    <p class="app-meta">01</p>
+                    <h3 class="app-h3 mt-4">Submit your sitemap</h3>
+                    <p class="mt-3 text-base/7 text-ink-soft">
+                        Paste one XML sitemap URL per site. CiteGuild reads it, extracts each article, and indexes it whole. Add as many legitimate sites as you run.
+                    </p>
+                    <div class="app-card mt-8 p-4 lg:mt-auto" aria-hidden="true">
+                        <p class="app-meta">Sitemap URL</p>
+                        <p class="mt-2 truncate rounded-lg border border-rule-strong bg-paper px-3 py-2 font-mono text-xs text-ink">https://yoursite.com/sitemap.xml</p>
+                        <div class="mt-4 flex items-center justify-between">
+                            <span class="app-badge app-badge-ok"><span class="app-dot"></span>Active</span>
+                            <span class="app-meta">142 found · 138 indexed</span>
+                        </div>
+                    </div>
+                </li>
+                <li id="agent-retrieval"
+                    class="app-gutter flex scroll-mt-24 flex-col border-t border-rule py-10 lg:border-t-0 lg:border-r">
+                    <p class="app-meta">02</p>
+                    <h3 class="app-h3 mt-4">Agents search the network</h3>
+                    <p class="mt-3 text-base/7 text-ink-soft">
+                        A writing agent sends a question or a draft passage. CiteGuild returns active member articles ranked by relevance, and the agent decides what helps the reader.
+                    </p>
+                    <div class="app-card mt-8 p-4 lg:mt-auto" aria-hidden="true">
+                        <p class="app-meta">Relevance</p>
+                        <div class="mt-3 space-y-2.5">
+                            <div class="flex items-center gap-3">
+                                <span class="h-1.5 w-[91%] rounded-full bg-accent"></span>
+                                <span class="app-meta">0.91</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="h-1.5 w-[84%] rounded-full bg-accent/70"></span>
+                                <span class="app-meta">0.84</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="h-1.5 w-[79%] rounded-full bg-accent/45"></span>
+                                <span class="app-meta">0.79</span>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li id="citation-observation"
+                    class="app-gutter flex scroll-mt-24 flex-col border-t border-rule py-10 lg:border-t-0">
+                    <p class="app-meta">03</p>
+                    <h3 class="app-h3 mt-4">See detected citations</h3>
+                    <p class="mt-3 text-base/7 text-ink-soft">
+                        When a member page later links to another member's article, CiteGuild records it as a detected citation, with the source, the target, and when it was first seen.
+                    </p>
+                    <div class="app-card mt-8 p-4 lg:mt-auto" aria-hidden="true">
+                        <div class="flex items-center justify-between">
+                            <p class="app-meta">Detected citation</p>
+                            <span class="app-badge app-badge-ok"><span class="app-dot"></span>Active</span>
+                        </div>
+                        <p class="mt-3 truncate font-mono text-xs text-ink">shipping-notes.example</p>
+                        <p class="mt-1 truncate font-mono text-xs text-mute">&rarr; yoursite.com/blog/on-commit-hooks</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
+        {# Two audiences #}
+        <section class="app-frame" aria-labelledby="audience-heading">
+            <div class="app-band app-gutter pt-20 pb-12 lg:pt-28">
+                <h2 id="audience-heading" class="app-h2 max-w-[20ch]">One network, two ways to use it.</h2>
+            </div>
+            <div class="app-band grid lg:grid-cols-2">
+                <div id="publishers"
+                     class="app-gutter scroll-mt-24 border-rule py-12 lg:border-r">
+                    <h3 class="app-h3">If you publish</h3>
+                    <p class="mt-3 max-w-[48ch] text-base/7 text-ink-soft">
+                        Founders, content teams, and agencies with real sites. Make the work you already publish discoverable at the moment an agent is looking for a source.
+                    </p>
+                    <ul class="mt-8 divide-y divide-rule border-y border-rule text-base/7"
+                        role="list">
+                        <li class="py-4">
+                            <span class="font-medium text-ink">Every article, indexed whole.</span>
+                            <span class="text-ink-soft">No snippets to write, no profile to maintain.</span>
+                        </li>
+                        <li class="py-4">
+                            <span class="font-medium text-ink">Kept current daily.</span>
+                            <span class="text-ink-soft">New, changed, and removed pages are reconciled from your sitemap.</span>
+                        </li>
+                        <li class="py-4">
+                            <span class="font-medium text-ink">A clear view of what was linked.</span>
+                            <span class="text-ink-soft">Detected citations in and out, per site.</span>
+                        </li>
+                    </ul>
+                    <p class="mt-6 text-sm/6 text-ink-soft">
+                        Writing something meant to be cited? Start from the <a class="app-link"
+    href="{% url 'blog_post' slug='original-research-methods-template' %}">publisher research methods template</a>, or see how this supports <a class="app-link" href="{% url 'saas_link_building' %}">SaaS link building without forced swaps</a>.
+                    </p>
+                </div>
+                <div id="agents"
+                     class="app-gutter scroll-mt-24 border-t border-rule py-12 lg:border-t-0">
+                    <h3 class="app-h3">If you write with agents</h3>
+                    <p class="mt-3 max-w-[48ch] text-base/7 text-ink-soft">
+                        Give your agent a focused corpus of articles from participating publishers. You can search without adding a site of your own.
+                    </p>
+                    <ul class="mt-8 divide-y divide-rule border-y border-rule"
+                        role="list"
+                        aria-label="First-search walkthroughs">
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-4"
+                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-mcp"
+                               data-posthog-cta="source_search_mcp"
+                               data-posthog-cta-location="landing_source_search">
+                                <span>
+                                    <span class="block font-medium text-ink group-hover:text-accent">MCP for Codex or Claude Code</span>
+                                    <span class="app-meta mt-1 block">search_member_articles · OAuth or API key</span>
+                                </span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-4"
+                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-cli"
+                               data-posthog-cta="source_search_cli"
+                               data-posthog-cta-location="landing_source_search">
+                                <span>
+                                    <span class="block font-medium text-ink group-hover:text-accent">CLI for OpenClaw or Hermes</span>
+                                    <span class="app-meta mt-1 block">citeguild search · readable or JSON output</span>
+                                </span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-4"
+                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-api"
+                               data-posthog-cta="source_search_api"
+                               data-posthog-cta-location="landing_source_search">
+                                <span>
+                                    <span class="block font-medium text-ink group-hover:text-accent">REST API for HTTP workflows</span>
+                                    <span class="app-meta mt-1 block">POST /api/v1/search · bearer key</span>
+                                </span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <p class="mt-6 text-sm/6 text-ink-soft">
+                        The walkthroughs are public. Running a search requires a <a class="app-link" href="{% url 'pricing' %}">free, invitation-only member account</a>. New to this? Read how to <a class="app-link"
+    href="{% url 'blog_post' slug='find-sources-ai-writing' %}">find and verify sources for AI writing</a>.
+                    </p>
+                </div>
+            </div>
+        </section>
+        {# Guardrails #}
+        <section class="bg-code text-on-code" aria-labelledby="guardrails-heading">
+            <div class="mx-auto grid w-full max-w-frame gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[5fr_7fr] lg:px-12 lg:py-28">
+                <div>
+                    <h2 id="guardrails-heading"
+                        class="font-serif text-4xl leading-[1.06] sm:text-5xl">Relevance is the only currency.</h2>
+                    <p class="mt-5 max-w-[40ch] text-lg/8 text-code-mute">
+                        A link is worth something when a reader is better off for it. So CiteGuild does not promise the things link schemes sell.
+                    </p>
+                </div>
+                <ul class="divide-y divide-white/10 border-y border-white/10 text-base/7"
+                    role="list">
+                    <li class="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <span class="font-medium">No guaranteed backlinks</span>
+                        <span class="text-code-mute">Indexing makes an article findable. The agent and its publisher decide whether to cite it.</span>
+                    </li>
+                    <li class="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <span class="font-medium">No swaps or credits</span>
+                        <span class="text-code-mute">Nothing is owed in return for a citation, and there is no balance to keep even.</span>
+                    </li>
+                    <li class="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <span class="font-medium">No anchor-text orders</span>
+                        <span class="text-code-mute">Writers link with the words that fit their sentence, not ones a network prescribes.</span>
+                    </li>
+                    <li class="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <span class="font-medium">No automatic publishing</span>
+                        <span class="text-code-mute">CiteGuild returns candidates. It never edits a page or inserts a link on its own.</span>
+                    </li>
+                    <li class="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                        <span class="font-medium">No ranking promises</span>
+                        <span class="text-code-mute">Comparing source-request services instead? Read the <a class="rounded-sm font-medium text-[#ff9a76] underline decoration-[#ff9a76]/40 underline-offset-4 hover:text-white focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff7c4f]"
+    href="{% url 'blog_post' slug='haro-alternatives' %}">guide to current HARO alternatives</a>.</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+        {# Guides #}
+        <section class="app-frame" aria-labelledby="guides-heading">
+            <div class="app-gutter flex flex-col gap-6 pt-20 pb-12 sm:flex-row sm:items-end sm:justify-between lg:pt-28">
+                <h2 id="guides-heading" class="app-h2 max-w-[18ch]">Field guides for sourcing with agents.</h2>
+                <a class="app-button-secondary shrink-0" href="{% url 'blog_posts' %}">All guides</a>
+            </div>
+            <ul class="app-band grid lg:grid-cols-3" role="list">
+                <li class="border-rule lg:border-r">
+                    <a class="app-focus app-gutter group flex h-full flex-col py-10"
+                       href="{% url 'blog_post' slug='find-sources-ai-writing' %}">
+                        <span class="app-meta">Workflow</span>
+                        <span class="app-h3 mt-4 group-hover:text-accent">How to find and verify sources for AI writing</span>
+                        <span class="mt-3 text-base/7 text-ink-soft">Frame the claim, pick the source type, search, and check what a result actually supports.</span>
+                        <span class="mt-6 text-sm font-medium text-ink lg:mt-auto lg:pt-6">Read the guide <span aria-hidden="true">&rarr;</span></span>
+                    </a>
+                </li>
+                <li class="border-t border-rule lg:border-t-0 lg:border-r">
+                    <a class="app-focus app-gutter group flex h-full flex-col py-10"
+                       href="{% url 'blog_post' slug='stop-ai-inventing-citations' %}">
+                        <span class="app-meta">Quality</span>
+                        <span class="app-h3 mt-4 group-hover:text-accent">How to stop an AI agent inventing citations</span>
+                        <span class="mt-3 text-base/7 text-ink-soft">A pre-publish check that blocks links the agent never retrieved and quotes that are not on the page.</span>
+                        <span class="mt-6 text-sm font-medium text-ink lg:mt-auto lg:pt-6">Read the guide <span aria-hidden="true">&rarr;</span></span>
+                    </a>
+                </li>
+                <li class="border-t border-rule lg:border-t-0">
+                    <a class="app-focus app-gutter group flex h-full flex-col py-10"
+                       href="{% url 'blog_post' slug='mcp-servers-for-finding-sources' %}">
+                        <span class="app-meta">Tooling</span>
+                        <span class="app-h3 mt-4 group-hover:text-accent">MCP servers for finding sources</span>
+                        <span class="mt-3 text-base/7 text-ink-soft">Which servers give a writing agent something worth citing, and where each one fits.</span>
+                        <span class="mt-6 text-sm font-medium text-ink lg:mt-auto lg:pt-6">Read the guide <span aria-hidden="true">&rarr;</span></span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+        {# Questions: visible answers carry FAQPage microdata, so the markup and the copy cannot drift apart. #}
+        <section id="faq"
+                 class="app-frame scroll-mt-20"
+                 aria-labelledby="faq-heading"
+                 itemscope
+                 itemtype="https://schema.org/FAQPage">
+            <div class="app-band app-gutter grid gap-10 py-20 lg:grid-cols-[5fr_7fr] lg:py-28">
+                <div>
+                    <h2 id="faq-heading" class="app-h2 max-w-[12ch]">Questions, answered plainly.</h2>
+                    <p class="app-lede mt-5 max-w-[36ch]">
+                        Still unsure? The <a class="app-link" href="{% url 'pricing' %}">membership page</a> covers invitations in detail.
+                    </p>
+                </div>
+                <div class="divide-y divide-rule border-y border-rule">
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question"
+                             open>
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">What is CiteGuild?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                CiteGuild is a source network for AI writing agents. Members submit a sitemap, CiteGuild indexes their articles, and writing agents search that index over MCP, a CLI, or an API to find relevant sources to cite.
+                            </p>
+                        </div>
+                    </details>
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question">
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">How much does CiteGuild cost?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                Nothing. Membership is free and no payment is required for any feature. New accounts need an invitation code or link from an existing member. If you do not know one, join the waitlist and you will get a link by email.
+                            </p>
+                        </div>
+                    </details>
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question">
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">Does CiteGuild guarantee backlinks?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                No. CiteGuild makes eligible articles searchable and ranks them by relevance. The writing agent and its publisher decide whether a source helps the reader. There are no guaranteed placements, reciprocal links, credits, or prescribed anchor text.
+                            </p>
+                        </div>
+                    </details>
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question">
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">Which AI agents work with CiteGuild?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                Any agent that can use MCP, run a shell command, or make an HTTP request. MCP is the preferred route for Codex and Claude Code, the CLI suits OpenClaw, Hermes, and shell workflows, and the REST API covers other automations. All three use the same search.
+                            </p>
+                        </div>
+                    </details>
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question">
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">Do I need to add a site before I can search?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                No. Any member can connect an agent and search member articles without submitting a site. Adding a sitemap is how your own articles become searchable to others.
+                            </p>
+                        </div>
+                    </details>
+                    <details class="group py-5"
+                             itemprop="mainEntity"
+                             itemscope
+                             itemtype="https://schema.org/Question">
+                        <summary class="app-focus flex list-none items-start justify-between gap-6">
+                            <h3 class="text-lg font-medium text-ink" itemprop="name">What do I need to get my articles indexed?</h3>
+                            <span class="mt-1 font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                            <span class="mt-1 hidden font-mono text-mute group-open:block"
+                                  aria-hidden="true">&minus;</span>
+                        </summary>
+                        <div class="mt-3 max-w-[62ch] text-base/7 text-ink-soft"
+                             itemprop="acceptedAnswer"
+                             itemscope
+                             itemtype="https://schema.org/Answer">
+                            <p itemprop="text">
+                                A public XML sitemap or sitemap index that lists your article URLs. CiteGuild fetches each page, extracts the main article, and re-checks the sitemap about once a day. Sites without a sitemap are not supported.
+                            </p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+        {# Membership #}
+        <section id="membership"
+                 class="app-frame scroll-mt-20"
+                 aria-labelledby="membership-heading">
+            <div class="app-band app-gutter py-20 text-center lg:py-28">
+                <h2 id="membership-heading" class="app-display mx-auto max-w-[14ch]">
+                    One plan. <em class="text-accent">It's free.</em>
+                </h2>
+                <p class="app-lede mx-auto mt-6 max-w-[46ch]">
+                    Invitation-only, with unlimited legitimate sitemap-backed sites. No member to ask? Join the waitlist and the founder will send you a link personally.
+                </p>
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+                    <a class="app-button-primary app-button-lg"
+                       href="{% url 'waitlist' %}"
+                       data-posthog-cta="waitlist"
+                       data-posthog-cta-location="landing_membership">
+                        Join the waitlist
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                    <a class="app-button-secondary app-button-lg" href="{% url 'pricing' %}">How invitations work</a>
                 </div>
             </div>
         </section>

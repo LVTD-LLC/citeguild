@@ -1,0 +1,6 @@
+{# Errors for one field, shown directly under its input. Pass `errors`. #}
+{% for error in errors %}
+    <p class="mt-2 text-sm font-medium text-danger">
+        <span class="sr-only">Error:</span> {{ error }}
+    </p>
+{% endfor %}

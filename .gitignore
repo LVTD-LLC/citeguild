@@ -10,6 +10,7 @@ frontend/static/.assets-ready
 frontend/static/css/
 frontend/static/js/
 frontend/static/vendors/js/
+frontend/static/fonts/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

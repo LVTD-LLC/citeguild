@@ -15,6 +15,7 @@ from apps.core.models import (
     ProjectSyncRequest,
     SitemapCandidate,
     SitemapInventory,
+    WaitlistEntry,
 )
 
 admin.site.register(EmailSent)
@@ -31,3 +32,12 @@ admin.site.register(ArticleCrawlAttempt)
 admin.site.register(ArticleEmbedding)
 admin.site.register(OutboundLinkObservation)
 admin.site.register(DetectedNetworkLink)
+
+
+@admin.register(WaitlistEntry)
+class WaitlistEntryAdmin(admin.ModelAdmin):
+    list_display = ("email", "name", "site_url", "created_at", "invited_at")
+    list_filter = ("invited_at",)
+    search_fields = ("email", "name", "site_url")
+    readonly_fields = ("uuid", "created_at", "updated_at")
+    ordering = ("-created_at",)

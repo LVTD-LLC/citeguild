@@ -1,5 +1,6 @@
 {% extends "base_landing.html" %}
 {% block meta %}
+    {# Written by hand: title, description, canonical, robots, and image come from the post's front matter. #}
     <title>{{ blog_post.title }} | CiteGuild Blog</title>
     <meta name="description" content="{{ blog_post.description }}" />
     {% if blog_post.metadata_keywords %}
@@ -11,13 +12,13 @@
           type="application/rss+xml"
           title="CiteGuild Blog"
           href="{{ blog_feed_url }}" />
+    <meta property="og:site_name" content="CiteGuild" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="{{ blog_post.title }}" />
-    <meta property="og:url" content="{{ canonical_url }}" />
     <meta property="og:description" content="{{ blog_post.description }}" />
+    <meta property="og:url" content="{{ canonical_url }}" />
     <meta property="og:image" content="{{ blog_post.image_url }}" />
     {% if blog_post.image_alt %}<meta property="og:image:alt" content="{{ blog_post.image_alt }}" />{% endif %}
-    <meta property="og:site_name" content="CiteGuild" />
     <meta property="og:locale" content="en_US" />
     <meta property="article:published_time"
           content="{{ blog_post.published_at|date:'c' }}" />
@@ -31,20 +32,151 @@
     {% if blog_post.image_alt %}<meta name="twitter:image:alt" content="{{ blog_post.image_alt }}" />{% endif %}
 {% endblock meta %}
 {% block content %}
-    <article class="container px-4 py-8 mx-auto md:relative">
-        <div class="mx-auto max-w-3xl">
-            <a href="{% url 'blog_posts' %}"
-               class="inline-flex rounded-md text-sm font-semibold text-green-700 hover:text-green-800 dark:text-green-300 dark:hover:text-green-200">&larr; Blog</a>
-            <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
-                <time datetime="{{ blog_post.published_at|date:'Y-m-d' }}">{{ blog_post.published_at|date:"M j, Y" }}</time>
-                <span>{{ blog_post.reading_time_minutes }} min read</span>
-                <span>{{ blog_post.author }}</span>
+    <main class="isolate">
+        <article>
+            <header class="app-frame">
+                <div class="app-gutter pt-12 pb-12 sm:pt-16 sm:pb-14">
+                    <nav class="app-meta flex flex-wrap items-center gap-x-2"
+                         aria-label="Breadcrumb">
+                        <a href="{% url 'blog_posts' %}"
+                           class="app-focus underline decoration-rule-strong underline-offset-4 hover:text-ink">Guides</a>
+                        {% if blog_post.topics %}
+                            <span aria-hidden="true">/</span>
+                            <span>{{ blog_post.topics|first }}</span>
+                        {% endif %}
+                    </nav>
+                    <h1 class="mt-6 max-w-[22ch] font-serif text-4xl leading-[1.06] tracking-[-0.01em] text-ink sm:text-5xl lg:text-6xl">
+                        {{ blog_post.title }}
+                    </h1>
+                    <p class="app-lede mt-6 max-w-[62ch]">{{ blog_post.description }}</p>
+                    <p class="app-meta mt-7 flex flex-wrap gap-x-3 gap-y-1">
+                        <time datetime="{{ blog_post.published_at|date:'Y-m-d' }}">{{ blog_post.published_at|date:"M j, Y" }}</time>
+                        <span aria-hidden="true">·</span>
+                        <span>{{ blog_post.reading_time_minutes }} min read</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{{ blog_post.author }}</span>
+                        {% if blog_post.updated_at|date:'Y-m-d' != blog_post.published_at|date:'Y-m-d' %}
+                            <span aria-hidden="true">·</span>
+                            <span>Updated <time datetime="{{ blog_post.updated_at|date:'Y-m-d' }}">{{ blog_post.updated_at|date:"M j, Y" }}</time></span>
+                        {% endif %}
+                    </p>
+                </div>
+            </header>
+            {# The contents list is built from the article's h2 headings; without JavaScript the article reads the same. #}
+            <div class="app-frame"
+                 x-data="{ sections: [] }"
+                 x-init="sections = Array.from($refs.body.querySelectorAll('h2')).map((heading, index) => { if (!heading.id) { heading.id = 'section-' + (index + 1); } return { id: heading.id, label: heading.textContent.trim() }; })">
+                <div class="app-band grid lg:grid-cols-[minmax(0,1fr)_19rem]">
+                    <div class="app-gutter min-w-0 border-rule py-10 lg:border-r lg:py-14">
+                        <details class="group mb-10 border-y border-rule py-4 lg:hidden"
+                                 x-show="sections.length > 1"
+                                 x-cloak>
+                            <summary class="app-focus flex list-none items-center justify-between gap-6 text-sm font-medium text-ink">
+                                On this page
+                                <span class="font-mono text-mute group-open:hidden" aria-hidden="true">+</span>
+                                <span class="hidden font-mono text-mute group-open:block"
+                                      aria-hidden="true">&minus;</span>
+                            </summary>
+                            <ol class="mt-3 space-y-2 text-sm/6" role="list">
+                                <template x-for="section in sections" :key="section.id">
+                                    <li>
+                                        <a class="app-focus text-ink-soft hover:text-accent"
+                                           :href="'#' + section.id"
+                                           x-text="section.label"></a>
+                                    </li>
+                                </template>
+                            </ol>
+                        </details>
+                        <div class="app-prose max-w-[70ch]" x-ref="body">{{ blog_post.html|safe }}</div>
+                    </div>
+                    <aside class="app-gutter border-t border-rule py-10 lg:border-t-0 lg:px-8 lg:py-14"
+                           aria-label="About this guide">
+                        <div class="lg:sticky lg:top-24">
+                            <nav class="mb-10 hidden lg:block"
+                                 aria-label="On this page"
+                                 x-show="sections.length > 1"
+                                 x-cloak>
+                                <p class="app-section-title text-sm">On this page</p>
+                                <ol class="mt-4 max-h-[55vh] space-y-2.5 overflow-y-auto border-l border-rule pl-4 text-sm/5"
+                                    role="list">
+                                    <template x-for="section in sections" :key="section.id">
+                                        <li>
+                                            <a class="app-focus block text-ink-soft hover:text-accent"
+                                               :href="'#' + section.id"
+                                               x-text="section.label"></a>
+                                        </li>
+                                    </template>
+                                </ol>
+                            </nav>
+                            <p class="app-section-title text-sm">Keep going</p>
+                            <ul class="mt-4 space-y-2.5 text-sm/5" role="list">
+                                <li>
+                                    <a class="app-nav-link" href="{% url 'blog_posts' %}">All guides</a>
+                                </li>
+                                {% if blog_post.slug != 'find-sources-ai-writing' %}
+                                    <li>
+                                        <a class="app-nav-link"
+                                           href="{% url 'blog_post' slug='find-sources-ai-writing' %}">Find and verify sources for AI writing</a>
+                                    </li>
+                                {% endif %}
+                                <li>
+                                    <a class="app-nav-link" href="{% url 'pricing' %}">Membership</a>
+                                </li>
+                                <li>
+                                    <a class="app-nav-link" href="{{ blog_feed_url }}">RSS feed</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </aside>
+                </div>
             </div>
-            <h1 class="mt-4 mb-4 text-3xl font-bold">{{ blog_post.title }}</h1>
-            <p class="mb-8 text-lg leading-8 text-gray-600 dark:text-gray-300">{{ blog_post.description }}</p>
-            <div class="max-w-none prose prose-lg dark:prose-invert">{{ blog_post.html|safe }}</div>
-        </div>
-    </article>
+        </article>
+        <section class="app-frame" aria-labelledby="post-cta-heading">
+            <div class="app-band grid lg:grid-cols-[7fr_5fr]">
+                <div class="app-gutter border-rule py-14 lg:border-r lg:py-20">
+                    <h2 id="post-cta-heading" class="app-h2 max-w-[18ch]">Give your agent sources worth citing.</h2>
+                    <p class="app-lede mt-5 max-w-[50ch]">
+                        CiteGuild is a searchable index of member articles for writing agents. Membership is free and invitation-only, and no citation is ever guaranteed.
+                    </p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <a class="app-button-primary app-button-lg" href="{% url 'pricing' %}">
+                            See how membership works
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <a class="app-button-secondary app-button-lg"
+                           href="{% url 'blog_posts' %}">Read more guides</a>
+                    </div>
+                </div>
+                <div class="app-gutter border-t border-rule py-14 lg:border-t-0 lg:py-20">
+                    <h2 class="app-section-title">Related</h2>
+                    <ul class="mt-4 divide-y divide-rule border-y border-rule text-base/7"
+                        role="list">
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-3.5"
+                               href="{% url 'landing' %}#how-it-works">
+                                <span class="font-medium text-ink group-hover:text-accent">How CiteGuild works</span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-3.5"
+                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-mcp">
+                                <span class="font-medium text-ink group-hover:text-accent">Run a first source search</span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-focus group flex items-center justify-between gap-6 py-3.5"
+                               href="{% url 'saas_link_building' %}">
+                                <span class="font-medium text-ink group-hover:text-accent">SaaS link building without forced swaps</span>
+                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
 {% endblock content %}
 {% block schema %}
     <script type="application/ld+json">{{ schema_json|safe }}</script>

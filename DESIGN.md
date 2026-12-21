@@ -1,338 +1,309 @@
 ---
 version: alpha
 name: "CiteGuild"
-description: "Calm, trustworthy product system for CiteGuild's source-discovery and indexing workflows."
+description: "Editorial index: warm paper, ink, serif display, mono metadata, one vermilion accent, and a highlighter mark for cited passages."
 colors:
-  primary: "#15803D"
-  primary-hover: "#166534"
-  primary-soft: "#DCFCE7"
-  secondary: "#0F172A"
-  secondary-soft: "#E2E8F0"
-  accent: "#2563EB"
-  neutral: "#F8FAFC"
-  surface: "#FFFFFF"
-  surface-muted: "#F1F5F9"
-  surface-dark: "#020617"
-  border: "#E2E8F0"
-  border-dark: "#1E293B"
-  text: "#0F172A"
-  text-muted: "#475569"
-  text-inverse: "#FFFFFF"
-  success: "#166534"
-  warning: "#F59E0B"
-  danger: "#DC2626"
+  paper: "#F6F4EE"
+  sunk: "#EEEBE2"
+  raised: "#FDFCF9"
+  ink: "#191815"
+  ink-soft: "#45423B"
+  mute: "#6A665D"
+  rule: "#DEDACF"
+  rule-strong: "#C2BDB0"
+  accent: "#BF3B14"
+  accent-strong: "#9F2F0D"
+  on-accent: "#FFFFFF"
+  mark: "#FFE17A"
+  on-mark: "#191815"
+  ok: "#1D6A39"
+  ok-soft: "#E1EFE2"
+  warn: "#835400"
+  warn-soft: "#F6EACC"
+  danger: "#B3261E"
+  danger-soft: "#F9E2DF"
+  code: "#14130F"
+  on-code: "#F2EFE6"
+  code-mute: "#A39E91"
+colors-dark:
+  paper: "#121110"
+  sunk: "#0C0B0A"
+  raised: "#1B1A18"
+  ink: "#F2EFE6"
+  ink-soft: "#D3CEC1"
+  mute: "#A19C8F"
+  rule: "#2C2A26"
+  rule-strong: "#47433C"
+  accent: "#FF7C4F"
+  accent-strong: "#FF9A76"
+  on-accent: "#1C0D06"
+  mark: "#F6D553"
+  ok: "#7ED79A"
+  ok-soft: "#13271A"
+  warn: "#F1C46B"
+  warn-soft: "#2A210F"
+  danger: "#FF8D83"
+  danger-soft: "#2F1614"
 typography:
-  headline-display:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
-    fontSize: 60px
-    fontWeight: 800
-    lineHeight: 1
-    letterSpacing: -0.04em
-  headline-lg:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
-    fontSize: 48px
-    fontWeight: 800
-    lineHeight: 1.05
-    letterSpacing: -0.035em
-  headline-md:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
-    fontSize: 30px
-    fontWeight: 700
-    lineHeight: 1.15
-    letterSpacing: -0.025em
-  headline-sm:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
-    fontSize: 24px
-    fontWeight: 700
-    lineHeight: 1.2
+  display:
+    fontFamily: Instrument Serif, Iowan Old Style, Georgia, serif
+    fontSize: 80px
+    fontWeight: 400
+    lineHeight: 1.02
     letterSpacing: -0.015em
+  headline-lg:
+    fontFamily: Instrument Serif, Iowan Old Style, Georgia, serif
+    fontSize: 48px
+    fontWeight: 400
+    lineHeight: 1.06
+    letterSpacing: -0.01em
+  headline-md:
+    fontFamily: Instrument Serif, Iowan Old Style, Georgia, serif
+    fontSize: 28px
+    fontWeight: 400
+    lineHeight: 1.2
   body-lg:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist, ui-sans-serif, system-ui, sans-serif
     fontSize: 18px
     fontWeight: 400
-    lineHeight: 1.65
+    lineHeight: 1.75
   body-md:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist, ui-sans-serif, system-ui, sans-serif
     fontSize: 16px
     fontWeight: 400
-    lineHeight: 1.65
+    lineHeight: 1.75
   body-sm:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist, ui-sans-serif, system-ui, sans-serif
     fontSize: 14px
     fontWeight: 400
-    lineHeight: 1.55
-  label-md:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
-    fontSize: 14px
-    fontWeight: 600
-    lineHeight: 1.3
-  label-caps:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
-    fontSize: 12px
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: 0.08em
-  code-sm:
-    fontFamily: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace
-    fontSize: 13px
-    fontWeight: 500
     lineHeight: 1.6
+  label-md:
+    fontFamily: Geist, ui-sans-serif, system-ui, sans-serif
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.3
+  meta:
+    fontFamily: Geist Mono, ui-monospace, Menlo, Consolas, monospace
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: 0.025em
+  code-sm:
+    fontFamily: Geist Mono, ui-monospace, Menlo, Consolas, monospace
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 1.85
 rounded:
   none: 0px
-  sm: 6px
-  md: 10px
-  lg: 14px
-  xl: 16px
+  sm: 3px
+  md: 8px
+  lg: 12px
   full: 9999px
 spacing:
   xs: 4px
   sm: 8px
-  control: 12px
   md: 16px
   lg: 24px
-  xl: 32px
-  2xl: 48px
-  3xl: 64px
-  section-y: 96px
-  page-x: 24px
-  container: 1200px
+  xl: 40px
+  section-y: 112px
+  gutter: 48px
+  frame: 1216px
+  app: 1152px
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.text-inverse}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
     typography: "{typography.label-md}"
-    rounded: "{rounded.md}"
-    padding: "{spacing.control}"
-  button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
-    textColor: "{colors.text-inverse}"
+    rounded: "{rounded.full}"
   button-secondary:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.secondary}"
-    typography: "{typography.label-md}"
-    rounded: "{rounded.md}"
-    padding: "{spacing.control}"
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+    borderColor: "{colors.rule-strong}"
+    rounded: "{rounded.full}"
+  button-accent:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.full}"
   button-danger:
-    backgroundColor: "{colors.danger}"
-    textColor: "{colors.text-inverse}"
-    typography: "{typography.label-md}"
-    rounded: "{rounded.md}"
-    padding: "{spacing.control}"
-  card:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.xl}"
-    padding: "{spacing.lg}"
-  card-muted:
-    backgroundColor: "{colors.surface-muted}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.xl}"
-    padding: "{spacing.lg}"
-  app-shell:
-    backgroundColor: "{colors.neutral}"
-    textColor: "{colors.text}"
-  nav:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.none}"
+    backgroundColor: "{colors.danger-soft}"
+    textColor: "{colors.danger}"
+    rounded: "{rounded.full}"
   input:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+    borderColor: "{colors.rule-strong}"
     rounded: "{rounded.md}"
-    padding: "{spacing.control}"
-  badge-success:
-    backgroundColor: "{colors.primary-soft}"
-    textColor: "{colors.success}"
-    typography: "{typography.label-caps}"
-    rounded: "{rounded.full}"
-    padding: "{spacing.sm}"
-  badge-warning:
-    backgroundColor: "{colors.warning}"
-    textColor: "{colors.surface-dark}"
-    typography: "{typography.label-caps}"
-    rounded: "{rounded.full}"
-    padding: "{spacing.sm}"
-  badge-neutral:
-    backgroundColor: "{colors.secondary-soft}"
-    textColor: "{colors.secondary}"
-    typography: "{typography.label-caps}"
-    rounded: "{rounded.full}"
-    padding: "{spacing.sm}"
-  link:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.accent}"
-    typography: "{typography.body-md}"
-  divider-light:
-    backgroundColor: "{colors.border}"
-    height: 1px
-  divider-dark:
-    backgroundColor: "{colors.border-dark}"
-    height: 1px
-  muted-copy:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text-muted}"
-    typography: "{typography.body-sm}"
+  card:
+    backgroundColor: "{colors.raised}"
+    borderColor: "{colors.rule}"
+    rounded: "{rounded.lg}"
+  code-panel:
+    backgroundColor: "{colors.code}"
+    textColor: "{colors.on-code}"
+    rounded: "{rounded.lg}"
 ---
 
 # CiteGuild Design System
 
 ## Overview
 
-This file is the project-level design source of truth for humans and AI coding agents. It follows the public Google Labs Code [`DESIGN.md`](https://github.com/google-labs-code/design.md) alpha format: YAML design tokens first, then markdown guidance explaining how to apply them.
+CiteGuild looks like a well-kept reference index: warm paper, near-black ink,
+a serif for anything that should be read as a statement, and a monospace for
+anything that is a fact about the system (counts, hosts, timestamps, commands).
+One vermilion accent marks the single most important thing in view. A yellow
+highlighter mark is reserved for one idea: a passage that was cited.
 
-CiteGuild should feel like dependable research infrastructure, not an SEO marketplace or a growth-hack dashboard. The authenticated product is quiet, precise, and status-oriented; marketing surfaces can explain the network effect more expressively, but must keep the promise grounded in relevant source discovery.
+The product serves two readers. Publishers want to know that their articles
+are indexed and what was linked. People who write with agents want to see the
+exact call that returns sources. Both should feel they are looking at an
+honest instrument, not an advertisement. Show the real tool call, the real
+states, and the real limits.
 
-The primary user may be a person configuring sites or an agent consuming search. Human screens should make the system state legible: subscription eligibility, sitemap health, indexing progress, active/inactive article counts, agent connection, and detected citations. Never imply that a citation is promised or that CiteGuild caused a detected link.
+The source of truth for values is `frontend/src/styles/index.css`. Templates
+use semantic Tailwind utilities generated from those variables (`bg-paper`,
+`text-ink`, `border-rule`, `text-accent`) and the `app-*` component classes.
+Light and dark mode are one palette swap on `.dark`, so templates do not carry
+`dark:` variants. Do not use Tailwind's raw gray, green, or slate scales.
 
 ## Colors
 
-The palette uses practical neutrals with a confident green for healthy discovery and indexing actions.
+| Role | Utility | Use |
+| --- | --- | --- |
+| Paper | `bg-paper` | Page background |
+| Sunk | `bg-sunk` | Quiet wells: panels, hover fills, read-only fields |
+| Raised | `bg-raised` | Cards, inputs, dialogs, secondary buttons |
+| Ink | `text-ink` | Headings, primary text, primary button fill |
+| Ink soft | `text-ink-soft` | Body copy |
+| Mute | `text-mute` | Metadata, help text, placeholders |
+| Rule | `border-rule` | Hairlines between regions |
+| Rule strong | `border-rule-strong` | Control borders |
+| Accent | `text-accent`, `bg-accent` | Links, one emphasised word, active tab, the key number |
+| Mark | `app-mark` | Highlighter for a cited passage only |
+| Ok / warn / danger | `app-badge-*`, `app-alert-*` | Status, always paired with a text label |
+| Code | `bg-code` + `text-on-code` | Terminal and request panels; dark in both themes |
 
-- **Primary (#15803D):** Main action color for subscription, Add Site, Copy Prompt, selected states, and healthy discovery/indexing signals.
-- **Secondary (#0F172A):** Deep slate for headlines, app chrome, and high-contrast UI surfaces.
-- **Accent (#2563EB):** Secondary action/link color. Use it for navigation emphasis and informational affordances, not the main conversion path.
-- **Neutral/Surface (#F8FAFC / #FFFFFF / #F1F5F9):** Light surfaces for pages, cards, forms, dashboards, and marketing sections.
-- **Semantic colors:** Green for success, amber for warning, red for destructive or error states.
+Checked contrast pairs (WCAG AA for normal text): ink, ink-soft, and mute on
+paper, sunk, and raised; accent on paper and raised; on-accent on accent;
+ok/warn/danger on their soft fills; on-code and code-mute on code; the same
+roles in the dark palette. Recheck a pair before introducing a new one.
 
-Do not use green to suggest guaranteed SEO growth or a promised backlink. Detected citations, retrieval scores, and indexing state need explicit labels and supporting text rather than color-only meaning.
-
-Check contrast whenever colors move. Body copy, helper text, labels, placeholders, and disabled-but-readable text must meet WCAG AA contrast on both light and dark surfaces. Gray text on tinted backgrounds often fails; use a darker shade of the surface hue or move closer to `text`.
+Accent is scarce. A screen should have one accent-filled control at most; the
+default primary action is the ink button.
 
 ## Typography
 
-Use a system sans-serif stack for speed, reliability, and low setup friction. Add a brand font later only if it improves the product enough to justify the dependency.
+- **Display and headings:** Instrument Serif, weight 400 only. Italic is the
+  emphasis device, used on one or two words in a hero (`<em class="text-accent">`).
+  Never fake a bold serif.
+- **Body and UI:** Geist (variable). 16px/1.75 for prose, 14px for controls
+  and dense rows.
+- **Metadata and code:** Geist Mono at 12 to 13px. Use `app-meta` for
+  timestamps, counts, hosts, file names, and identifiers.
+- Fonts are self-hosted from `frontend/static/fonts/` (copied from
+  `@fontsource` packages by `scripts/copy-vendor-assets.mjs`). No remote font
+  or image requests.
 
-- **Headlines:** Bold with restrained tight tracking for landing pages, docs intros, and major empty states. Keep display tracking at `-0.04em` or looser.
-- **Body:** 16px default with generous line height for readable forms, settings pages, docs, and dashboards.
-- **Labels:** Medium-weight labels for form controls and action buttons.
-- **Caps labels:** Reserve these for real metadata and status badges. Do not use
-  eyebrow text above marketing headings or section titles; headings must stand
-  on their own.
-- **Code:** Monospace for API examples, environment variables, commands, tokens, and identifiers.
+Classes: `app-display` (marketing hero only), `app-h2`, `app-h3`, `app-title`
+(product page heading), `app-section-title` (sans, product sections),
+`app-lede`, `app-meta`, `app-label-caps` (table headers only), `app-link`,
+`app-prose` (Markdown and legal content).
 
-Product UI should use fixed type sizes rather than viewport-fluid typography. Reserve hero-scale type for true public heroes; inside app panels, settings pages, dashboards, modals, and cards, keep headings compact enough that controls and content remain scannable. Use `text-wrap: balance` on headings and `text-wrap: pretty` on prose where supported.
+Keep prose to roughly 45 to 75 characters with `max-w-[..ch]`. Product
+headings use `app-title`, not the fluid display size. Do not put an uppercase
+eyebrow above every section; a heading is enough.
 
 ## Layout
 
-Use simple responsive layouts that work well for server-rendered Django pages.
-
-- Keep page content inside a centered max-width container (`1200px`) with `24px` mobile-safe horizontal padding.
-- Use generous vertical rhythm on marketing pages and tighter spacing in authenticated app screens.
-- Keep public heroes single-column by default: a concise promise, a short
-  description directly below it, and one action. Put product demonstrations,
-  diagrams, search results, and other evidence in the next section rather than
-  pairing a giant headline with a card or mock interface on its right.
-- Prefer boring, predictable structure: single column on mobile, 2-column feature areas, and 3-column card groups only when content is truly symmetrical.
-- Forms should be narrow enough to scan comfortably. Dashboards can use wider containers, but avoid dense data walls without hierarchy.
-- Design empty, loading, error, and success states as first-class UI, not afterthoughts.
-- Give fixed-format UI, such as toolbars, icon buttons, counters, tables, and cards, stable dimensions so hover states, labels, and dynamic content do not shift the layout.
-- Make the dashboard sequence obvious: join with an invitation, add a sitemap-backed site,
-  wait for indexing, connect an agent, then inspect detected network activity.
-- Prefer a scannable site list and status detail over a dense generic KPI wall.
-  Put indexing health, detected-link counts, and recent actionable sync failures
-  on the affected site instead of in account-wide summary sections.
-- Use one Add Site action that opens a focused sitemap-only dialog. Infer the
-  initial display name from the normalized hostname and let the owner rename it
-  later.
+- **Public pages** sit in the frame: `app-frame` (1216px, vertical hairlines
+  on both sides) with `app-gutter` padding. Sections are separated by
+  `app-band`, a horizontal hairline with registration ticks where it meets the
+  frame. Multi-column content is laid out as ruled cells (`border-r`,
+  `border-t` on `border-rule`) rather than as floating cards.
+- **Heroes are single column and centred.** The product demonstration comes in
+  the next band, full width. Do not build a split hero with a product card on
+  the right.
+- **Product pages** use a plain `max-w-6xl` column with `px-5 sm:px-8`, a
+  compact header (`app-title` plus one line of context and the primary
+  action), then sections separated by hairlines. Lists of things are rows
+  with dividers, not a grid of cards. Wide tables scroll inside their own
+  container and collapse to stacked rows below `md`.
+- **Auth pages** extend `base_auth.html`: wordmark, one centred column
+  (`max-w-md`), no marketing navigation.
+- Section rhythm on public pages is `py-20 lg:py-28`. Dense product sections
+  use `py-8` to `py-10`.
 
 ## Elevation & Depth
 
-Depth should come from borders, spacing, and subtle shadows.
-
-- Default cards use light backgrounds, clear borders, and rounded corners.
-- Use shadows only for overlays, menus, modals, and important hover states.
-- Dark surfaces are reserved for headers, footers, code examples, and high-contrast hero sections.
-- Avoid heavy glassmorphism, noisy gradients, and decorative effects that make forms or tables harder to read.
-- Avoid the ghost-card pattern: a 1px border plus a large soft drop shadow on the same card, button, input, or panel. Pick a clear border or a purposeful elevation.
+Flat. Depth comes from hairlines and from the three surface tones. No drop
+shadows on cards, no blur, no glass, no gradient fills, no glows. Dialogs get a
+`rule-strong` border and a dimmed backdrop.
 
 ## Shapes
 
-The default shape language is friendly but restrained.
-
-- Use compact `10px`–`12px` radii for primary actions and navigation CTAs.
-- Use `10px`–`16px` radius for inputs, cards, panels, and modal containers.
-- Use full-radius badges for status labels.
-- Keep radius choices consistent within each screen; inconsistency makes generated products feel stitched together.
+- Buttons and badges are pills (`rounded-full`).
+- Inputs use 8px corners; cards, panels, dialogs, and code panels use 12px.
+- Nothing is rounded beyond 12px except pills.
+- The highlighter mark has 3px corners.
 
 ## Components
 
-- **Primary button:** Primary background, white text, compact radius, medium-bold label. Use for the single most important action in a section.
-- **Secondary button:** White or muted background, slate text, border when needed. Use for navigation, cancel, and lower-priority actions.
-- **Danger button:** Red background, white text. Use only for irreversible destructive actions and pair with confirmation UI.
-- **Cards:** White/muted surfaces with rounded corners and borders. Keep one clear purpose per card.
-- **Forms:** Visible labels, clear helper/error text, high-contrast focus rings, and full-width controls on mobile.
-- **Navigation:** Simple top nav with clear brand identity, primary links,
-  auth/account actions, and accessible mobile behavior.
-- **Public shell:** Use the standalone Guilded mark without a wordmark, a compact
-  monospaced navigation and footer, and light surfaces in light mode. Keep the
-  public shell visually spare so the direct product explanation does the work.
-- **Product shell:** Continue the logo-only mark and compact monospaced
-  navigation inside the app. Keep Dashboard and Settings as the primary
-  destinations, omit shortcut keycaps, and use whitespace or low-opacity
-  dividers before introducing cards.
-- **Tables/lists:** Prioritize scanability: sticky or repeated context where needed, muted metadata, and explicit empty states.
-- **Docs/code blocks:** Monospace code, copyable commands when possible, and examples that match the generated project structure.
-- **Site status:** Show sitemap URL/domain, last successful sync, indexed,
-  inactive, pending, and failed counts with text labels and timestamps. Never
-  communicate state by color alone.
-- **Copy Prompt:** Treat this as the primary post-indexing onboarding action.
-  Provide clear copy success/failure feedback and link to MCP, CLI, and API
-  setup choices.
-- **Search results:** Lead with title and canonical domain, then a bounded
-  excerpt/summary, relevance indication, and last-seen time. The interface
-  helps the agent assess fit; it must not present an automatic "insert link"
-  action.
-- **Detected citations:** Use “detected citation” or “detected link,” show source
-  and target pages plus first/last seen and active state, and avoid causal or
-  guaranteed-placement language.
-
-Every interactive component needs default, hover, focus-visible, active or selected when relevant, disabled, loading or pending when relevant, and error states. If a control can submit, delete, copy, save, authenticate, or navigate, design the state after success and failure before shipping it.
+- **Buttons:** `app-button-primary` (ink), `app-button-secondary` (outlined),
+  `app-button-accent` (rare), `app-button-ghost` (text), `app-button-danger`.
+  Size modifiers `app-button-lg` and `app-button-sm`. Labels are verb phrases
+  that say what happens: "Add site", "Copy setup prompt", "Join with an invite".
+- **Forms:** visible `app-label` above every `app-input`; `app-help` below.
+  Placeholders are examples, never the label. Errors render next to the field
+  in `text-danger` and are not colour-only.
+- **Badges:** `app-badge` with `app-badge-ok|warn|danger` and an `app-dot`.
+  Always include the state word.
+- **Alerts:** `app-alert` plus a tone class. Say what happened and what to do.
+- **Code panels:** `app-code-panel`, dark in both themes. Use real commands
+  and real field names from the product.
+- **Tabs:** `app-tab` with `aria-current="page"` (links) or
+  `aria-selected="true"` (buttons).
+- **Navigation links:** `app-nav-link`; the current page gets an accent
+  underline via `aria-current="page"`.
+- **Brand:** `components/brand.html` (mark plus serif wordmark) inside a link
+  with `aria-label="Homepage"`.
+- **Empty states** teach the next step and include the action that fixes them.
+- **Dialogs** use the native `<dialog class="app-dialog">` element.
 
 ## Motion
 
-Motion should communicate state, not decorate page load.
-
-- Keep ordinary transitions around 150ms-250ms.
-- Animate opacity and transform before layout properties.
-- Do not hide content until JavaScript-triggered reveal animations run.
-- Provide reduced-motion behavior with `prefers-reduced-motion`.
-- Use skeletons or inline pending states for loading; avoid replacing useful context with a centered spinner.
+Colour transitions of 150ms on interactive elements and the message toast
+slide. Nothing else animates. No scroll-triggered reveals, no content hidden
+until an animation runs. `prefers-reduced-motion` collapses all transitions.
 
 ## Frontend Quality Bar
 
-Blog Markdown tables use `.blog-table-scroll` with an accessible region name,
-`tabindex="0"`, and the shared `.app-focus` treatment. Keep native table
-semantics and column headers inside the region; horizontal overflow must stay
-inside the table rather than widening the article or hiding comparison columns.
-Table text must inherit the surrounding prose color so body cells remain readable
-in both light and dark themes; verify cells as well as headers when reviewing.
-
-Before shipping generated-project UI changes:
-
-- Read `.agents/skills/frontend-ui-quality/SKILL.md` for the portable UI quality workflow.
-- Check light and dark mode.
-- Check mobile and desktop layouts for overflow, clipped menus, text collisions, and cramped buttons.
-- Verify form errors, empty states, success messages, destructive confirmations, and disabled states.
-- Keep repeated patterns in `frontend/src/styles/index.css` and update this file when changing tokens or component rules.
+- One `<h1>` per page; headings descend in order.
+- Every interactive element is keyboard reachable with a visible
+  `focus-visible` outline in the accent colour.
+- Touch targets are at least 40px tall on product screens and 44 to 48px for
+  primary marketing actions.
+- Check 375px, 768px, and 1440px, in light and dark, before finishing.
+- No horizontal page scroll at any width. Long URLs truncate or wrap with
+  `break-all`.
+- Public pages carry a unique title, a 100 to 155 character description, a
+  canonical URL, Open Graph and Twitter tags (`components/seo.html`), and
+  structured data that matches the visible copy.
 
 ## Do's and Don'ts
 
-- Do update this file when the brand, product vocabulary, UI conventions, or component rules change.
-- Do keep YAML tokens and markdown descriptions consistent.
-- Do preserve WCAG AA contrast for text, buttons, alerts, and form states.
-- Do design for both anonymous marketing pages and authenticated SaaS app screens.
-- Do keep guidance agent-neutral: useful to humans and any coding agent.
-- Do use “site” in customer-facing UI; use “project” only where an API or
-  internal model deliberately exposes that term.
-- Do say “detected citation” for an observed member-to-member relationship and
-  “relevance” for search ordering.
-- Don't use backlink-marketplace conventions such as credits, exchange
-  balances, guaranteed placements, DR promises, outreach inboxes, or
-  reciprocity status.
-- Don't describe inactive articles as deleted; their history is retained.
-- Don't introduce a new font, color, radius, or shadow style for a single screen without updating the design system.
-- Don't use marketing eyebrows or the stock split hero pattern with a large
-  statement on the left and a product card on the right.
-- Don't make AI-agent instructions vendor-specific; use plain project conventions and file paths.
-- Don't let generated pages depend on remote design assets unless the project explicitly adds them.
-- Don't use gradient text, colored side stripes, nested cards, repeated decorative card grids, over-rounded panels, or tiny uppercase section labels as default scaffolding.
+Do:
+
+- Show the real request, the real states, and the real limits.
+- Use the serif for statements, the mono for facts, the sans for everything
+  else.
+- Separate regions with hairlines and space.
+- Say "detected citation" and "site". Say plainly that a backlink is never
+  guaranteed.
+
+Don't:
+
+- Use gradient text, gradient blobs, glass, blur, glows, or drop shadows.
+- Put a card inside a card, or a coloured stripe down one side of a box.
+- Add decorative icons in tinted squares above headings.
+- Use the highlighter mark for anything other than a cited passage.
+- Invent metrics, testimonials, customer logos, or member counts.
+- Promise rankings, placements, reciprocity, or automatic publishing.

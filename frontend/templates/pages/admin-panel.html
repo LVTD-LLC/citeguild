@@ -1,76 +1,94 @@
 {% extends 'base_app.html' %}
-{% block meta %}
-    <title>Admin | CiteGuild</title>
-    <meta name="robots" content="noindex, nofollow" />
-{% endblock meta %}
+{% block title %}Admin · {{ block.super }}{% endblock title %}
 {% block content %}
-    <div class="mx-auto max-w-7xl px-6 py-14 lg:px-8 lg:py-18">
-        <div class="border-b border-gray-950/10 pb-10 dark:border-white/10">
-            <h1 class="text-4xl font-semibold tracking-tight text-balance">Admin</h1>
-            <p class="app-text-muted mt-4 max-w-[58ch] text-base/7 text-pretty">A compact view of account growth and detected activity across the member network.</p>
-        </div>
-        <section class="@container py-10" aria-labelledby="account-totals-heading">
+    <div class="mx-auto w-full max-w-6xl px-5 pt-8 pb-16 sm:px-8">
+        <header>
+            <h1 class="app-title">Admin</h1>
+            <p class="mt-2 max-w-[64ch] text-sm/6 text-ink-soft">A compact view of account growth and detected activity across the member network.</p>
+        </header>
+        <section class="py-8" aria-labelledby="account-totals-heading">
             <h2 id="account-totals-heading" class="sr-only">Account totals</h2>
-            <dl class="grid gap-8 @3xl:grid-cols-2">
-                <div class="border-b border-gray-950/10 pb-8 @3xl:border-b-0 @3xl:border-r @3xl:pr-8 dark:border-white/10">
-                    <dt class="font-medium text-gray-700 dark:text-gray-200">Total users</dt>
-                    <dd class="mt-2 text-4xl font-semibold tabular-nums">
+            <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-rule bg-rule lg:grid-cols-4">
+                <div class="bg-paper p-4 sm:p-5">
+                    <dt class="app-meta">Total users</dt>
+                    <dd class="mt-2 text-3xl/8 font-medium text-ink tabular-nums">
                         {{ total_users }}
                     </dd>
-                    <dd class="app-text-muted mt-3 text-base/7 sm:text-sm/6">
+                    <dd class="app-meta mt-2">
                         {{ new_users_week }} this week · {{ new_users_month }} this month.
                     </dd>
                 </div>
-                <div class="@3xl:pl-8">
-                    <dt class="font-medium text-gray-700 dark:text-gray-200">Total profiles</dt>
-                    <dd class="mt-2 text-4xl font-semibold tabular-nums">
+                <div class="bg-paper p-4 sm:p-5">
+                    <dt class="app-meta">Total profiles</dt>
+                    <dd class="mt-2 text-3xl/8 font-medium text-ink tabular-nums">
                         {{ total_profiles }}
                     </dd>
                     {% if total_users > 0 %}
-                        <dd class="app-text-muted mt-3 text-base/7 sm:text-sm/6">{{ total_profiles|floatformat:0 }} of {{ total_users }} users · {% widthratio total_profiles total_users 100 %}%.</dd>
+                        <dd class="app-meta mt-2">
+                            {{ total_profiles|floatformat:0 }} of {{ total_users }} users · {% widthratio total_profiles total_users 100 %}%.
+                        </dd>
                     {% endif %}
+                </div>
+                <div class="bg-paper p-4 sm:p-5">
+                    <dt class="app-meta">New users, 7 days</dt>
+                    <dd class="mt-2 text-3xl/8 font-medium text-ink tabular-nums">
+                        {{ new_users_week }}
+                    </dd>
+                    <dd class="app-meta mt-2">
+                        {{ new_users_month }} in the last 30 days
+                    </dd>
+                </div>
+                <div class="bg-paper p-4 sm:p-5">
+                    <dt class="app-meta">Signups per day</dt>
+                    <dd class="mt-2 text-3xl/8 font-medium text-ink tabular-nums">
+                        {{ avg_users_per_day|floatformat:1 }}
+                    </dd>
+                    <dd class="app-meta mt-2">
+                        30-day average
+                    </dd>
                 </div>
             </dl>
         </section>
-        <section class="border-t border-gray-950/10 py-10 dark:border-white/10"
+        <section class="border-t border-rule py-8"
                  aria-labelledby="network-overview-heading">
-            <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <h2 id="network-overview-heading"
-                        class="text-2xl font-semibold tracking-tight">Network overview</h2>
-                    <p class="app-text-muted mt-2 max-w-[68ch] text-base/7 sm:text-sm/6">Active member-to-member citations last seen during the selected period. Arrows run from the linking site to the cited site.</p>
+            <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                <div class="min-w-0">
+                    <h2 id="network-overview-heading" class="app-section-title">Network overview</h2>
+                    <p class="app-help mt-1 max-w-[68ch]">
+                        Active member-to-member citations last seen during the selected period. Arrows run from the linking site to the cited site.
+                    </p>
                 </div>
-                <nav class="flex flex-wrap gap-1 rounded-xl bg-gray-100 p-1 text-sm dark:bg-gray-900"
+                <nav class="flex shrink-0 flex-wrap gap-1"
                      aria-label="Network activity period">
                     {% for period in network_overview.periods %}
                         <a href="?period={{ period.key }}#network-overview-heading"
-                           class="app-focus rounded-lg px-3 py-2 font-medium {% if network_overview.period.key == period.key %}bg-white text-gray-950 shadow-sm dark:bg-gray-800 dark:text-white{% else %}text-gray-600 hover:text-gray-950 dark:text-gray-300 dark:hover:text-white{% endif %}"
+                           class="{% if network_overview.period.key == period.key %}app-button-secondary{% else %}app-button-ghost{% endif %}"
                            {% if network_overview.period.key == period.key %}aria-current="page"{% endif %}>{{ period.label }}</a>
                     {% endfor %}
                 </nav>
             </div>
-            <dl class="mt-8 grid grid-cols-1 gap-4 border-y border-gray-950/10 py-5 sm:grid-cols-3 dark:border-white/10">
-                <div>
-                    <dt class="app-text-muted text-sm">Detected citations</dt>
-                    <dd class="mt-1 text-2xl font-semibold tabular-nums">
+            <dl class="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-rule bg-rule sm:grid-cols-3">
+                <div class="bg-paper p-4 sm:p-5">
+                    <dt class="app-meta">Detected citations</dt>
+                    <dd class="mt-2 text-3xl/8 font-medium text-accent tabular-nums">
                         {{ network_overview.citation_count }}
                     </dd>
                 </div>
-                <div>
-                    <dt class="app-text-muted text-sm">Site connections</dt>
-                    <dd class="mt-1 text-2xl font-semibold tabular-nums">
+                <div class="bg-paper p-4 sm:p-5">
+                    <dt class="app-meta">Site connections</dt>
+                    <dd class="mt-2 text-3xl/8 font-medium text-ink tabular-nums">
                         {{ network_overview.connection_count }}
                     </dd>
                 </div>
-                <div>
-                    <dt class="app-text-muted text-sm">Connected sites</dt>
-                    <dd class="mt-1 text-2xl font-semibold tabular-nums">
+                <div class="bg-paper p-4 sm:p-5">
+                    <dt class="app-meta">Connected sites</dt>
+                    <dd class="mt-2 text-3xl/8 font-medium text-ink tabular-nums">
                         {{ network_overview.connected_site_count }}
                     </dd>
                 </div>
             </dl>
             {% if network_overview.nodes %}
-                <div class="mt-6 overflow-x-auto rounded-2xl bg-gray-50 dark:bg-gray-900">
+                <div class="app-panel mt-6 overflow-x-auto">
                     <svg viewBox="0 0 640 300"
                          class="block h-auto w-full min-w-[620px]"
                          role="img"
@@ -79,66 +97,68 @@
                         <desc id="network-graph-description">{{ network_overview.citation_count }} active detected citations across {{ network_overview.connected_site_count }} member sites. Arrow labels show citation counts.</desc>
                         <defs>
                         <marker id="network-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                        <path d="M 0 0 L 8 4 L 0 8 z" class="fill-gray-400 dark:fill-gray-500" />
+                        <path d="M 0 0 L 8 4 L 0 8 z" class="fill-mute" />
                         </marker>
                         </defs>
                         {% for edge in network_overview.edges %}
                             <g>
                             <title>{{ edge.source_host }} to {{ edge.target_host }}: {{ edge.citation_count }} citation{{ edge.citation_count|pluralize }}</title>
-                            <path d="{{ edge.path }}" fill="none" stroke-width="{{ edge.stroke_width }}" marker-end="url(#network-arrow)" class="stroke-green-600/60 dark:stroke-green-400/60" />
-                            <circle cx="{{ edge.label_x }}" cy="{{ edge.label_y }}" r="10" class="fill-white dark:fill-gray-900" />
-                            <text x="{{ edge.label_x }}" y="{{ edge.label_y }}" dominant-baseline="central" text-anchor="middle" class="fill-gray-700 text-[10px] font-semibold dark:fill-gray-200">{{ edge.citation_count }}</text>
+                            <path d="{{ edge.path }}" fill="none" stroke-width="{{ edge.stroke_width }}" marker-end="url(#network-arrow)" class="stroke-rule-strong" />
+                            <circle cx="{{ edge.label_x }}" cy="{{ edge.label_y }}" r="10" class="fill-sunk" />
+                            <text x="{{ edge.label_x }}" y="{{ edge.label_y }}" dominant-baseline="central" text-anchor="middle" class="fill-ink-soft font-mono text-[10px] font-medium">{{ edge.citation_count }}</text>
                             </g>
                         {% endfor %}
                         {% for node in network_overview.nodes %}
                             <g>
                             <title>{{ node.host }}: {{ node.citation_count }} connected citation{{ node.citation_count|pluralize }}</title>
-                            <circle cx="{{ node.x }}" cy="{{ node.y }}" r="{{ node.radius }}" class="fill-white stroke-gray-300 stroke-2 dark:fill-gray-950 dark:stroke-gray-600" />
-                            <circle cx="{{ node.x }}" cy="{{ node.y }}" r="5" class="fill-green-700 dark:fill-green-400" />
-                            <text x="{{ node.x }}" y="{{ node.label_y }}" text-anchor="middle" class="fill-gray-800 text-[11px] font-medium dark:fill-gray-100">{{ node.label }}</text>
+                            <circle cx="{{ node.x }}" cy="{{ node.y }}" r="{{ node.radius }}" class="fill-raised stroke-rule-strong stroke-2" />
+                            <circle cx="{{ node.x }}" cy="{{ node.y }}" r="5" class="fill-accent" />
+                            <text x="{{ node.x }}" y="{{ node.label_y }}" text-anchor="middle" class="fill-ink font-mono text-[11px]">{{ node.label }}</text>
                             </g>
                         {% endfor %}
                     </svg>
                 </div>
                 {% if network_overview.omitted_site_count %}
-                    <p class="app-text-muted mt-3 text-sm">Showing a compact view of 12 highly connected sites. {{ network_overview.omitted_site_count }} more site{{ network_overview.omitted_site_count|pluralize }} are included in the totals.</p>
+                    <p class="app-help">
+                        Showing a compact view of 12 highly connected sites. {{ network_overview.omitted_site_count }} more site{{ network_overview.omitted_site_count|pluralize }} are included in the totals.
+                    </p>
                 {% endif %}
             {% else %}
-                <p class="app-text-muted mt-6 rounded-xl bg-gray-50 px-5 py-8 text-center text-base dark:bg-gray-900">No active cross-site citations were detected in this period.</p>
+                <p class="app-alert mt-6">
+                    No active cross-site citations were detected in this period. Pick a longer period above, or check back after the next daily sync.
+                </p>
             {% endif %}
         </section>
-        <section class="border-t border-gray-950/10 pt-8 dark:border-white/10"
+        <section class="border-t border-rule pt-8"
                  aria-labelledby="recent-users-heading">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <h2 id="recent-users-heading"
-                    class="text-2xl font-semibold tracking-tight">Recent users</h2>
-                <p class="app-text-muted text-base/7 sm:text-sm/6">{{ avg_users_per_day|floatformat:1 }} average signups per day over 30 days.</p>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h2 id="recent-users-heading" class="app-section-title">Recent users</h2>
+                <p class="app-meta">{{ avg_users_per_day|floatformat:1 }} average signups per day over 30 days.</p>
             </div>
-            <div class="-mx-6 -my-2 mt-6 overflow-x-auto whitespace-nowrap lg:-mx-8">
-                <div class="inline-block min-w-full px-6 py-2 align-middle lg:px-8">
-                    <table class="w-full">
-                        <thead>
-                            <tr class="border-b border-gray-950/10 dark:border-white/10">
-                                <th class="whitespace-nowrap py-3 pr-6 text-left font-medium">Email</th>
-                                <th class="whitespace-nowrap px-6 py-3 text-left font-medium">Username</th>
-                                <th class="whitespace-nowrap py-3 pl-6 text-left font-medium">Joined</th>
+            <div class="mt-4 overflow-x-auto border-y border-rule">
+                <table class="w-full min-w-[36rem] text-left text-sm whitespace-nowrap">
+                    <caption class="sr-only">The ten most recently created accounts</caption>
+                    <thead>
+                        <tr class="text-mute">
+                            <th scope="col" class="app-label-caps py-3 pr-4">Email</th>
+                            <th scope="col" class="app-label-caps px-4 py-3">Username</th>
+                            <th scope="col" class="app-label-caps py-3 pl-4">Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in recent_users %}
+                            <tr class="border-t border-rule">
+                                <td class="py-3 pr-4 text-ink">{{ user.email }}</td>
+                                <td class="px-4 py-3 text-ink-soft">{{ user.username }}</td>
+                                <td class="app-meta py-3 pl-4">{{ user.date_joined|date:"M d, Y" }}</td>
                             </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-950/10 dark:divide-white/10">
-                            {% for user in recent_users %}
-                                <tr>
-                                    <td class="py-4 pr-6">{{ user.email }}</td>
-                                    <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ user.username }}</td>
-                                    <td class="py-4 pl-6 text-gray-500 dark:text-gray-400">{{ user.date_joined|date:"M d, Y" }}</td>
-                                </tr>
-                            {% empty %}
-                                <tr>
-                                    <td colspan="3" class="py-8 text-center text-gray-500 dark:text-gray-400">No users yet.</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                        {% empty %}
+                            <tr class="border-t border-rule">
+                                <td colspan="3" class="py-8 text-center text-mute">No users yet. Accounts appear here as invited members sign up.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </section>
     </div>
