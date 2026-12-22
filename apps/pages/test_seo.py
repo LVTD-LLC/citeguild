@@ -41,6 +41,15 @@ def test_llms_txt_summarizes_the_product_with_absolute_public_links(client, sett
     assert all(link.startswith("https://citeguild.example/") for link in links)
 
 
+def test_long_form_palette_overrides_the_typography_defaults(settings):
+    """`prose` sets light-only colors, so the tokens must come after it for dark mode."""
+    css = (settings.BASE_DIR / "frontend/src/styles/index.css").read_text()
+    rule = css.split("  .app-prose {", 1)[1].split("\n  }", 1)[0]
+
+    assert rule.index("@apply prose") < rule.index("--tw-prose-body:")
+    assert "@apply prose" not in rule[rule.index("--tw-prose-body:") :]
+
+
 def test_llms_txt_links_resolve_to_public_pages(client):
     content = client.get(reverse("llms_txt")).content.decode()
     paths = {re.sub(r"^https?://[^/]+", "", link) for link in re.findall(r"\]\((\S+?)\)", content)}

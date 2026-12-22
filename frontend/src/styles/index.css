@@ -406,6 +406,9 @@
 
   /* ---- Long-form content --------------------------------------------- */
   .app-prose {
+    /* Keep this first: `prose` sets its own light-only palette, which must not
+       override the tokens below or dark mode becomes unreadable. */
+    @apply prose max-w-none;
     --tw-prose-body: var(--ink-soft);
     --tw-prose-headings: var(--ink);
     --tw-prose-lead: var(--ink-soft);
@@ -423,7 +426,6 @@
     --tw-prose-pre-bg: var(--code);
     --tw-prose-th-borders: var(--rule-strong);
     --tw-prose-td-borders: var(--rule);
-    @apply prose max-w-none;
   }
 
   .app-prose :where(h1, h2, h3):not(:where([class~="not-prose"] *)) {
