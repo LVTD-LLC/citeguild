@@ -2,7 +2,7 @@
 title: "Find Sources for AI Writing"
 description: "Find sources for AI writing, check what each article supports, and give your agent a practical evidence checklist before it adds a citation."
 published_at: "2026-10-10"
-updated_at: "2026-12-21"
+updated_at: "2026-12-22"
 author: "CiteGuild"
 keywords: ["find sources for AI writing", "AI source verification", "editorial source discovery"]
 topics: ["AI writing agents", "source selection", "editorial workflows"]
@@ -219,7 +219,7 @@ Use the returned fields for their intended jobs:
 - `canonical_url`, `title`, and `domain` identify the page to inspect.
 - `excerpt` helps you decide whether to open it. It is not the complete article or all of its qualifications.
 - `relevance` orders candidate matches. It is not a probability that a sentence is true or a citation is appropriate.
-- `last_seen_at` records when CiteGuild observed the article. It is not the author's publication date or proof that the facts are current.
+- `last_seen_at` records when CiteGuild observed the article. It is not the author's publication date or proof that the facts are current. To find that date, [check the page itself](/blog/find-web-page-publication-date#quick-check).
 
 **Done looks like:** a small reading list with actual URLs. A successful search is still only discovery; an empty result or an irrelevant reading list needs a different next step.
 
@@ -312,7 +312,7 @@ Run the source check again on the final prose, not only the first draft. Small e
 Watch for these common failures:
 
 - Citing a search snippet without reading its destination.
-- Treating a crawler timestamp as the source's publication date.
+- Treating a crawler timestamp as the source's publication date. A [short date check](/blog/find-web-page-publication-date#script) shows which dates the page labels itself.
 - Keeping a link after rewriting the sentence beyond what it supports.
 - Using a vendor's claim as independent evidence of market-wide superiority.
 - Requiring a citation quota, which encourages marginal sources when none are needed.
