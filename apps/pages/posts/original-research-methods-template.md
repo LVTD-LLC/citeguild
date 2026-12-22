@@ -6,6 +6,7 @@ updated_at: "2026-11-20"
 author: "CiteGuild"
 keywords: ["original research methods template", "publisher research methodology", "source-worthy research"]
 topics: ["editorial source discovery", "original research", "publisher workflows"]
+related: [haro-alternatives, find-sources-ai-writing, outbound-links-ai-writing]
 howto_steps:
   - name: "Define the question and counting rules"
     text: "Name the reader decision, unit, selection rules and treatment of missing evidence before collecting results."

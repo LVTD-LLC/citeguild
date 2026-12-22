@@ -6,6 +6,7 @@ updated_at: "2026-12-19"
 author: "CiteGuild"
 keywords: ["restrict AI agent web search to trusted domains", "openai web search allowed domains", "claude web search allowed_domains", "perplexity search domain filter", "tavily include domains"]
 topics: ["AI writing agents", "source selection", "editorial workflows"]
+related: [stop-ai-inventing-citations, mcp-servers-for-finding-sources, outbound-links-ai-writing]
 howto_steps:
   - name: "Write one source policy"
     text: "Put the domains the agent may cite in an allow list and the domains it must never cite in a block list, in a single policy.json file."

@@ -8,7 +8,9 @@
             <div class="app-gutter pt-16 pb-12 sm:pt-24 sm:pb-14">
                 <p class="app-meta">Legal</p>
                 <h1 class="mt-5 font-serif text-5xl leading-[1.04] tracking-[-0.01em] text-ink sm:text-6xl">Privacy Policy</h1>
-                {% if now %}<p class="app-meta mt-6">Last updated: {{ now|date:"F Y" }}</p>{% endif %}
+                <p class="app-meta mt-6">
+                    Last updated: <time datetime="{{ updated_at|date:'Y-m-d' }}">{{ updated_at|date:"F j, Y" }}</time>
+                </p>
             </div>
         </header>
         <div class="app-frame">
@@ -22,6 +24,7 @@
                         </p>
                         <ul>
                             <li>Name and email address</li>
+                            <li>Waitlist requests: your email address and, if you choose to share them, your name, site address, and a note</li>
                             <li>Account credentials</li>
                             <li>Submitted sitemap URLs, site names, and crawl status</li>
                             <li>Public page text, titles, canonical URLs, language, and outbound links discovered from submitted sites</li>
@@ -33,6 +36,7 @@
                         <p>We use the information we collect to:</p>
                         <ul>
                             <li>Provide, maintain, and improve our services</li>
+                            <li>Reply to waitlist requests</li>
                             <li>Process transactions and send related information</li>
                             <li>Send technical notices, updates, and support messages</li>
                             <li>Respond to your comments and questions</li>

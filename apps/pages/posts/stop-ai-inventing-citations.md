@@ -6,6 +6,7 @@ updated_at: "2026-12-15"
 author: "CiteGuild"
 keywords: ["stop AI from making up citations", "AI fake citations", "AI agent invented sources", "verify AI citations before publishing"]
 topics: ["AI writing agents", "citation verification", "editorial workflows"]
+related: [outbound-links-ai-writing, restrict-ai-agent-web-search-domains, original-research-methods-template]
 howto_steps:
   - name: "Record every source the agent retrieves"
     text: "Before drafting, append each page the agent actually fetched or found to sources.json, with its URL and title. Links that are not in this file may not be cited."

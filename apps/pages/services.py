@@ -21,6 +21,7 @@ from apps.pages.markdown import ScrollableTablesExtension
 logger = logging.getLogger(__name__)
 
 SAAS_LINK_BUILDING_UPDATED_AT = date(2026, 12, 17)
+PRIVACY_POLICY_UPDATED_AT = date(2026, 12, 22)
 
 BLOG_TITLE = "CiteGuild Blog"
 BLOG_DESCRIPTION = "AI-native editorial source network for relevant agent-discovered citations"
@@ -29,6 +30,7 @@ BLOG_DEFAULT_AUTHOR_URL = "https://lvtd.dev"
 BLOG_DEFAULT_IMAGE_ALT = "CiteGuild. Guides for writing with sources."
 BLOG_MARKDOWN_EXTENSIONS = ["fenced_code", "tables", ScrollableTablesExtension()]
 BLOG_REQUIRED_FRONTMATTER = ("title", "description", "published_at")
+BLOG_RELATED_LIMIT = 3
 BLOG_SLUG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
@@ -59,6 +61,7 @@ class BlogPost:
     item_list: tuple[tuple[str, str], ...]
     faqs: tuple[tuple[str, str], ...]
     howto_steps: tuple[tuple[str, str], ...]
+    related: tuple[str, ...]
     source_path: Path
 
     @property
@@ -224,6 +227,7 @@ def load_blog_post(path: Path, *, content_dir: Path | None = None) -> BlogPost:
     item_list = _coerce_named_links(metadata.get("item_list"), "item_list")
     faqs = _coerce_faqs(metadata.get("faqs"))
     howto_steps = _coerce_howto_steps(metadata.get("howto_steps"))
+    related = _coerce_string_list(metadata.get("related"), "related")
 
     content = post.content.strip()
     html = markdown.markdown(content, extensions=BLOG_MARKDOWN_EXTENSIONS)
@@ -247,6 +251,7 @@ def load_blog_post(path: Path, *, content_dir: Path | None = None) -> BlogPost:
         item_list=item_list,
         faqs=faqs,
         howto_steps=howto_steps,
+        related=related,
         source_path=path,
     )
 
@@ -271,6 +276,24 @@ def list_blog_posts() -> list[BlogPost]:
                 },
             )
     return sorted(posts, key=lambda post: (post.published_at, post.slug), reverse=True)
+
+
+def related_blog_posts(post: BlogPost, *, limit: int = BLOG_RELATED_LIMIT) -> list[BlogPost]:
+    """Guides to read next: the post's own `related` slugs, then posts sharing topics."""
+    candidates = {
+        other.slug: other
+        for other in list_blog_posts()
+        if other.slug != post.slug and "noindex" not in other.robots.lower()
+    }
+    chosen = [candidates.pop(slug) for slug in post.related if slug in candidates]
+    topics = set(post.topics)
+    # sorted() is stable, so equal overlaps keep list_blog_posts' newest-first order.
+    by_topic = sorted(
+        (other for other in candidates.values() if topics & set(other.topics)),
+        key=lambda other: len(topics & set(other.topics)),
+        reverse=True,
+    )
+    return [*chosen, *by_topic][:limit]
 
 
 def get_blog_post(slug: str) -> BlogPost:
