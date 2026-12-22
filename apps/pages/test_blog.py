@@ -1399,6 +1399,8 @@ def test_published_page_date_script_verdicts(monkeypatch, html, archived, verdic
     assert ("clue", "URL path", date(2018, 6, 30)) in row["signals"]
     assert ("server", "Last-Modified header", date(2026, 12, 22)) in row["signals"]
     assert date(2019, 1, 1) not in row["published"]
+    # A check that could not run is not a pass.
+    assert module.main(["https://example.com/2018/06/30/post"]) == int(verdict != "CONSISTENT")
 
 
 @pytest.mark.parametrize(

@@ -138,8 +138,8 @@ Save this as `page_dates.py`. It needs Python 3 and nothing else. It lists the d
 against the first copy in the Wayback Machine.
 
 Usage: python3 page_dates.py [--no-archive] [--json] URL [URL ...]
-Exit status 0 means every page has one published date and an archived copy that
-does not contradict it.
+Exit status 0 means every page is CONSISTENT: one published date, and an archived
+copy that does not contradict it. A page with no archived copy exits with 1.
 """
 
 import gzip
@@ -345,7 +345,7 @@ OLDER THAN STATED  https://www.sourceofsources.com/reporter/
 | `NOT CROSS-CHECKED` | One labelled published date, but no archived copy to test it against, or the lookup failed or was skipped | Use the date as the page's own claim; run the check again if the lookup failed |
 | `UNREAD` | The page refused the request, did not load, or is not HTML | Open it yourself |
 
-The script exits with status `0` only when every page is `CONSISTENT`. New pages often have no archived copy yet, so expect `NOT CROSS-CHECKED` for them. Add `--json` to feed the result to an agent, or `--no-archive` to skip the lookup. Dates within a day of each other count as the same, because time zones can shift them.
+The script exits with status `0` only when every page is `CONSISTENT`. New pages often have no archived copy yet, so expect `NOT CROSS-CHECKED` and exit status `1` for them. That is deliberate: a check that could not run is not a pass. Add `--json` to feed the result to an agent, or `--no-archive` to skip the lookup. Dates within a day of each other count as the same, because time zones can shift them.
 
 It has limits. It does not run JavaScript, read PDFs or interpret visible text such as "Updated last spring". Markup for related articles can trigger a `CONFLICT` that a quick look resolves. It also cannot tell whether an update touched the sentence you plan to cite.
 
