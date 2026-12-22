@@ -475,7 +475,7 @@ def test_source_selection_guide_renders_indexable_metadata(settings, client, sit
     assert article["url"] == expected_url
     assert article["mainEntityOfPage"]["@id"] == expected_url
     assert article["datePublished"].startswith("2026-10-10")
-    assert article["dateModified"].startswith("2026-12-21")
+    assert article["dateModified"].startswith("2026-12-22")
     assert 'id="choose-search-route"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered
     assert '<th scope="col">Where to start</th>' in rendered
@@ -1273,6 +1273,162 @@ def post_schema_json(post):
     from apps.pages.services import blog_post_schema, json_ld
 
     return json_ld(blog_post_schema(post))
+
+
+def test_page_date_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    post = get_blog_post("find-web-page-publication-date")
+    schema = blog_post_schema(post)
+    expected_url = "https://citeguild.com/blog/find-web-page-publication-date"
+
+    assert len(post.description) <= 155
+    assert len(post.content.split()) >= 1500
+    assert post.canonical_url == expected_url
+    assert {item["@type"] for item in schema["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    # Visible answers and FAQ markup must say the same thing.
+    visible = post.content.replace("`", "")
+    for question, answer in post.faqs:
+        assert f"### {question}\n\n{answer}" in visible
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    response = client.get(post_path)
+    assert response.status_code == 200
+    rendered = response.content.decode()
+    assert f'<link rel="canonical" href="{expected_url}"' in rendered
+    assert '<meta name="robots" content="index, follow"' in rendered
+    linked = re.findall(r"\]\(#([a-z-]+)\)", post.content)
+    assert len(linked) == 9
+    for anchor_id in linked:
+        assert f'id="{anchor_id}"' in rendered
+
+    guide = client.get(reverse("blog_post", kwargs={"slug": "find-sources-ai-writing"}))
+    assert f'href="{post_path}#script"' in guide.content.decode()
+    checker = client.get(reverse("blog_post", kwargs={"slug": "stop-ai-inventing-citations"}))
+    assert f'href="{post_path}#where-dates-live"' in checker.content.decode()
+    assert f'href="{post_path}"' in client.get(reverse("blog_posts")).content.decode()
+    assert f"<loc>{expected_url}</loc>" in client.get("/sitemap.xml").content.decode()
+
+
+def _page_dates_module():
+    """Load the exact script printed in the guide."""
+    import types
+
+    post = (Path(__file__).parent / "posts" / "find-web-page-publication-date.md").read_text()
+    script = re.search(r"```python\n(.*?)```", post, re.S).group(1)
+    module = types.ModuleType("page_dates")
+    exec(compile(script, "page_dates.py", "exec"), module.__dict__)  # noqa: S102
+    return module
+
+
+ARTICLE = (
+    '<script type="application/ld+json">{"@graph": [{"@type": "BlogPosting",'
+    ' "datePublished": "2025-09-30T22:27:37-04:00", "dateModified": "2026-01-16"},'
+    ' {"@type": "VideoObject", "datePublished": "2019-01-01"}]}</script>'
+)
+
+
+@pytest.mark.parametrize(
+    ("html", "archived", "verdict"),
+    [
+        (ARTICLE, None, "NOT CROSS-CHECKED"),
+        (ARTICLE, "2025-10-20", "CONSISTENT"),
+        (ARTICLE, "2025-09-29", "CONSISTENT"),
+        (ARTICLE, "2024-05-30", "OLDER THAN STATED"),
+        (ARTICLE, OSError("refused"), "NOT CROSS-CHECKED"),
+        # A page updated a month after it was published is normal, not a conflict.
+        (
+            '<meta property="article:published_time" content="2026-01-01">'
+            '<meta property="article:modified_time" content="2026-02-01">',
+            "2026-01-03",
+            "CONSISTENT",
+        ),
+        # Every JSON-LD block counts, not only the first one.
+        (
+            '<script type="application/ld+json">{"@type": "Organization"}</script>' + ARTICLE,
+            "2025-10-20",
+            "CONSISTENT",
+        ),
+        (
+            '<meta name="citation_date" content="2023/04/19">'
+            '<meta name="citation_online_date" content="2023/10/23">',
+            "2023-04-20",
+            "CONSISTENT",
+        ),
+        ('<meta name="dc.date.issued" content="29990105">', None, "CONFLICT"),
+        (ARTICLE + '<meta itemprop="datePublished" content="2026-12-18">', None, "CONFLICT"),
+        (
+            '<meta property="article:published_time" content="March 9, 2026">'
+            '<meta property="article:modified_time" content="2026-01-01">',
+            None,
+            "CONFLICT",
+        ),
+        (
+            '<time datetime="2021-09-01">Sep 1</time>'
+            '<meta property="article:modified_time" content="2026-01-01">'
+            "<pre>curl -z 2021-09-01</pre>",
+            "2020-11-11",
+            "NO PUBLISHED DATE",
+        ),
+    ],
+)
+def test_published_page_date_script_verdicts(monkeypatch, html, archived, verdict):
+    from datetime import date
+
+    module = _page_dates_module()
+    headers = {"Content-Type": "text/html", "Last-Modified": "Tue, 22 Dec 2026 09:05:03 GMT"}
+
+    def first_archived(url):
+        if isinstance(archived, Exception):
+            raise archived
+        return date.fromisoformat(archived) if archived else None
+
+    monkeypatch.setattr(module, "get", lambda url: (html, headers))
+    monkeypatch.setattr(module, "first_archived", first_archived)
+
+    row = module.inspect("https://example.com/2018/06/30/post#part")
+
+    assert row["verdict"] == verdict
+    assert row["url"] == "https://example.com/2018/06/30/post"
+    # URL and header dates are listed as clues, never as a published date.
+    assert ("clue", "URL path", date(2018, 6, 30)) in row["signals"]
+    assert ("server", "Last-Modified header", date(2026, 12, 22)) in row["signals"]
+    assert date(2019, 1, 1) not in row["published"]
+    # A check that could not run is not a pass.
+    assert module.main(["https://example.com/2018/06/30/post"]) == int(verdict != "CONSISTENT")
+
+
+@pytest.mark.parametrize(
+    ("value", "day"),
+    [
+        ("2025-09-30T22:27:37-04:00", "2025-09-30"),
+        ("2026-12-03T23:07:14.994Z", "2026-12-03"),
+        ("2023/04/19", "2023-04-19"),
+        ("20240105", "2024-01-05"),
+        ("March 9, 2026", "2026-03-09"),
+        ("Tue, 22 Dec 2026 09:05:03 GMT", "2026-12-22"),
+        ("1612111111", None),
+        ("2026-13-45", None),
+        ("", None),
+    ],
+)
+def test_published_page_date_script_reads_common_date_formats(value, day):
+    parsed = _page_dates_module().to_day(value)
+
+    assert (parsed.isoformat() if parsed else None) == day
+
+
+def test_published_page_date_script_reports_unread_pages(monkeypatch, capsys):
+    module = _page_dates_module()
+    monkeypatch.setattr(module, "get", lambda url: ("%PDF", {"Content-Type": "application/pdf"}))
+
+    assert module.main(["--no-archive", "https://example.com/report.pdf"]) == 1
+    assert "UNREAD  https://example.com/report.pdf" in capsys.readouterr().out
 
 
 def test_publisher_methods_worksheet_is_rendered_and_discoverable(settings, client):
