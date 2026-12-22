@@ -1341,6 +1341,19 @@ ARTICLE = (
         (ARTICLE, "2025-09-29", "CONSISTENT"),
         (ARTICLE, "2024-05-30", "OLDER THAN STATED"),
         (ARTICLE, OSError("refused"), "NOT CROSS-CHECKED"),
+        # A page updated a month after it was published is normal, not a conflict.
+        (
+            '<meta property="article:published_time" content="2026-01-01">'
+            '<meta property="article:modified_time" content="2026-02-01">',
+            "2026-01-03",
+            "CONSISTENT",
+        ),
+        # Every JSON-LD block counts, not only the first one.
+        (
+            '<script type="application/ld+json">{"@type": "Organization"}</script>' + ARTICLE,
+            "2025-10-20",
+            "CONSISTENT",
+        ),
         (
             '<meta name="citation_date" content="2023/04/19">'
             '<meta name="citation_online_date" content="2023/10/23">',
@@ -1386,6 +1399,26 @@ def test_published_page_date_script_verdicts(monkeypatch, html, archived, verdic
     assert ("clue", "URL path", date(2018, 6, 30)) in row["signals"]
     assert ("server", "Last-Modified header", date(2026, 12, 22)) in row["signals"]
     assert date(2019, 1, 1) not in row["published"]
+
+
+@pytest.mark.parametrize(
+    ("value", "day"),
+    [
+        ("2025-09-30T22:27:37-04:00", "2025-09-30"),
+        ("2026-12-03T23:07:14.994Z", "2026-12-03"),
+        ("2023/04/19", "2023-04-19"),
+        ("20240105", "2024-01-05"),
+        ("March 9, 2026", "2026-03-09"),
+        ("Tue, 22 Dec 2026 09:05:03 GMT", "2026-12-22"),
+        ("1612111111", None),
+        ("2026-13-45", None),
+        ("", None),
+    ],
+)
+def test_published_page_date_script_reads_common_date_formats(value, day):
+    parsed = _page_dates_module().to_day(value)
+
+    assert (parsed.isoformat() if parsed else None) == day
 
 
 def test_published_page_date_script_reports_unread_pages(monkeypatch, capsys):
