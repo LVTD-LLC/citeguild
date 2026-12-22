@@ -1,3 +1,8 @@
+## 2026-12-22
+
+- End every guide, and the guide index, with a **Join the waitlist** button instead of a link to the membership page, which only pointed on to the waitlist. Signed-in members see **Open dashboard**. Replace the same three links under every guide with three related guides, chosen per post through an optional `related` front matter list and filled from shared topics.
+- Name waitlist requests in the privacy policy: the email address, the optional name, site and note, and that they are used to reply. Show the date the policy last changed, which the policy already promised.
+
 ## 2026-12-21
 
 - Refresh the CiteGuild mark, favicons and link previews to match the editorial redesign. Download the media kit from the footer for logos, social posts, avatars and headers.

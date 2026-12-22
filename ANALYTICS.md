@@ -155,10 +155,10 @@ collected.
 
 Waitlist calls to action on public pages also reuse this event with `cta_name`
 `waitlist`; `cta_location` is `site_header`, `landing_hero`,
-`landing_membership`, `saas_link_building_hero`, or
-`saas_link_building_footer`. Submitting the waitlist form sends `cta_name`
-`waitlist_request` with `cta_location` `waitlist_form`. No new property is
-collected, and nothing typed into the form is sent to analytics.
+`landing_membership`, `saas_link_building_hero`,
+`saas_link_building_footer`, `blog_post_footer`, or `blog_index_footer`.
+Submitting the waitlist form sends `cta_name` `waitlist_request` with
+`cta_location` `waitlist_form`. No new property is collected, and nothing typed into the form is sent to analytics.
 
 These events measure consented walkthrough-navigation intent, not successful
 searches, source use, citations, or organic attribution. Compare them separately

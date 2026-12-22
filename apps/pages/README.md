@@ -27,12 +27,19 @@ canonical_url: https://example.com/blog/agent-managed-workflows
 image: /static/blog/agent-managed-workflows.png
 image_alt: Dashboard showing an agent-managed workflow
 robots: index, follow
+related:
+  - another-published-slug
 howto_steps:
   - name: Define the task
     text: Write the specific outcome before choosing an approach.
   - name: Verify the result
     text: Check the completed work against the outcome.
 ```
+
+`related` lists up to three published slugs for the "Related guides" links at
+the end of the article, in the order a reader should see them. Unknown,
+`noindex`, and self-referencing slugs are ignored, and any open places are filled
+with the newest posts that share the most `topics`.
 
 Use `howto_steps` only for an actual instructional article. Each entry requires
 nonblank `name` and `text` strings and must accurately summarize a visible step

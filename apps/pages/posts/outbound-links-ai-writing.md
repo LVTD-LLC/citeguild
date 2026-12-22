@@ -6,6 +6,7 @@ updated_at: "2026-12-15"
 author: "CiteGuild"
 keywords: ["outbound links in blog posts", "external links best practices", "how many external links per blog post", "AI writing agent link policy", "nofollow vs sponsored"]
 topics: ["AI writing agents", "outbound links", "editorial workflows"]
+related: [stop-ai-inventing-citations, restrict-ai-agent-web-search-domains, original-research-methods-template]
 howto_steps:
   - name: "Link only where a sentence needs support"
     text: "Give the agent one reason to add an external link: the sentence states a fact, figure or quote a reader may want to check, or names a tool the reader will need. Do not add links to reach a count."

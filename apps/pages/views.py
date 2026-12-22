@@ -26,6 +26,7 @@ from apps.pages.services import (
     BLOG_DEFAULT_IMAGE_ALT,
     BLOG_DESCRIPTION,
     BLOG_TITLE,
+    PRIVACY_POLICY_UPDATED_AT,
     SAAS_LINK_BUILDING_UPDATED_AT,
     BlogPostNotFound,
     BlogPostValidationError,
@@ -37,6 +38,7 @@ from apps.pages.services import (
     homepage_schema,
     json_ld,
     list_blog_posts,
+    related_blog_posts,
     use_case_page_schema,
 )
 
@@ -246,6 +248,7 @@ class SaasLinkBuildingView(TemplateView):
 
 class PrivacyPolicyView(TemplateView):
     template_name = "pages/privacy-policy.html"
+    extra_context = {"updated_at": PRIVACY_POLICY_UPDATED_AT}
 
 
 class TermsOfServiceView(TemplateView):
@@ -281,6 +284,7 @@ def blog_post_view(request, slug):
         "pages/blog/blog_post.html",
         {
             "blog_post": blog_post,
+            "related_posts": related_blog_posts(blog_post),
             "blog_feed_url": blog_feed_url(),
             "posthog_public_content_id": f"blog:{blog_post.slug}",
             "canonical_url": blog_post.canonical_url,

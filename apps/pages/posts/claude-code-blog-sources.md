@@ -6,6 +6,7 @@ updated_at: "2026-12-21"
 author: "CiteGuild"
 keywords: ["Claude Code plugin for citations", "find sources in Claude Code", "Claude Code blog writing sources", "Claude Code citation workflow"]
 topics: ["AI writing agents", "Claude Code", "MCP", "source selection"]
+related: [codex-writing-sources, stop-ai-inventing-citations, outbound-links-ai-writing]
 howto_steps:
   - name: "Install the CiteGuild plugin"
     text: "Add the LVTD-LLC/citeguild-skills marketplace in Claude Code, install citeguild@citeguild-skills and choose user or project scope."

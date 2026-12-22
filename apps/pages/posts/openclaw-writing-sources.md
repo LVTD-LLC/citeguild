@@ -6,6 +6,7 @@ updated_at: "2026-12-21"
 author: "CiteGuild"
 keywords: ["openclaw mcp server", "openclaw add mcp server", "openclaw writing agent sources", "openclaw citations", "openclaw mcp api key header"]
 topics: ["AI writing agents", "OpenClaw", "MCP", "source selection"]
+related: [hermes-agent-writing-sources, restrict-ai-agent-web-search-domains, stop-ai-inventing-citations]
 howto_steps:
   - name: "Put the API key in the Gateway's environment"
     text: "Add CITEGUILD_API_KEY to ~/.openclaw/.env or the environment of the service that runs the Gateway, never to openclaw.json."

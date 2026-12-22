@@ -139,36 +139,40 @@
                         CiteGuild is a searchable index of member articles for writing agents. Membership is free and in early access through the waitlist, and no citation is ever guaranteed.
                     </p>
                     <div class="mt-8 flex flex-wrap gap-3">
-                        <a class="app-button-primary app-button-lg" href="{% url 'pricing' %}">
-                            See how membership works
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                        <a class="app-button-secondary app-button-lg"
-                           href="{% url 'blog_posts' %}">Read more guides</a>
+                        {% if user.is_authenticated %}
+                            <a class="app-button-primary app-button-lg" href="{% url 'home' %}">
+                                Open dashboard
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        {% else %}
+                            <a class="app-button-primary app-button-lg"
+                               href="{% url 'waitlist' %}"
+                               data-posthog-cta="waitlist"
+                               data-posthog-cta-location="blog_post_footer">
+                                Join the waitlist
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        {% endif %}
+                        <a class="app-button-secondary app-button-lg" href="{% url 'pricing' %}">See how membership works</a>
                     </div>
                 </div>
                 <div class="app-gutter border-t border-rule py-14 lg:border-t-0 lg:py-20">
-                    <h2 class="app-section-title">Related</h2>
+                    <h2 class="app-section-title">Related guides</h2>
                     <ul class="mt-4 divide-y divide-rule border-y border-rule text-base/7"
                         role="list">
+                        {% for related in related_posts %}
+                            <li>
+                                <a class="app-focus group flex items-center justify-between gap-6 py-3.5"
+                                   href="{{ related.get_absolute_url }}">
+                                    <span class="font-medium text-ink group-hover:text-accent">{{ related.title }}</span>
+                                    <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </li>
+                        {% endfor %}
                         <li>
                             <a class="app-focus group flex items-center justify-between gap-6 py-3.5"
-                               href="{% url 'landing' %}#how-it-works">
-                                <span class="font-medium text-ink group-hover:text-accent">How CiteGuild works</span>
-                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="app-focus group flex items-center justify-between gap-6 py-3.5"
-                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-mcp">
-                                <span class="font-medium text-ink group-hover:text-accent">Run a first source search</span>
-                                <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="app-focus group flex items-center justify-between gap-6 py-3.5"
-                               href="{% url 'saas_link_building' %}">
-                                <span class="font-medium text-ink group-hover:text-accent">SaaS link building without forced swaps</span>
+                               href="{% url 'blog_posts' %}">
+                                <span class="font-medium text-ink group-hover:text-accent">All guides</span>
                                 <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
                             </a>
                         </li>

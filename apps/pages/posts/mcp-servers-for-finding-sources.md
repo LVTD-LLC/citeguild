@@ -6,6 +6,7 @@ updated_at: "2026-12-19"
 author: "CiteGuild"
 keywords: ["MCP server for citations", "MCP server for finding sources", "citation MCP server", "research MCP server"]
 topics: ["AI writing agents", "MCP", "source selection", "citation verification"]
+related: [restrict-ai-agent-web-search-domains, find-sources-ai-writing, claude-code-blog-sources]
 item_list:
   - name: OpenAlex MCP
     url: https://github.com/ourresearch/openalex-mcp-server

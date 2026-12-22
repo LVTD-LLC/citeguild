@@ -6,6 +6,7 @@ updated_at: "2026-12-21"
 author: "CiteGuild"
 keywords: ["Codex plugin for citations", "find sources in Codex", "Codex blog writing sources", "Codex MCP citations"]
 topics: ["AI writing agents", "Codex", "MCP", "source selection"]
+related: [claude-code-blog-sources, mcp-servers-for-finding-sources, outbound-links-ai-writing]
 howto_steps:
   - name: "Install the CiteGuild plugin"
     text: "Run codex plugin marketplace add LVTD-LLC/citeguild-skills, then codex plugin add citeguild@citeguild-skills, and start a new Codex session."

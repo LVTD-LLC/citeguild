@@ -6,6 +6,7 @@ updated_at: "2026-12-21"
 author: "CiteGuild"
 keywords: ["find sources for AI writing", "AI source verification", "editorial source discovery"]
 topics: ["AI writing agents", "source selection", "editorial workflows"]
+related: [stop-ai-inventing-citations, mcp-servers-for-finding-sources, original-research-methods-template]
 howto_steps:
   - name: "Write the claim before the query"
     text: "Separate the statement into checkable claims and record any version, date, or audience limits."

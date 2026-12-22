@@ -6,6 +6,7 @@ updated_at: "2026-12-21"
 author: "CiteGuild"
 keywords: ["hermes agent mcp", "hermes agent mcp setup", "hermes agent mcp server", "hermes agent mcp config", "hermes agent writing sources"]
 topics: ["AI writing agents", "Hermes Agent", "MCP", "source selection"]
+related: [openclaw-writing-sources, mcp-servers-for-finding-sources, stop-ai-inventing-citations]
 howto_steps:
   - name: "Put the API key in the profile's .env"
     text: "Add CITEGUILD_API_KEY to ~/.hermes/.env, or the .env of the profile that writes, and restrict the file to your user. Never put the key in config.yaml."

@@ -16,6 +16,7 @@ from apps.pages.services import (
     list_blog_posts,
     load_blog_post,
     publisher_schema,
+    related_blog_posts,
 )
 from citeguild.sitemaps import BlogSitemap, StaticViewSitemap, sitemaps
 
@@ -1410,3 +1411,91 @@ def test_blog_pages_advertise_feed(client, blog_posts_dir):
     assert alternate.search(index)
     assert alternate.search(post)
     assert '<a href="https://canonical.example/blog/feed.xml"' in index
+
+
+def _related_fixture(blog_posts_dir):
+    base = {"description": "A description.", "published_at": "2026-07-01"}
+    write_post(
+        blog_posts_dir,
+        "main-post",
+        base
+        | {
+            "title": "Main post",
+            "topics": "[agents, sourcing]",
+            "related": "[picked-post, missing-post, hidden-post, main-post]",
+        },
+        "Body.",
+    )
+    write_post(blog_posts_dir, "picked-post", base | {"title": "Picked post"}, "Body.")
+    write_post(
+        blog_posts_dir,
+        "hidden-post",
+        base | {"title": "Hidden post", "topics": "[agents]", "robots": "noindex, follow"},
+        "Body.",
+    )
+    write_post(
+        blog_posts_dir,
+        "one-topic",
+        base | {"title": "One topic", "topics": "[agents]", "published_at": "2026-07-09"},
+        "Body.",
+    )
+    write_post(
+        blog_posts_dir,
+        "two-topics",
+        base | {"title": "Two topics", "topics": "[agents, sourcing]"},
+        "Body.",
+    )
+    write_post(blog_posts_dir, "unrelated", base | {"title": "Unrelated post"}, "Body.")
+
+
+def test_related_posts_use_picks_then_shared_topics(blog_posts_dir):
+    _related_fixture(blog_posts_dir)
+
+    related = related_blog_posts(get_blog_post("main-post"))
+
+    assert [post.slug for post in related] == ["picked-post", "two-topics", "one-topic"]
+    assert related_blog_posts(get_blog_post("unrelated")) == []
+
+
+def test_blog_post_footer_links_waitlist_and_related_guides(client, blog_posts_dir):
+    _related_fixture(blog_posts_dir)
+
+    content = client.get(reverse("blog_post", kwargs={"slug": "main-post"})).content.decode()
+    footer = content.split('id="post-cta-heading"', 1)[1].split("</section>", 1)[0]
+
+    assert f'href="{reverse("waitlist")}"' in footer
+    assert 'data-posthog-cta-location="blog_post_footer"' in footer
+    assert "Open dashboard" not in footer
+    assert 'href="/blog/picked-post"' in footer
+    assert "Hidden post" not in footer
+    assert "Unrelated post" not in footer
+
+
+def test_blog_post_footer_sends_members_to_the_dashboard(auth_client, blog_posts_dir):
+    _related_fixture(blog_posts_dir)
+
+    content = auth_client.get(reverse("blog_post", kwargs={"slug": "main-post"})).content.decode()
+    footer = content.split('id="post-cta-heading"', 1)[1].split("</section>", 1)[0]
+
+    assert "Open dashboard" in footer
+    assert "Join the waitlist" not in footer
+
+
+def test_published_posts_name_three_valid_related_guides():
+    posts = {post.slug: post for post in list_blog_posts()}
+    inbound = dict.fromkeys(posts, 0)
+    for post in posts.values():
+        assert len(post.related) == len(set(post.related)) == 3, post.slug
+        assert set(post.related) <= posts.keys() - {post.slug}, post.slug
+        for slug in post.related:
+            inbound[slug] += 1
+
+    assert [slug for slug, count in inbound.items() if count == 0] == []
+
+
+def test_privacy_policy_names_waitlist_data_and_its_date(client):
+    content = client.get(reverse("privacy_policy")).content.decode()
+
+    assert "Waitlist requests: your email address" in content
+    assert "Reply to waitlist requests" in content
+    assert "December 22, 2026" in content

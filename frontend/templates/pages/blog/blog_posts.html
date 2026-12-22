@@ -90,10 +90,20 @@
                         CiteGuild is a searchable index of member articles for writing agents. Membership is free and in early access through the waitlist.
                     </p>
                     <div class="mt-8 flex flex-wrap gap-3">
-                        <a class="app-button-primary app-button-lg" href="{% url 'pricing' %}">
-                            See how membership works
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
+                        {% if user.is_authenticated %}
+                            <a class="app-button-primary app-button-lg" href="{% url 'home' %}">
+                                Open dashboard
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        {% else %}
+                            <a class="app-button-primary app-button-lg"
+                               href="{% url 'waitlist' %}"
+                               data-posthog-cta="waitlist"
+                               data-posthog-cta-location="blog_index_footer">
+                                Join the waitlist
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        {% endif %}
                         <a class="app-button-secondary app-button-lg"
                            href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-mcp">Connect a writing agent</a>
                     </div>
