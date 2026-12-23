@@ -27,6 +27,8 @@ BLOG_TITLE = "CiteGuild Blog"
 BLOG_DESCRIPTION = "AI-native editorial source network for relevant agent-discovered citations"
 BLOG_DEFAULT_AUTHOR = "LVTD LLC"
 BLOG_DEFAULT_AUTHOR_URL = "https://lvtd.dev"
+# Matches the default in components/seo.html, so guides allow full snippets and image previews.
+BLOG_DEFAULT_ROBOTS = "index, follow, max-snippet:-1, max-image-preview:large"
 BLOG_DEFAULT_IMAGE_ALT = "CiteGuild. Guides for writing with sources."
 BLOG_MARKDOWN_EXTENSIONS = ["fenced_code", "tables", ScrollableTablesExtension()]
 BLOG_REQUIRED_FRONTMATTER = ("title", "description", "published_at")
@@ -223,7 +225,7 @@ def load_blog_post(path: Path, *, content_dir: Path | None = None) -> BlogPost:
     canonical_url = _coerce_string(metadata.get("canonical_url"), "canonical_url")
     image = _coerce_string(metadata.get("image"), "image")
     image_alt = _coerce_string(metadata.get("image_alt"), "image_alt")
-    robots = _coerce_string(metadata.get("robots", "index, follow"), "robots")
+    robots = _coerce_string(metadata.get("robots", BLOG_DEFAULT_ROBOTS), "robots")
     item_list = _coerce_named_links(metadata.get("item_list"), "item_list")
     faqs = _coerce_faqs(metadata.get("faqs"))
     howto_steps = _coerce_howto_steps(metadata.get("howto_steps"))

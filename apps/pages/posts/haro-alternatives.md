@@ -7,7 +7,6 @@ author: "LVTD LLC"
 keywords: [HARO alternatives, Help a Reporter Out alternatives, journalist request platforms]
 topics: [digital PR, source discovery, editorial citations, AI writing agents]
 related: [original-research-methods-template, find-sources-ai-writing, outbound-links-ai-writing]
-robots: "index, follow"
 item_list:
   - name: Source of Sources
     url: https://www.sourceofsources.com/

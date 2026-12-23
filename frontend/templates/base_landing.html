@@ -24,7 +24,7 @@
             {% include 'components/messages.html' with messages=messages %}
         {% endblock default_messages %}
         {% block site_shell %}
-            <div class="flex min-h-dvh flex-col bg-paper text-ink">
+            <div class="flex min-h-dvh flex-col overflow-x-clip bg-paper text-ink">
                 <header class="sticky top-0 z-30 border-b border-rule bg-paper">
                     <div class="app-frame app-gutter flex min-h-16 items-center gap-8">
                         <a href="{% url 'landing' %}"
