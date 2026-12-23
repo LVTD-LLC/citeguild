@@ -10,6 +10,7 @@ from django.core.checks import run_checks
 from django.urls import reverse
 
 from apps.pages.services import (
+    BLOG_DEFAULT_ROBOTS,
     BlogPostValidationError,
     blog_post_schema,
     get_blog_post,
@@ -455,7 +456,7 @@ def test_source_selection_guide_renders_indexable_metadata(settings, client, sit
     assert response.status_code == 200
     rendered = response.content.decode()
     assert "<title>Find Sources for AI Writing | CiteGuild Blog</title>" in rendered
-    assert '<meta name="robots" content="index, follow"' in rendered
+    assert f'<meta name="robots" content="{BLOG_DEFAULT_ROBOTS}"' in rendered
     assert f'<link rel="canonical" href="{expected_url}"' in rendered
     assert f'property="og:url" content="{expected_url}"' in rendered
     assert "citeguild.lvtd.dev" not in rendered
@@ -581,7 +582,7 @@ def test_claude_code_source_guide_meets_content_contract(settings, client):
     assert response.status_code == 200
     rendered = response.content.decode()
     assert f'<link rel="canonical" href="{expected_url}"' in rendered
-    assert '<meta name="robots" content="index, follow"' in rendered
+    assert f'<meta name="robots" content="{BLOG_DEFAULT_ROBOTS}"' in rendered
     assert '<th scope="col">Where CiteGuild fits</th>' in rendered
     for anchor_id in ("install-the-plugin", "where-it-fits", "when-to-skip"):
         assert f'id="{anchor_id}"' in rendered
@@ -644,7 +645,7 @@ def test_codex_source_guide_meets_content_contract(settings, client):
     assert response.status_code == 200
     rendered = response.content.decode()
     assert f'<link rel="canonical" href="{expected_url}"' in rendered
-    assert '<meta name="robots" content="index, follow"' in rendered
+    assert f'<meta name="robots" content="{BLOG_DEFAULT_ROBOTS}"' in rendered
     assert '<th scope="col">Tool in a Codex session</th>' in rendered
     for anchor_id in ("install-the-plugin", "api-key", "codex-exec", "when-to-skip"):
         assert f'id="{anchor_id}"' in rendered
@@ -688,7 +689,7 @@ def test_citation_check_guide_meets_content_contract(settings, client):
     assert response.status_code == 200
     rendered = response.content.decode()
     assert f'<link rel="canonical" href="{expected_url}"' in rendered
-    assert '<meta name="robots" content="index, follow"' in rendered
+    assert f'<meta name="robots" content="{BLOG_DEFAULT_ROBOTS}"' in rendered
     for anchor_id in ("three-records", "pre-publish-check", "reading-results", "limits"):
         assert f'id="{anchor_id}"' in rendered
 
@@ -861,7 +862,7 @@ def test_outbound_link_policy_guide_meets_content_contract(settings, client):
     assert response.status_code == 200
     rendered = response.content.decode()
     assert f'<link rel="canonical" href="{expected_url}"' in rendered
-    assert '<meta name="robots" content="index, follow"' in rendered
+    assert f'<meta name="robots" content="{BLOG_DEFAULT_ROBOTS}"' in rendered
     for anchor_id in ("when-to-link", "rel-values", "agent-policy", "link-check"):
         assert f'id="{anchor_id}"' in rendered
     # The whole script must render inside one code block.
@@ -994,7 +995,7 @@ def test_domain_filter_guide_meets_content_contract(settings, client):
     assert response.status_code == 200
     rendered = response.content.decode()
     assert f'<link rel="canonical" href="{expected_url}"' in rendered
-    assert '<meta name="robots" content="index, follow"' in rendered
+    assert f'<meta name="robots" content="{BLOG_DEFAULT_ROBOTS}"' in rendered
     for anchor_id in ("filters-compared", "claude", "openai", "policy-check", "check-draft"):
         assert f'id="{anchor_id}"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered
@@ -1054,7 +1055,7 @@ def test_openclaw_source_guide_meets_content_contract(settings, client):
     assert response.status_code == 200
     rendered = response.content.decode()
     assert f'<link rel="canonical" href="{expected_url}"' in rendered
-    assert '<meta name="robots" content="index, follow"' in rendered
+    assert f'<meta name="robots" content="{BLOG_DEFAULT_ROBOTS}"' in rendered
     for anchor_id in ("store-the-key", "add-the-server", "check-the-connection", "scheduled-jobs"):
         assert f'id="{anchor_id}"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered
@@ -1118,7 +1119,7 @@ def test_hermes_source_guide_meets_content_contract(settings, client):
     assert response.status_code == 200
     rendered = response.content.decode()
     assert f'<link rel="canonical" href="{expected_url}"' in rendered
-    assert '<meta name="robots" content="index, follow"' in rendered
+    assert f'<meta name="robots" content="{BLOG_DEFAULT_ROBOTS}"' in rendered
     for anchor_id in (
         "store-the-key",
         "add-the-server",
@@ -1301,7 +1302,7 @@ def test_page_date_guide_meets_content_contract(settings, client):
     assert response.status_code == 200
     rendered = response.content.decode()
     assert f'<link rel="canonical" href="{expected_url}"' in rendered
-    assert '<meta name="robots" content="index, follow"' in rendered
+    assert f'<meta name="robots" content="{BLOG_DEFAULT_ROBOTS}"' in rendered
     linked = re.findall(r"\]\(#([a-z-]+)\)", post.content)
     assert len(linked) == 9
     for anchor_id in linked:
@@ -1440,7 +1441,7 @@ def test_publisher_methods_worksheet_is_rendered_and_discoverable(settings, clie
     assert response.status_code == 200
     rendered = response.content.decode()
     assert f'<link rel="canonical" href="https://citeguild.com{path}"' in rendered
-    assert '<meta name="robots" content="index, follow"' in rendered
+    assert f'<meta name="robots" content="{BLOG_DEFAULT_ROBOTS}"' in rendered
     assert 'id="methods-template"' in rendered
     assert "entirely fictional teaching material" in rendered
     assert '<th scope="col">Inclusion decision</th>' in rendered

@@ -1,3 +1,9 @@
+## 2026-12-23
+
+- Stop public pages scrolling sideways by a few pixels on phones. The registration ticks on section rules stick out past the page frame, so the public page shell now clips horizontal overflow. The sticky header is unaffected.
+- Let search engines show full snippets and large image previews for guides. Guides used a shorter robots default than every other public page; both now use the same value.
+- Update sqlparse from 0.6.0 to 0.6.1 to clear CVE-2026-112307, which blocked the dependency security check.
+
 ## 2026-12-22
 
 - Make guides, member docs, the privacy policy and the terms readable in dark mode. The typography plugin's light-only text colors overrode the site palette in `.app-prose`, so body text and headings were dark on a dark page. List the publication-date guide in `/llms.txt`.
