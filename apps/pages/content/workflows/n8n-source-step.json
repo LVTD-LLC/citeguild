@@ -1,0 +1,155 @@
+{
+  "name": "CiteGuild source step",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace this node with the output of your own drafting step.\n// Each claim is one full sentence from the draft.\nconst claims = [\n  'Moving a job queue into Postgres removes a class of lost retries.',\n  'Writing agents invent citations when nothing checks the link.',\n];\nreturn claims.map((claim, index) => ({ json: { claim_id: index + 1, claim } }));"
+      },
+      "id": "a2",
+      "name": "Claims",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "https://citeguild.com/mcp/",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "search_member_articles"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ query: $json.claim, limit: 5, excluded_domains: ['example.com'] }) }}",
+        "options": {}
+      },
+      "id": "a3",
+      "name": "Search CiteGuild",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collects every claim and its search results into one item,\n// so the model step after this runs once for the whole post.\nconst claims = $('Claims').all();\nconst sources = $input.all().map((item, index) => {\n  const claim = claims[item.pairedItem?.item ?? index].json.claim;\n  const results = item.json.structuredContent?.results ?? [];\n  return {\n    claim,\n    search_error: item.json.error ? (item.json.error.message ?? String(item.json.error)) : null,\n    candidates: results.map((r) => ({\n      title: r.title,\n      url: r.canonical_url,\n      excerpt: r.excerpt,\n      relevance: r.relevance,\n    })),\n  };\n});\nreturn [{ json: { sources } }];"
+      },
+      "id": "a4",
+      "name": "Candidates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace this node with your model step. Give the model the claims and\n// candidates above and ask it to return Markdown in a field named draft.\nconst first = $input.first().json.sources.flatMap((s) => s.candidates)[0];\nconst real = first ? `See [${first.title}](${first.url}).` : 'No source found.';\nreturn [{ json: { draft: `# Test draft\\n\\n${real}\\n\\nAlso see [a made-up page](https://example.org/not-retrieved).` } }];"
+      },
+      "id": "a5",
+      "name": "Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stops the run if a draft links to a page no search returned.\nconst ownDomains = ['example.com'];\nconst { sources } = $('Candidates').first().json;\n\nconst clean = (url) => url.split('#')[0].replace(/\\/$/, '');\nconst retrieved = new Set(sources.flatMap((s) => s.candidates.map((c) => clean(c.url))));\nconst isOwn = (url) => {\n  const host = url.match(/^https?:\\/\\/([a-z0-9.-]+)(?::\\d+)?(?:[/?#]|$)/i)?.[1].toLowerCase();\n  return ownDomains.some((d) => host === d || host?.endsWith(`.${d}`));\n};\n\nreturn $input.all().map((item) => {\n  const { draft } = item.json;\n  if (typeof draft !== 'string') throw new Error('No draft field to check.');\n  const found = draft.match(/(?:https?:|(?<=\\]\\(|=[\"'])\\/\\/)[^\\s<>()\\[\\]\"'`]+/gi) ?? [];\n  const links = [...new Set(found.map((url) => url.replace(/[.,;:!?*_]+$/, '')))];\n  const unknown = links.filter((url) => !isOwn(url) && !retrieved.has(clean(url)));\n  if (unknown.length > 0) {\n    throw new Error(`Draft links to pages no search returned: ${unknown.join(', ')}`);\n  }\n  return { json: { draft, links_checked: links.length } };\n});"
+      },
+      "id": "a6",
+      "name": "Check links",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Claims",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claims": {
+      "main": [
+        [
+          {
+            "node": "Search CiteGuild",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search CiteGuild": {
+      "main": [
+        [
+          {
+            "node": "Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Candidates": {
+      "main": [
+        [
+          {
+            "node": "Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft": {
+      "main": [
+        [
+          {
+            "node": "Check links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -2,7 +2,7 @@
 title: "Find Sources for AI Writing"
 description: "Find sources for AI writing, check what each article supports, and give your agent a practical evidence checklist before it adds a citation."
 published_at: "2026-10-10"
-updated_at: "2026-12-22"
+updated_at: "2026-12-23"
 author: "CiteGuild"
 keywords: ["find sources for AI writing", "AI source verification", "editorial source discovery"]
 topics: ["AI writing agents", "source selection", "editorial workflows"]
@@ -139,6 +139,8 @@ These steps follow [CiteGuild's hosted MCP and authentication contract](https://
 **Using OpenClaw?** [Add CiteGuild to the Gateway's MCP servers](/blog/openclaw-writing-sources#add-the-server) with the API key in the Gateway's environment rather than in `openclaw.json`; the guide shows how to check the connection with `openclaw mcp doctor` and run the search from a scheduled job.
 
 **Using Hermes Agent?** [Add CiteGuild under `mcp_servers`](/blog/hermes-agent-writing-sources#add-the-server) with the key in the profile's `.env`; the guide covers `hermes mcp test`, which context file Hermes reads, and what cron jobs need before they can search.
+
+**Using n8n?** [Search for each claim with the MCP Client node](/blog/n8n-blog-writing-sources#search-each-claim) and store the key as a Bearer Auth credential; the guide includes a workflow you can import, with a check that stops the run when the draft links to a page no search returned.
 
 **Need API-key setup for another client?** Sign in to your [dashboard](/home) and use **Copy prompt** under **Connect an AI agent**. The copied setup prompt contains your account API key: share it only with a trusted agent, never in a public issue or chat. Follow the linked installation instructions for your client. The [member MCP setup guide](/docs/features/mcp/) requires sign-in and covers the supported credential options. Do not put a key in the MCP URL.
 
