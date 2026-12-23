@@ -2,6 +2,7 @@
 
 - Stop public pages scrolling sideways by a few pixels on phones. The registration ticks on section rules stick out past the page frame, so the public page shell now clips horizontal overflow. The sticky header is unaffected.
 - Let search engines show full snippets and large image previews for guides. Guides used a shorter robots default than every other public page; both now use the same value.
+- Update sqlparse from 0.6.0 to 0.6.1 to clear CVE-2026-112307, which blocked the dependency security check.
 
 ## 2026-12-22
 
