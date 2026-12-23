@@ -45,6 +45,7 @@ from apps.pages.services import (
 logger = logging.getLogger(__name__)
 DOCS_CONTENT_ROOT = Path(settings.BASE_DIR) / "apps" / "pages" / "content" / "docs"
 DOCS_NAVIGATION_PATH = DOCS_CONTENT_ROOT / "navigation.yaml"
+N8N_WORKFLOW_PATH = Path(settings.BASE_DIR) / "apps/pages/content/workflows/n8n-source-step.json"
 
 
 @require_safe
@@ -75,6 +76,18 @@ def research_methods_worksheet_view(request):
     response["Content-Disposition"] = (
         'attachment; filename="citeguild-research-methods-worksheet.md"'
     )
+    response["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@require_safe
+def n8n_workflow_view(request):
+    """The importable n8n workflow printed in the n8n guide."""
+    response = HttpResponse(
+        N8N_WORKFLOW_PATH.read_text(encoding="utf-8"),
+        content_type="application/json; charset=utf-8",
+    )
+    response["Content-Disposition"] = 'attachment; filename="citeguild-n8n-source-step.json"'
     response["X-Robots-Tag"] = "noindex"
     return response
 

@@ -2,7 +2,7 @@
 title: "How to Stop an AI Writing Agent From Inventing Citations"
 description: "Keep a list of what your agent retrieved, record the passage behind each link, and run a pre-publish check that blocks invented or drifted citations."
 published_at: "2026-12-14"
-updated_at: "2026-12-22"
+updated_at: "2026-12-23"
 author: "CiteGuild"
 keywords: ["stop AI from making up citations", "AI fake citations", "AI agent invented sources", "verify AI citations before publishing"]
 topics: ["AI writing agents", "citation verification", "editorial workflows"]
@@ -259,7 +259,7 @@ python3 check_citations.py draft.md sources.json evidence.json
 
 It reads inline Markdown links, angle-bracket links, and double-quoted `href` attributes. Relative links to your own site are ignored. An absolute link to your own site counts as a citation, so either make it relative or treat it like any other source. A `#fragment` is stripped before matching, so a link to a section matches the page's entry in `sources.json`.
 
-In a pipeline, use the exit status: `0` means every cited link passed, anything else stops the publish step. Run it as the final gate in CI, in a pre-commit hook, or as the last instruction in the agent's task.
+In a pipeline, use the exit status: `0` means every cited link passed, anything else stops the publish step. Run it as the final gate in CI, in a pre-commit hook, or as the last instruction in the agent's task. In n8n, a Code node can do a simpler version of this check: our [n8n guide](/blog/n8n-blog-writing-sources#check-links) stops the run when a draft links to a page no search returned.
 
 <h2 id="reading-results">5. Read the results and fix each failure</h2>
 

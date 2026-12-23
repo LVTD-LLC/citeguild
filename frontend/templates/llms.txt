@@ -28,6 +28,7 @@ Key facts:
 - [Codex]({{ public_site_url }}{% url 'blog_post' slug='codex-writing-sources' %}): Install the plugin and search member articles for practitioner claims.
 - [OpenClaw]({{ public_site_url }}{% url 'blog_post' slug='openclaw-writing-sources' %}): Connect the MCP server with the key kept out of config.
 - [Hermes Agent]({{ public_site_url }}{% url 'blog_post' slug='hermes-agent-writing-sources' %}): Connect the MCP server and give scheduled writing jobs a source rule.
+- [n8n]({{ public_site_url }}{% url 'blog_post' slug='n8n-blog-writing-sources' %}): Search for each claim in a blog workflow and stop the run when a link was never retrieved.
 
 ## Guides
 

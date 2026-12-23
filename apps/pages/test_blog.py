@@ -476,7 +476,7 @@ def test_source_selection_guide_renders_indexable_metadata(settings, client, sit
     assert article["url"] == expected_url
     assert article["mainEntityOfPage"]["@id"] == expected_url
     assert article["datePublished"].startswith("2026-10-10")
-    assert article["dateModified"].startswith("2026-12-22")
+    assert article["dateModified"].startswith("2026-12-23")
     assert 'id="choose-search-route"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered
     assert '<th scope="col">Where to start</th>' in rendered
@@ -1656,3 +1656,61 @@ def test_privacy_policy_names_waitlist_data_and_its_date(client):
     assert "Waitlist requests: your email address" in content
     assert "Reply to waitlist requests" in content
     assert "December 22, 2026" in content
+
+
+def test_n8n_guide_matches_its_downloadable_workflow(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    path = Path(__file__).parent / "posts" / "n8n-blog-writing-sources.md"
+    post = load_blog_post(path, content_dir=path.parent)
+    schema = blog_post_schema(post)
+
+    assert len(post.description) <= 155
+    assert {item["@type"] for item in schema["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    # Every visible answer matches the structured data.
+    for question, answer in post.faqs:
+        assert f"### {question}" in post.content
+        assert answer in post.content.replace("**", "")
+
+    download = client.get(reverse("n8n_source_workflow"))
+    assert download.status_code == 200
+    assert download["Content-Type"] == "application/json; charset=utf-8"
+    assert download["Content-Disposition"].startswith("attachment;")
+    assert download["X-Robots-Tag"] == "noindex"
+    workflow = json.loads(download.content)
+    nodes = {node["name"]: node for node in workflow["nodes"]}
+    code_blocks = re.findall(r"```javascript\n(.*?)\n```", post.content, flags=re.S)
+    for name in ("Claims", "Candidates", "Check links"):
+        assert nodes[name]["parameters"]["jsCode"] in code_blocks
+        assert f"**{name}**" in post.content
+
+    # The search node matches the hosted server and ships without a credential.
+    search = nodes["Search CiteGuild"]
+    assert search["parameters"]["endpointUrl"] == "https://citeguild.com/mcp/"
+    assert search["parameters"]["authentication"] == "bearerAuth"
+    assert all("credentials" not in node for node in workflow["nodes"])
+    server_source = (Path(__file__).parents[1] / "mcp_server" / "server.py").read_text()
+    registered = set(re.findall(r'@mcp\.tool\(\s*name="([a-z_]+)"', server_source))
+    assert search["parameters"]["tool"]["value"] in registered
+    assert search["parameters"]["jsonInput"].removeprefix("=") in post.content
+
+    # Limits of what was tested stay stated.
+    assert "not on n8n Cloud" in post.content
+
+    response = client.get(reverse("blog_post", kwargs={"slug": post.slug}))
+    assert response.status_code == 200
+    rendered = response.content.decode()
+    assert 'href="/blog/n8n-blog-writing-sources/workflow.json"' in rendered
+    for anchor in re.findall(r"\]\(#([a-z-]+)\)", post.content):
+        assert f'id="{anchor}"' in rendered
+
+
+@pytest.mark.parametrize("slug", ["find-sources-ai-writing", "stop-ai-inventing-citations"])
+def test_n8n_guide_is_linked_from_related_guides(settings, slug):
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    assert "/blog/n8n-blog-writing-sources#" in get_blog_post(slug).content

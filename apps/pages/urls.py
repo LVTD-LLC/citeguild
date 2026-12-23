@@ -26,6 +26,11 @@ urlpatterns = [
         views.research_methods_worksheet_view,
         name="research_methods_worksheet",
     ),
+    path(
+        "blog/n8n-blog-writing-sources/workflow.json",
+        views.n8n_workflow_view,
+        name="n8n_source_workflow",
+    ),
     path("blog/<slug:slug>", views.blog_post_view, name="blog_post"),
     path("docs/", views.docs_home_view, name="docs_home"),
     path("docs/<str:category>/<str:page>/", views.docs_page_view, name="docs_page"),

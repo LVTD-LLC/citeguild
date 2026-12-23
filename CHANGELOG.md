@@ -1,5 +1,6 @@
 ## 2026-12-23
 
+- Publish a guide to adding real sources to an n8n blog writing workflow. It searches CiteGuild once per claim with n8n's MCP Client node, then stops the run when the draft links to a page no search returned. The guide has an importable workflow at `/blog/n8n-blog-writing-sources/workflow.json`, compares the MCP Client and MCP Client Tool nodes, and shows how to catch an AI Agent that never searched. Tested on n8n 2.50.18 on December 23, 2026. Link it from the source-selection guide, the citation-check guide, the footer, the guide index description and `/llms.txt`.
 - Stop public pages scrolling sideways by a few pixels on phones. The registration ticks on section rules stick out past the page frame, so the public page shell now clips horizontal overflow. The sticky header is unaffected.
 - Let search engines show full snippets and large image previews for guides. Guides used a shorter robots default than every other public page; both now use the same value.
 - Update sqlparse from 0.6.0 to 0.6.1 to clear CVE-2026-112307, which blocked the dependency security check.
