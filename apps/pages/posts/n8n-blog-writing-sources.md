@@ -35,7 +35,7 @@ faqs:
 
 An n8n workflow that writes blog posts can go from a topic to a published page without anyone opening the sources. If the model makes up a link, nothing in the workflow notices. The run is green and the post is live.
 
-This guide adds two steps that a prompt cannot skip: a search for each claim, and a check that stops the run when the draft links to a page no search returned. You can [download the workflow](/blog/n8n-blog-writing-sources/workflow.json) and import it, or add the nodes to a workflow you already have.
+This guide adds two steps that a prompt cannot skip: a search for each claim, and a check that stops the run when the draft links to a page no search returned. You can [download the workflow](/blog/n8n-blog-writing-sources/workflow.json) and import it into n8n, then select your credential on the **Search CiteGuild** node. You can also add the nodes to a workflow you already have.
 
 On this page: [which node to use](#which-node), [before you start](#before-you-start), [store the key](#store-the-key), [search each claim](#search-each-claim), [draft from the results](#draft), [check the links](#check-links), [use an AI Agent instead](#ai-agent), [errors and schedules](#errors), [when to skip this](#when-to-skip), and [questions](#questions).
 
@@ -61,7 +61,7 @@ You need:
 
 - **An n8n instance.** Ours was self-hosted. Older versions may have a different MCP Client node.
 - **A CiteGuild member account.** Membership is free. CiteGuild is in early access: [join the waitlist](/waitlist) and you get a signup link by email. You do not need to submit a site before you search.
-- **A CiteGuild API key.** Generate one under **Settings** in your [dashboard](/home). It is shown once.
+- **A CiteGuild API key.** Use the one you already have if you saved it. Otherwise rotate it under **Settings** in your [dashboard](/home) and copy the new key, which is shown once. Rotating stops the old key at once, so update any other agent that uses it.
 
 CiteGuild is not web search. It searches articles that members have submitted, so it suits claims about how something works in practice. An empty result means no member article covers the claim yet. Keep your web search step for news, documentation and statistics.
 
@@ -69,7 +69,7 @@ CiteGuild is not web search. It searches articles that members have submitted, s
 
 In n8n, create a **Bearer Auth** credential and paste the CiteGuild key as the **Bearer Token**. Name it `CiteGuild API key`.
 
-Then set **Allowed HTTP Request Domains** to specific domains and enter `citeguild.com`. n8n will refuse to send this key anywhere else. When we pointed a credential restricted to another domain at CiteGuild, the node stopped with `Domain not allowed: This credential is restricted from accessing citeguild.com`.
+Then set **Allowed HTTP Request Domains** to **Specific Domains** and enter `citeguild.com` under **Allowed Domains**. n8n will refuse to send this key anywhere else. When we pointed a credential restricted to another domain at CiteGuild, the node stopped with `Domain not allowed: This credential is restricted from accessing citeguild.com`.
 
 Do not paste the key into a Code node or a workflow field. Exported workflows carry those values with them. They carry a credential's name and ID, but not its secret.
 
@@ -86,8 +86,16 @@ const claims = [
   'Moving a job queue into Postgres removes a class of lost retries.',
   'Writing agents invent citations when nothing checks the link.',
 ];
-return claims.map((claim, index) => ({ json: { claim_id: index + 1, claim } }));
+return claims.map((claim) => ({ json: { claim } }));
 ```
+
+To produce the claims with a model instead, use a Basic LLM Chain with **Require Specific Output Format** on and a Structured Output Parser attached. Give the parser this example:
+
+```json
+{ "claims": [{ "claim": "One full sentence." }] }
+```
+
+The model returns one item that holds a list, so follow it with a **Split Out** node on the field `output.claims`. Name that node **Claims**, because later steps look it up by name.
 
 Next, add an **MCP Client** node named **Search CiteGuild** with these settings:
 
@@ -105,9 +113,11 @@ For the JSON input, use an expression:
 {{ JSON.stringify({ query: $json.claim, limit: 5, excluded_domains: ['example.com'] }) }}
 ```
 
-Replace `example.com` with your own domain so your posts do not come back as sources for themselves. The search takes up to 20 excluded domains, a `limit` from 1 to 50, and an optional `language`. Building the input with `JSON.stringify` matters: a claim with a quotation mark in it would break JSON typed by hand.
+Replace `example.com` with your own domain so your posts do not come back as sources for themselves. Exclusions match exact hosts, so list `www.` and `blog.` versions separately. The search takes up to 20 of them, a `limit` from 1 to 50, and an optional `language`. Building the input with `JSON.stringify` matters: a claim with a quotation mark in it would break JSON typed by hand.
 
-The node searches once per item, so two claims make two searches. If your claims step returns nothing, n8n does not run the steps after it, and no draft is written. In our run, both finished in about 1.2 seconds. Each output item has the results under `structuredContent.results`. A Code node named **Candidates** puts each claim next to its results, in a single item. n8n runs a node once per item, so without this your model step would write one post per claim.
+The node searches once per item, so two claims make two searches. In our run, both finished in about 1.2 seconds. If your claims step returns nothing, n8n does not run the steps after it, and no draft is written.
+
+Each output item has the results under `structuredContent.results`. A Code node named **Candidates** puts each claim next to its results, in a single item. n8n runs a node once per item, so without this your model step would write one post per claim.
 
 ```javascript
 // Collects every claim and its search results into one item,
@@ -115,11 +125,11 @@ The node searches once per item, so two claims make two searches. If your claims
 const claims = $('Claims').all();
 const sources = $input.all().map((item, index) => {
   const claim = claims[item.pairedItem?.item ?? index].json.claim;
-  const results = item.json.structuredContent?.results ?? [];
+  const search = item.json.structuredContent;
   return {
     claim,
-    search_error: item.json.error ? (item.json.error.message ?? String(item.json.error)) : null,
-    candidates: results.map((r) => ({
+    search_error: search ? null : (item.json.error?.message ?? 'The search did not run.'),
+    candidates: (search?.results ?? []).map((r) => ({
       title: r.title,
       url: r.canonical_url,
       excerpt: r.excerpt,
@@ -134,7 +144,14 @@ The `relevance` score ranks results against your query. It does not say the arti
 
 <h2 id="draft">Draft from the candidates</h2>
 
-Pass the output of **Candidates** to your model step, and have it return the finished Markdown in a field named `draft`. Add rules like these to your prompt:
+The download has a Code node named **Draft** in place of the model. It writes one real link and one invented link, so your first run should fail at the next step. That is how you know the check works.
+
+Then replace **Draft** with two nodes:
+
+1. **A Basic LLM Chain or AI Agent** that writes the post. Put your instructions in the prompt, followed by the claims and candidates: `{{ JSON.stringify($json.sources, null, 2) }}`.
+2. **An Edit Fields node** that sets a string field named `draft`. Use `{{ $json.text }}` after a Basic LLM Chain, or `{{ $json.output }}` after an AI Agent.
+
+Add rules like these to the prompt:
 
 ```text
 Each claim below comes with candidate articles from a source search.
@@ -146,7 +163,7 @@ Each claim below comes with candidate articles from a source search.
 
 An excerpt is at most 320 characters, which is enough to reject a candidate but often not enough to confirm one. For posts that matter, add an HTTP Request node that fetches the chosen pages, and give the model the passage instead of the excerpt.
 
-In the download, a Code node named **Draft** stands in for the model. It writes one real link and one invented link, so your first run should fail at the next step. That is how you know the check works. Replace the node with your model step afterwards.
+We ran this path from claims to link check with both node types, using a stand-in for the model that returned fixed text. It shows the data arrives in the right shape. It does not tell you how well a given model follows the rules.
 
 <h2 id="check-links">Stop the run when a link was never retrieved</h2>
 
@@ -157,19 +174,32 @@ Add a Code node named **Check links** after the draft and before anything that p
 const ownDomains = ['example.com'];
 const { sources } = $('Candidates').first().json;
 
-const clean = (url) => url.split('#')[0].replace(/\/$/, '');
+// Finds http(s) links, links that start with //, and bare www. addresses.
+const start = /(?:https?:|(?<=[(<="']|\]:\s*)\/\/|(?<![a-z0-9.@-])www\.)/;
+const text = /[^\s<>()\[\]"'`“”‘’—…|]/;
+const linkPattern = new RegExp(
+  `${start.source}(?:${text.source}|\\(${text.source}*\\))+`,
+  'gi',
+);
+
+const clean = (link) =>
+  link
+    .replace(/^(?:\/\/|(?=www\.))/i, 'https://')
+    .replace(/^https?:\/\/[^\/?#]+/i, (origin) => origin.toLowerCase())
+    .split('#')[0]
+    .replace(/\/$/, '');
 const retrieved = new Set(sources.flatMap((s) => s.candidates.map((c) => clean(c.url))));
-const isOwn = (url) => {
-  const host = url.match(/^https?:\/\/([a-z0-9.-]+)(?::\d+)?(?:[/?#]|$)/i)?.[1].toLowerCase();
+const isOwn = (link) => {
+  const host = clean(link).match(/^https?:\/\/([a-z0-9.-]+)(?::\d+)?(?:[\/?]|$)/)?.[1];
   return ownDomains.some((d) => host === d || host?.endsWith(`.${d}`));
 };
 
 return $input.all().map((item) => {
   const { draft } = item.json;
   if (typeof draft !== 'string') throw new Error('No draft field to check.');
-  const found = draft.match(/(?:https?:|(?<=\]\(|=["'])\/\/)[^\s<>()\[\]"'`]+/gi) ?? [];
-  const links = [...new Set(found.map((url) => url.replace(/[.,;:!?*_]+$/, '')))];
-  const unknown = links.filter((url) => !isOwn(url) && !retrieved.has(clean(url)));
+  const found = draft.match(linkPattern) ?? [];
+  const links = [...new Set(found.map((link) => link.replace(/[.,;:!?*_]+$/, '')))];
+  const unknown = links.filter((link) => !isOwn(link) && !retrieved.has(clean(link)));
   if (unknown.length > 0) {
     throw new Error(`Draft links to pages no search returned: ${unknown.join(', ')}`);
   }
@@ -183,11 +213,12 @@ Change `ownDomains` to your site so internal links pass. On the sample draft, th
 Draft links to pages no search returned: https://example.org/not-retrieved
 ```
 
-Three things to know before you rely on it:
+Know its limits before you rely on it:
 
-1. **It compares addresses as text.** Tracking parameters, a different path or a URL with parentheses in it will fail the check, even when the page is real. That is the safe direction, but expect to add exceptions.
+1. **It compares addresses, not pages.** Tracking parameters or `http` instead of `https` will fail the check even when the page is real. So will image addresses and URLs inside code samples. That is the safe direction, but expect to add exceptions.
 2. **It only knows what CiteGuild returned.** If your workflow also uses web search, add those URLs to `retrieved`. Otherwise every web source is rejected.
-3. **It proves retrieval, not support.** A real article can still be the wrong source for a sentence. Our [citation check](/blog/stop-ai-inventing-citations) goes further and compares a quoted passage with the live page.
+3. **It trusts your own domain.** An invented page on your site passes, and so does a relative link such as `/blog/some-post`. It also ignores citations that are not web addresses, such as a DOI.
+4. **It proves retrieval, not support.** A real article can still be the wrong source for a sentence. Our [citation check](/blog/stop-ai-inventing-citations) goes further and compares a quoted passage with the live page.
 
 If you rewrite the node, note that the `URL` class is not available in the Code node on the version we tested. Our first version used `new URL()` and failed with `URL is not defined`, which is why the code above uses a pattern.
 
@@ -212,7 +243,7 @@ if (searches.length === 0) {
 return [{ json: { draft: output, searches: searches.length } }];
 ```
 
-We ran this against both stand-in models. It passed the one that searched, and stopped the one that did not. It does not check links, so an agent can search once and still invent a URL. For a workflow that publishes on its own, the fixed steps above are the stronger setup.
+We ran this against both stand-in models. It passed the one that searched, and stopped the one that did not. It counts search calls, not useful results, and it does not check links. An agent can search once, find nothing and still invent a URL. For a workflow that publishes on its own, the fixed steps above are the stronger setup.
 
 <h2 id="errors">Errors and scheduled runs</h2>
 
@@ -222,13 +253,13 @@ These are the failures we reproduced on the MCP Client node:
 | --- | --- | --- |
 | Wrong or revoked key | `Could not connect to your MCP server. Authentication failed.` | Paste the current key into the credential. Rotating a key revokes the old one at once. |
 | Credential locked to another domain | `Domain not allowed: This credential is restricted from accessing citeguild.com` | Add `citeguild.com` to the credential's allowed domains. |
-| A `limit` above 50 | `Input should be less than or equal to 50` | Use a value from 1 to 50. |
+| A `limit` above 50 | `MCP server returned an error for tool "search_member_articles"`, with the reason in the error details | Use a value from 1 to 50. |
 
 The download retries a failed search once after five seconds. That helps with a dropped connection and does nothing for a bad key.
 
-Leave the search node's **On Error** setting at **Stop Workflow**. If you change it to continue, a failed search and a search with no matches both give the model an empty list of candidates. **Candidates** keeps the message in `search_error` so you can tell them apart, but you would have to act on it yourself.
+Leave the search node's **On Error** setting at **Stop Workflow**. If you change it to continue, a failed search gives the model an empty list, just like a search with no matches. **Candidates** records the difference in `search_error`, but nothing in this workflow acts on it.
 
-Before you put the workflow on a schedule, set an error workflow in **Workflow Settings**. n8n runs it when an execution fails, so it can message you when a draft is blocked. The error workflow must start with an Error Trigger node.
+To run this on a schedule, replace the Manual Trigger with a Schedule Trigger. First set an error workflow in **Workflow Settings**. n8n runs it when an execution fails, so it can message you when a draft is blocked. The error workflow must start with an Error Trigger node.
 
 <h2 id="when-to-skip">When to skip this step</h2>
 

@@ -14,7 +14,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Replace this node with the output of your own drafting step.\n// Each claim is one full sentence from the draft.\nconst claims = [\n  'Moving a job queue into Postgres removes a class of lost retries.',\n  'Writing agents invent citations when nothing checks the link.',\n];\nreturn claims.map((claim, index) => ({ json: { claim_id: index + 1, claim } }));"
+        "jsCode": "// Replace this node with the output of your own drafting step.\n// Each claim is one full sentence from the draft.\nconst claims = [\n  'Moving a job queue into Postgres removes a class of lost retries.',\n  'Writing agents invent citations when nothing checks the link.',\n];\nreturn claims.map((claim) => ({ json: { claim } }));"
       },
       "id": "a2",
       "name": "Claims",
@@ -53,7 +53,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Collects every claim and its search results into one item,\n// so the model step after this runs once for the whole post.\nconst claims = $('Claims').all();\nconst sources = $input.all().map((item, index) => {\n  const claim = claims[item.pairedItem?.item ?? index].json.claim;\n  const results = item.json.structuredContent?.results ?? [];\n  return {\n    claim,\n    search_error: item.json.error ? (item.json.error.message ?? String(item.json.error)) : null,\n    candidates: results.map((r) => ({\n      title: r.title,\n      url: r.canonical_url,\n      excerpt: r.excerpt,\n      relevance: r.relevance,\n    })),\n  };\n});\nreturn [{ json: { sources } }];"
+        "jsCode": "// Collects every claim and its search results into one item,\n// so the model step after this runs once for the whole post.\nconst claims = $('Claims').all();\nconst sources = $input.all().map((item, index) => {\n  const claim = claims[item.pairedItem?.item ?? index].json.claim;\n  const search = item.json.structuredContent;\n  return {\n    claim,\n    search_error: search ? null : (item.json.error?.message ?? 'The search did not run.'),\n    candidates: (search?.results ?? []).map((r) => ({\n      title: r.title,\n      url: r.canonical_url,\n      excerpt: r.excerpt,\n      relevance: r.relevance,\n    })),\n  };\n});\nreturn [{ json: { sources } }];"
       },
       "id": "a4",
       "name": "Candidates",
@@ -79,7 +79,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Stops the run if a draft links to a page no search returned.\nconst ownDomains = ['example.com'];\nconst { sources } = $('Candidates').first().json;\n\nconst clean = (url) => url.split('#')[0].replace(/\\/$/, '');\nconst retrieved = new Set(sources.flatMap((s) => s.candidates.map((c) => clean(c.url))));\nconst isOwn = (url) => {\n  const host = url.match(/^https?:\\/\\/([a-z0-9.-]+)(?::\\d+)?(?:[/?#]|$)/i)?.[1].toLowerCase();\n  return ownDomains.some((d) => host === d || host?.endsWith(`.${d}`));\n};\n\nreturn $input.all().map((item) => {\n  const { draft } = item.json;\n  if (typeof draft !== 'string') throw new Error('No draft field to check.');\n  const found = draft.match(/(?:https?:|(?<=\\]\\(|=[\"'])\\/\\/)[^\\s<>()\\[\\]\"'`]+/gi) ?? [];\n  const links = [...new Set(found.map((url) => url.replace(/[.,;:!?*_]+$/, '')))];\n  const unknown = links.filter((url) => !isOwn(url) && !retrieved.has(clean(url)));\n  if (unknown.length > 0) {\n    throw new Error(`Draft links to pages no search returned: ${unknown.join(', ')}`);\n  }\n  return { json: { draft, links_checked: links.length } };\n});"
+        "jsCode": "// Stops the run if a draft links to a page no search returned.\nconst ownDomains = ['example.com'];\nconst { sources } = $('Candidates').first().json;\n\n// Finds http(s) links, links that start with //, and bare www. addresses.\nconst start = /(?:https?:|(?<=[(<=\"']|\\]:\\s*)\\/\\/|(?<![a-z0-9.@-])www\\.)/;\nconst text = /[^\\s<>()\\[\\]\"'`\u201c\u201d\u2018\u2019\u2014\u2026|]/;\nconst linkPattern = new RegExp(\n  `${start.source}(?:${text.source}|\\\\(${text.source}*\\\\))+`,\n  'gi',\n);\n\nconst clean = (link) =>\n  link\n    .replace(/^(?:\\/\\/|(?=www\\.))/i, 'https://')\n    .replace(/^https?:\\/\\/[^\\/?#]+/i, (origin) => origin.toLowerCase())\n    .split('#')[0]\n    .replace(/\\/$/, '');\nconst retrieved = new Set(sources.flatMap((s) => s.candidates.map((c) => clean(c.url))));\nconst isOwn = (link) => {\n  const host = clean(link).match(/^https?:\\/\\/([a-z0-9.-]+)(?::\\d+)?(?:[\\/?]|$)/)?.[1];\n  return ownDomains.some((d) => host === d || host?.endsWith(`.${d}`));\n};\n\nreturn $input.all().map((item) => {\n  const { draft } = item.json;\n  if (typeof draft !== 'string') throw new Error('No draft field to check.');\n  const found = draft.match(linkPattern) ?? [];\n  const links = [...new Set(found.map((link) => link.replace(/[.,;:!?*_]+$/, '')))];\n  const unknown = links.filter((link) => !isOwn(link) && !retrieved.has(clean(link)));\n  if (unknown.length > 0) {\n    throw new Error(`Draft links to pages no search returned: ${unknown.join(', ')}`);\n  }\n  return { json: { draft, links_checked: links.length } };\n});"
       },
       "id": "a6",
       "name": "Check links",
