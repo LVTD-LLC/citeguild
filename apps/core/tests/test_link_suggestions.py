@@ -164,7 +164,15 @@ def test_passages_pick_the_sentence_about_the_target_and_clip_long_ones():
         minimum_matches=1,
     )
 
+    headline = "Django hosting costs on a small server for indie projects"
+    with_headline = _Passages.from_text(f"{headline}\n{SOURCE_TEXT}", title=headline.upper())
+    body_passage, _terms = with_headline.best(
+        _topic_weights("Django hosting costs breakdown", HOSTING_TEXT),
+        minimum_matches=2,
+    )
+
     assert passage.startswith("Deploying Django on a small server")
+    assert body_passage == passage
     assert nothing == ""
     assert len(long_passage) <= MAX_PASSAGE_CHARS
     assert long_passage.endswith("…")
