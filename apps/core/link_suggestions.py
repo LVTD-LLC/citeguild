@@ -411,6 +411,11 @@ def scan_due_articles(
     now = now or timezone.now()
     scanned = 0
     try:
+        # A raised cutoff applies to the inbox now, not at each article's next rescan.
+        LinkSuggestion.objects.filter(
+            status=LinkSuggestionStatuses.OPEN,
+            relevance__lt=settings.LINK_SUGGESTION_MIN_RELEVANCE,
+        ).delete()
         due = (
             _eligible_articles()
             .filter(

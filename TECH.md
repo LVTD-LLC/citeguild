@@ -154,7 +154,7 @@ Link suggestions run as `citeguild-link-suggestion-scan` every 30 minutes
 most 200 due articles with the corpus using vectors already stored in
 PostgreSQL and Qdrant; it makes no embedding or model calls. Set
 `CITEGUILD_LINK_SUGGESTIONS_ENABLED=False` to stop scanning and
-`CITEGUILD_LINK_SUGGESTION_MIN_RELEVANCE` (default `0.5`) to tune the match
+`CITEGUILD_LINK_SUGGESTION_MIN_RELEVANCE` (default `0.6`) to tune the match
 threshold.
 
 After startup the cluster registers its release, deployment
