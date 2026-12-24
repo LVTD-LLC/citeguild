@@ -476,3 +476,36 @@ def test_worker_schedules_the_suggestion_scan():
     assert schedule.func == "apps.core.link_suggestions.scan_due_articles"
     assert schedule.schedule_type == Schedule.MINUTES
     assert schedule.minutes == 30
+
+
+@pytest.mark.django_db
+@SUGGESTION_SETTINGS
+def test_raised_cutoff_clears_weaker_open_suggestions_but_keeps_decisions(profile):
+    client = article_client()
+    corpus = build_corpus(profile, client)
+    scan_due_articles(client=client)
+    network = LinkSuggestion.objects.get(
+        source_article=corpus["source"], kind=LinkSuggestionKinds.NETWORK
+    )
+    kept = LinkSuggestion.objects.get(source_article=corpus["hosting"])
+    LinkSuggestionService.decide(corpus["other"], kept.uuid, "approve")
+    assert (
+        network.relevance
+        < 0.85
+        < LinkSuggestion.objects.get(
+            source_article=corpus["source"], kind=LinkSuggestionKinds.INTERNAL
+        ).relevance
+    )
+
+    with override_settings(LINK_SUGGESTION_MIN_RELEVANCE=0.85):
+        assert scan_due_articles(client=client)["scanned"] == 0
+
+    assert not LinkSuggestion.objects.filter(pk=network.pk).exists()
+    assert LinkSuggestion.objects.filter(pk=kept.pk).exists()
+    assert LinkSuggestion.objects.filter(
+        source_article=corpus["source"], kind=LinkSuggestionKinds.INTERNAL
+    ).exists()
+
+
+def test_default_cutoff_is_point_six(settings):
+    assert settings.LINK_SUGGESTION_MIN_RELEVANCE == 0.6
