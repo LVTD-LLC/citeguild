@@ -1767,6 +1767,7 @@ def test_citation_codes_guide_meets_content_contract(settings, client):
         ("Rose.[web:1]", True),
         ('<cite index="1-1">Rose.</cite>', True),
         ("[a page](https://example.org/?utm_source=chatgpt.com)", True),
+        ("[a page](https://example.org/?utm_source=openai)", True),
         (
             "Rose [1], see [it](https://example.org/?utm_source=news) and <cite>A Book</cite>.",
             False,
@@ -1776,12 +1777,20 @@ def test_citation_codes_guide_meets_content_contract(settings, client):
 )
 def test_published_citation_code_search(tmp_path, line, found):
     content = (Path(__file__).parent / "posts" / "ai-citation-markers.md").read_text("utf-8")
-    command = re.search(r"```bash\n(grep .*? draft\.md)\n```", content, flags=re.S).group(1)
+    command, gate = re.findall(r"```bash\n(.*?)\n```", content, flags=re.S)
     (tmp_path / "draft.md").write_text(f"{line}\n", encoding="utf-8")
     result = subprocess.run(
         ["bash", "-c", command], cwd=tmp_path, env={"PATH": "/usr/bin:/bin"}, capture_output=True
     )
     assert result.returncode == (0 if found else 1), result.stderr
+
+    def publish(draft):
+        script = f"{command}\n{gate}\necho published".replace("draft.md", draft)
+        run = subprocess.run(["bash", "-c", script], cwd=tmp_path, capture_output=True, text=True)
+        return "published" in run.stdout.splitlines()
+
+    assert publish("draft.md") is not found
+    assert publish("missing.md") is False
 
 
 @pytest.mark.parametrize(

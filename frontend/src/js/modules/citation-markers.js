@@ -10,26 +10,34 @@ export const NEEDS_SOURCE = "[NEEDS SOURCE]";
 
 const hasFileExtension = (value) => /\.[a-z0-9]{2,5}$/i.test(value);
 
+// Result types seen in leaked IDs. Without a `cite` prefix, an unknown word
+// between the numbers is more likely to be a name in somebody's text or code.
+const TURN_TYPES =
+  "(?:search|news|image|file|view|product|sports|forecast|finance|calculator|academia|fetch|click|url|block)";
+// One level of parentheses is part of an address, as in /wiki/Name_(place).
+const URL_PART = "(?:[^\\s()<>\"'`|\\[\\]【\\uE000-\\uF8FF]|\\([^\\s()]*\\))";
+const TRACKING = "utm_source=(?:chatgpt\\.com|openai(?:\\.com)?)";
+
+// Removes only the tracking label. The rest of the address stays byte for byte,
+// because rewriting a query can break signed links.
 function cleanUrl(value) {
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "https:" && url.protocol !== "http:") {
-      return "";
-    }
-    if (url.searchParams.get("utm_source") === "chatgpt.com") {
-      url.searchParams.delete("utm_source");
-    }
-    return url.href;
-  } catch {
+  if (!/^https?:\/\/[^/]/i.test(value)) {
     return "";
   }
+  return value.replace(new RegExp(`([?&])${TRACKING}(?=[&#]|$)(&?)`), (_, before, after) => {
+    if (before === "?") {
+      return after ? "?" : "";
+    }
+    return after;
+  });
 }
 
 function linkOrLost(url, label) {
-  const target = cleanUrl(url);
-  return target
-    ? { status: "link", detail: target, text: `[${label || new URL(target).hostname}](${target})` }
-    : { status: "lost" };
+  const target = cleanUrl(url ?? "");
+  if (!target) {
+    return { status: "lost" };
+  }
+  return { status: "link", detail: target, text: `[${label || target.split("/")[2]}](${target})` };
 }
 
 function codexCitation(attributes) {
@@ -41,72 +49,79 @@ function codexCitation(attributes) {
   return path ? { status: "file", detail: path } : { status: "lost" };
 }
 
+const lost = () => ({ status: "lost" });
+const check = () => ({ status: "check" });
+
 const RULES = [
   {
     name: "oaicite",
     tool: "ChatGPT",
     pattern: /\u200B?:{1,2}contentReference\[oaicite:\d+\](?:\{index=\d+\})?/g,
-    read: () => ({ status: "lost" }),
+    read: lost,
   },
   {
     name: "oai_citation",
     tool: "ChatGPT",
-    pattern: /\[oai_citation:\d+[‡†]([^\]\n]*)\](?:\(([^)\s]+)\))?/g,
+    pattern: /\[oai_citation:\d+[‡†]([^\]\n]*)\](?:\(((?:[^()\s]|\([^()\s]*\))+)\))?/g,
     read: ([, label, url]) => linkOrLost(url, label),
   },
   {
-    // Citations still wrapped in their invisible private-use characters.
+    // Citations with their invisible private-use characters, closed or not.
     name: "turn0search0",
     tool: "ChatGPT",
-    pattern: /\uE200(?:file)?cite\uE202[^\uE200\uE201\n]*\uE201|\uEA01\d+\uEA02/g,
-    read: () => ({ status: "lost" }),
+    pattern:
+      /\uE200(?:file)?cite(?:\uE202[^\uE200-\uE202\n]*)+\uE201|\uE200(?:file)?cite(?:\uE202(?:turn\d+[a-z]+\d+|L\d+(?:-L\d+)?))+|\uEA01\d+\uEA02/g,
+    read: lost,
   },
   {
     // Image strips, product cards and similar: they can hold words, so leave them.
     name: "display block",
     tool: "ChatGPT",
-    pattern: /\uE200[^\uE200\uE201\n]*\uE201|(?<![A-Za-z0-9])i\s?(?:turn\d+image\d+[\s,]*)+(?<![\s,])/g,
-    read: () => ({ status: "check" }),
+    pattern: /\uE200[^\uE200\uE201\n]*\uE201|(?<![A-Za-z0-9])i\s?turn\d+image\d+(?:[\s,]?turn\d+image\d+)*/g,
+    read: check,
   },
   {
     // The same marker after the invisible characters were dropped.
     name: "turn0search0",
     tool: "ChatGPT",
-    pattern:
-      /(?:(?:file)?cite\s?|(?<![A-Za-z0-9]))turn\d+[a-z]{3,12}\d+(?:[\s,\uE202]{0,2}turn\d+[a-z]{3,12}\d+)*(?:[ \uE202]?L\d+(?:-L\d+)?)?/g,
-    read: () => ({ status: "lost" }),
+    pattern: new RegExp(
+      `(?:(?:file)?cite\\s?turn\\d+[a-z]{3,12}\\d+|(?<![A-Za-z0-9])turn\\d+${TURN_TYPES}\\d+)` +
+        `(?:[\\s,]{0,2}turn\\d+${TURN_TYPES}\\d+)*(?: ?L\\d+(?:-L\\d+)?)?`,
+      "g",
+    ),
+    read: lost,
   },
   {
     name: "attributableIndex",
     tool: "ChatGPT",
     pattern:
-      /\^\[([^\]\n]*)\]\(\{["“”]attribution["“”]:\{["“”]attributableIndex["“”]:["“”][^"“”\n]*["“”]\}\}\)/g,
+      /(?:\^\[((?:[^[\]\n]|\[[^[\]\n]*\])*)\])?\(\{["“”]attribution["“”]:\{["“”]attributableIndex["“”]:["“”][^"“”\n]*["“”]\}\}\)/g,
     read: ([, words]) => ({ status: "lost", keep: words }),
   },
   {
     name: "+1 source label",
     tool: "ChatGPT",
-    pattern: /\+\d{1,2}[A-Z][^+\n.]{0,40}\+\d{1,2}(?!\d)/g,
-    read: () => ({ status: "check" }),
+    pattern: /\+\d{1,2}[A-Z][^+\n.]{0,40}\+\d{1,2}(?!\d)|(?<![\w+])[A-Z][A-Za-z]{3,30}\+\d{1,2}(?![\w+])/g,
+    read: check,
   },
   {
     name: "【†】",
     tool: "OpenAI models, DeepSeek",
     pattern: /【\d+(?::\d+)?†([^】\n]*)】/g,
-    read: ([, label]) =>
-      hasFileExtension(label) ? { status: "file", detail: label } : { status: "lost" },
+    read: ([, label]) => (hasFileExtension(label) ? { status: "file", detail: label } : lost()),
   },
   {
     name: "codex-file-citation",
     tool: "Codex",
-    pattern: /:{1,3}codex-file-citation\{((?:[^}"'\n]|"[^"\n]*"|'[^'\n]*')*)\}/g,
+    pattern:
+      /:{1,3}codex-file-citation\{((?:[^}"'\n]|"[^"\n]{0,1000}"|'[^'\n]{0,1000}'){0,1000})\}/g,
     read: ([, attributes]) => codexCitation(attributes),
   },
   {
     name: "[cite: 1]",
     tool: "Gemini",
-    pattern: /\[cite:\s?[^\]\n]{1,80}\]/g,
-    read: () => ({ status: "lost" }),
+    pattern: /\[cite:\s?[^\]\n]{1,80}\](?!\()/g,
+    read: lost,
   },
   {
     name: "[cite_start]",
@@ -118,43 +133,64 @@ const RULES = [
     name: "[span_1](end_span)",
     tool: "Gemini",
     pattern: /\[span_\d+\]\(end_span\)/g,
-    read: () => ({ status: "lost" }),
+    read: lost,
   },
   {
     name: "grok_card",
     tool: "Grok",
     pattern:
       /<grok-card\b[^>\n]*>(?:<\/grok-card>)?|\[\]\(grok_render_citation_card_json=\{[^}\n]*\}\)/g,
-    read: () => ({ status: "lost" }),
+    read: lost,
   },
   {
     name: "[web:1]",
     tool: "Perplexity",
-    pattern: /\[(?:web|attached_file):\d+\]/g,
-    read: () => ({ status: "lost" }),
+    pattern: /\[(?:web|attached_file):\d+\](?!\()/g,
+    read: lost,
   },
   {
     name: "ppl-ai-file-upload",
     tool: "Perplexity",
     pattern: /https?:\/\/ppl-ai-file-upload[^\s)\]>"']+/g,
-    read: () => ({ status: "check" }),
+    read: check,
   },
   {
     name: "<cite index>",
     tool: "Claude",
-    pattern: /<cite index=["'][^"'\n]*["']>([^<]*)<\/cite>/g,
+    pattern: /<cite index=["'][^"'\n]*["']>((?:(?!<\/?cite\b)[\s\S])*)<\/cite>/g,
     read: ([, words]) => ({ status: "lost", keep: words }),
   },
   {
     name: "utm_source=chatgpt.com",
     tool: "ChatGPT",
-    pattern: /https?:\/\/[^\s)\]>"']*[?&]utm_source=chatgpt\.com[^\s)\]>"']*/g,
-    read: ([url]) => {
-      const target = cleanUrl(url);
-      return target ? { status: "link", detail: target, text: target } : { status: "check" };
-    },
+    // Stops before the punctuation that follows a bare link in a sentence.
+    pattern: new RegExp(
+      `https?://${URL_PART}*?[?&]${TRACKING}(?![\\w.-]*\\w)(?:[&#]${URL_PART}*(?<![.,;:!?*]))?`,
+      "g",
+    ),
+    read: ([url]) => ({ status: "link", detail: cleanUrl(url), text: cleanUrl(url), inline: true }),
   },
 ];
+
+const CODE = /^(```|~~~)[^\n]*\n[\s\S]*?^\1|`[^`\n]+`/gm;
+const ADDRESS = new RegExp(`https?://${URL_PART}+`, "g");
+
+const ranges = (text, pattern) =>
+  Array.from(text.matchAll(pattern), (match) => [match.index, match.index + match[0].length]);
+
+// Both lists are in text order, so one pass is enough.
+function markWithin(markers, spans, applies) {
+  let index = 0;
+  for (const marker of markers) {
+    while (index < spans.length && spans[index][1] <= marker.start) {
+      index += 1;
+    }
+    if (index < spans.length && spans[index][0] < marker.start && applies(marker)) {
+      marker.status = "check";
+      marker.detail = undefined;
+    }
+  }
+}
 
 export function findCitationMarkers(text) {
   const found = [];
@@ -174,87 +210,213 @@ export function findCitationMarkers(text) {
   found.sort((a, b) => a.start - b.start || a.priority - b.priority);
 
   let reached = 0;
-  return found.filter((marker) => {
+  const markers = found.filter((marker) => {
     if (marker.start < reached) {
       return false;
     }
     reached = marker.end;
     return true;
   });
+  // Never edit code samples, or an ID that is part of a longer address.
+  markWithin(markers, ranges(text, CODE), () => true);
+  markWithin(markers, ranges(text, ADDRESS), ({ name }) => name === "turn0search0");
+  return markers;
+}
+
+// Joins the text around the markers. `replace` returns what stands in for each one:
+// { text } goes in as it is, { flag } is set apart by spaces, {} closes the gap.
+// `offsets` holds where each marker ended up.
+function rebuild(text, markers, replace) {
+  const pieces = [];
+  const offsets = [];
+  let length = 0;
+  let position = 0;
+  let previous = "";
+  let flagged = false;
+
+  const push = (piece) => {
+    if (piece) {
+      pieces.push(piece);
+      length += piece.length;
+      previous = piece;
+    }
+  };
+
+  markers.forEach((marker) => {
+    const { text: literal, flag, keep = "" } = replace(marker);
+    let between = text.slice(position, marker.start) + keep;
+    position = marker.end;
+    const next = text.slice(position, position + 40);
+    const nextIsWord = /^[\p{L}\p{N}]/u.test(next);
+
+    if (literal !== undefined) {
+      push(between);
+      offsets.push(length);
+      push(literal);
+      flagged = flagged && between.trim() === "" && literal === "";
+      return;
+    }
+    const trimmed = between.replace(/[ \t]+$/, "");
+    const lineStart = trimmed === "" ? previous === "" || previous.endsWith("\n") : trimmed.endsWith("\n");
+    if (flag) {
+      const repeat = flagged && trimmed === "";
+      if (!repeat) {
+        push(lineStart ? between : trimmed);
+        offsets.push(length);
+        push(lineStart || /[([{"'“‘*_]$/.test(trimmed) ? flag : ` ${flag}`);
+      } else {
+        offsets.push(length);
+      }
+      flagged = true;
+      if (nextIsWord) {
+        push(" ");
+      }
+      return;
+    }
+    if (!lineStart && /^(?:[ \t]*(?:\r?\n|$)|[\s.,;:!?)])/.test(next)) {
+      between = trimmed;
+    }
+    push(between);
+    offsets.push(length);
+    if (nextIsWord && /[^\s([{"'“‘*_]$/.test(previous)) {
+      push(" ");
+    }
+  });
+  push(text.slice(position));
+  return { text: pieces.join(""), offsets };
 }
 
 // Rebuilds the draft. A marker that lost its source becomes [NEEDS SOURCE], or
 // nothing when `flag` is false. Links that survived are kept without tracking.
 export function repairDraft(text, { flag = true } = {}) {
-  let output = "";
-  let position = 0;
-
-  const removeMarker = (insert, next) => {
-    const glued = /[^\s([]$/.test(output) && /^[\p{L}\p{N}]/u.test(next);
-    if (insert) {
-      const before = output.replace(/[ \t]+$/, "");
-      if (before.endsWith(insert)) {
-        output = before;
-      } else {
-        output = before === "" || before.endsWith("\n") ? output + insert : `${before} ${insert}`;
-      }
-      if (/^[\p{L}\p{N}]/u.test(next)) {
-        output += " ";
-      }
-    } else if (glued) {
-      output += " ";
-    } else if (/^(?:[ \t]*$|[ \t]*\n|[\s.,;:!?)])/.test(next)) {
-      output = output.replace(/[ \t]+$/, "");
+  return rebuild(text, findCitationMarkers(text), ({ status, raw, text: link, keep }) => {
+    if (status === "check") {
+      return { text: raw };
     }
-  };
-
-  for (const marker of findCitationMarkers(text)) {
-    output += text.slice(position, marker.start);
-    position = marker.end;
-    const next = text.slice(position, position + 40);
-    if (marker.status === "check") {
-      output += marker.raw;
-    } else if (marker.status === "link") {
-      output += marker.text;
-    } else if (marker.status !== "format") {
-      // Opening tags ("format") sit against the words they wrap, so only the tag goes.
-      output += marker.keep ?? "";
-      removeMarker(flag ? NEEDS_SOURCE : "", next);
+    if (status === "link") {
+      return { text: link };
     }
-  }
-  return output + text.slice(position);
+    // Opening tags sit against the words they wrap, so only the tag goes.
+    return status === "format" ? { text: "" } : { flag: flag ? NEEDS_SOURCE : "", keep };
+  }).text;
 }
 
-function sentenceAround(text, marker) {
-  const lineStart = text.lastIndexOf("\n", marker.start - 1) + 1;
-  const lineEnd = text.indexOf("\n", marker.end);
-  const tidy = (value) =>
-    repairDraft(value, { flag: false })
-      .replace(/^[\s>#*-]+/, "")
-      .replace(/\s+/g, " ")
-      .trim();
-  const before = tidy(text.slice(lineStart, marker.start) + (marker.keep ?? ""));
-  const sentences = before.match(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]*/g);
-  const sentence = (sentences ?? [])
-    .map((part) => part.trim())
-    .findLast((part) => /[\p{L}\p{N}]/u.test(part));
-  return sentence || tidy(text.slice(marker.end, lineEnd === -1 ? undefined : lineEnd));
+const BLOCK_START = /^\s*(?:[-*+>|#]|\d+[.)]\s|$)/;
+const ABBREVIATION = /(?:^|[\s(])(?:Dr|Mr|Mrs|Ms|Prof|St|No|Inc|vs|e\.g|i\.e|[A-Z])\.\s*$/;
+
+function splitParagraphs(text) {
+  const paragraphs = [];
+  let start = 0;
+  for (const line of text.split(/(?<=\n)/)) {
+    const last = paragraphs.at(-1);
+    if (last && !BLOCK_START.test(line) && text.slice(last.start, last.end).trim() !== "") {
+      last.end = start + line.length;
+    } else {
+      paragraphs.push({ start, end: start + line.length });
+    }
+    start += line.length;
+  }
+  return paragraphs;
+}
+
+function splitSentences(paragraph) {
+  // Same length as the original, so positions still line up.
+  const masked = paragraph
+    .replace(/https?:\/\/[^\s)]+/g, (url) => "x".repeat(url.length))
+    .replace(/[\r\n]/g, " ");
+  if (typeof Intl === "undefined" || !Intl.Segmenter) {
+    return [{ start: 0, end: paragraph.length }];
+  }
+  const sentences = [];
+  let joinNext = false;
+  for (const { index, segment } of new Intl.Segmenter("en", { granularity: "sentence" }).segment(masked)) {
+    const end = index + segment.length;
+    if (joinNext || (sentences.length > 0 && !/[\p{L}\p{N}]/u.test(segment))) {
+      sentences.at(-1).end = end;
+    } else {
+      sentences.push({ start: index, end });
+    }
+    joinNext = ABBREVIATION.test(segment);
+  }
+  return sentences;
+}
+
+const tidy = (value) =>
+  value
+    .replace(/\[([^\]\n]*)\]\([^)\n]*\)+/g, "$1")
+    .replace(/^[\s>#*+|-]+/, "")
+    .replace(/[\uE000-\uF8FF]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+function sentenceFinder(text) {
+  const paragraphs = splitParagraphs(text);
+  let index = 0;
+
+  const sentencesIn = (paragraph) => {
+    paragraph.sentences ??= splitSentences(text.slice(paragraph.start, paragraph.end)).map(
+      ({ start, end }) => ({ start: paragraph.start + start, end: paragraph.start + end }),
+    );
+    return paragraph.sentences;
+  };
+  const read = ({ start, end }) => tidy(text.slice(start, end));
+  const hasWords = (value) => /[\p{L}\p{N}]/u.test(value);
+
+  // Positions must be asked for in text order.
+  return (offset) => {
+    while (index < paragraphs.length - 1 && paragraphs[index].end <= offset) {
+      index += 1;
+    }
+    const paragraph = paragraphs[index];
+    if (!paragraph) {
+      return "";
+    }
+    const sentences = sentencesIn(paragraph);
+    paragraph.cursor ??= 0;
+    while (paragraph.cursor < sentences.length - 1 && sentences[paragraph.cursor + 1].start < offset) {
+      const upcoming = sentences[paragraph.cursor + 1];
+      if (!hasWords(text.slice(upcoming.start, offset))) {
+        break;
+      }
+      paragraph.cursor += 1;
+    }
+    const here = sentences[paragraph.cursor];
+    if (here && hasWords(read(here))) {
+      return read(here);
+    }
+    // The code stands alone on its line, so show the text above it.
+    for (let back = index - 1; back >= 0; back -= 1) {
+      const above = sentencesIn(paragraphs[back]).findLast((sentence) => hasWords(read(sentence)));
+      if (above) {
+        return read(above);
+      }
+    }
+    return "";
+  };
 }
 
 // One entry per sentence, so stacked markers become one job for the editor.
 export function reviewDraft(text) {
-  const entries = [];
-  for (const marker of findCitationMarkers(text)) {
-    if (marker.status === "format") {
-      continue;
+  const markers = findCitationMarkers(text);
+  const plain = rebuild(text, markers, ({ status, raw, text: link, inline, keep }) => {
+    if (status === "check" || inline) {
+      return { text: status === "check" ? raw : link };
     }
-    const sentence = sentenceAround(text, marker);
+    return status === "format" ? { text: "" } : { flag: "", keep };
+  });
+  const sentenceAt = sentenceFinder(plain.text);
+  const entries = [];
+  markers.forEach((marker, position) => {
+    const sentence = sentenceAt(plain.offsets[position]);
+    if (marker.status === "format") {
+      return;
+    }
     const previous = entries.at(-1);
     if (previous && previous.sentence === sentence && previous.status === marker.status) {
       previous.markers.push(marker);
     } else {
       entries.push({ sentence, status: marker.status, markers: [marker] });
     }
-  }
+  });
   return entries;
 }

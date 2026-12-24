@@ -103,12 +103,12 @@ test("stacked markers become one job and one flag", () => {
   const [entry, ...rest] = reviewDraft(text);
   assert.deepEqual(rest, []);
   assert.equal(entry.markers.length, 2);
-  assert.equal(entry.sentence, "Another fact");
+  assert.equal(entry.sentence, "Another fact.");
 });
 
 test("a sentence is not cut at a decimal point or a web address", () => {
   const [entry] = reviewDraft("Intro. Version 3.12 is on python.org since May citeturn0search0.");
-  assert.equal(entry.sentence, "Version 3.12 is on python.org since May");
+  assert.equal(entry.sentence, "Version 3.12 is on python.org since May.");
 });
 
 test("removing a marker never joins two words or two paragraphs", () => {
@@ -149,6 +149,10 @@ test("a long draft is checked quickly", () => {
   const text = "Sales rose citeturn0search0. ".repeat(4000) + ":codex-file-citation{".repeat(4000);
   const started = performance.now();
   assert.equal(findCitationMarkers(text).length, 4000);
+  // One long line, as pasted from an app that drops line breaks.
+  const line = "Sales rose citeturn0search0. ".repeat(4000);
+  assert.equal(reviewDraft(line).length, 1);
+  assert.equal(repairDraft(line).split("[NEEDS SOURCE]").length, 4001);
   assert.ok(performance.now() - started < 2000);
 });
 
@@ -157,4 +161,72 @@ test("the checker never sends or stores the draft", async () => {
     const source = await readFile(new URL(`../../frontend/src/js/${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /fetch\(|XMLHttpRequest|sendBeacon|localStorage|posthog|innerHTML/);
   }
+});
+
+test("tracking goes when punctuation follows the link, and the rest of the address is untouched", () => {
+  for (const [before, after] of [
+    ["https://e.org/x?utm_source=chatgpt.com.", "https://e.org/x."],
+    ["https://e.org/x?utm_source=chatgpt.com, and", "https://e.org/x, and"],
+    ["**https://e.org/x?utm_source=chatgpt.com**", "**https://e.org/x**"],
+    ["https://e.org/x?a=b,c&k&utm_source=openai&z=a%20b.", "https://e.org/x?a=b,c&k&z=a%20b."],
+    ["https://e.org/x?utm_source=chatgpt.com&q=1", "https://e.org/x?q=1"],
+    ["[x](https://e.org/Foo_(bar)?utm_source=chatgpt.com)", "[x](https://e.org/Foo_(bar))"],
+    ["[oai_citation:0‡W](https://e.org/Foo_(bar)?utm_source=chatgpt.com)", "[W](https://e.org/Foo_(bar))"],
+  ]) {
+    assert.equal(repairDraft(before), after);
+    assert.deepEqual(statuses(before), ["link"]);
+  }
+});
+
+test("attribution codes are found with or without their opening bracket", () => {
+  const code = '({"attribution":{"attributableIndex":"1009-1"}})';
+  assert.equal(repairDraft(`Text ${code} more.`), "Text [NEEDS SOURCE] more.");
+  assert.equal(repairDraft(`^[She won [sic] twice.]${code}`), "She won [sic] twice. [NEEDS SOURCE]");
+  assert.deepEqual(statuses("(2018).]({“attribution”:{“attributableIndex”:“3795-0”}})"), ["lost"]);
+});
+
+test("code samples and addresses are reported but never edited", () => {
+  for (const text of [
+    "[link](https://e.org/turn0search0)",
+    "`turn0search0` is an ID",
+    "```\n  x = 'citeturn0search0'\n```",
+  ]) {
+    assert.deepEqual(statuses(text), ["check"], text);
+    assert.equal(repairDraft(text), text);
+    assert.equal(repairDraft(text, { flag: false }), text);
+  }
+  assert.deepEqual(statuses("My turn1move2 var"), []);
+});
+
+test("a code the model never closed is removed whole", () => {
+  assert.equal(repairDraft("Rose. \uE200cite\uE202turn0search0 Next."), "Rose. [NEEDS SOURCE] Next.");
+});
+
+test("a marker that is already a link keeps its link", () => {
+  assert.deepEqual(statuses("See [web:1](https://a.com/x)."), []);
+});
+
+test("a cited passage may contain other tags", () => {
+  assert.equal(
+    repairDraft('<cite index="1-1">Rose <b>fast</b> now.</cite>'),
+    "Rose <b>fast</b> now. [NEEDS SOURCE]",
+  );
+});
+
+test("shows the whole sentence a code belongs to", () => {
+  const first = (text) => reviewDraft(text).map(({ sentence }) => sentence);
+  const oai = (label) => `[oai_citation:0‡${label}](https://${label}/1)`;
+  assert.deepEqual(first("See [the plan](https://e.org/x?utm_source=chatgpt.com) for details. More."), [
+    "See the plan for details.",
+  ]);
+  assert.deepEqual(first(`She was born in 1939. ${oai("a.com")} ${oai("b.com")}`), [
+    "She was born in 1939.",
+  ]);
+  assert.deepEqual(first("First. Dr. Smith said so[cite: 1]."), ["Dr. Smith said so."]);
+  assert.deepEqual(first("Sales in the U.S. rose[cite: 1]."), ["Sales in the U.S. rose."]);
+  assert.deepEqual(first("Sales in the\nnorth rose[cite: 1]."), ["Sales in the north rose."]);
+  assert.deepEqual(first("事实。第二句[cite: 2]。"), ["第二句。"]);
+  assert.deepEqual(first("Sales rose.\n\nciteturn0search0"), ["Sales rose."]);
+  assert.deepEqual(first("- One[cite: 1]\n- Two[cite: 2]"), ["One", "Two"]);
+  assert.deepEqual(first("| A | Rose[cite: 1] |\r\n| B | Fell[cite: 2] |"), ["A | Rose |", "B | Fell |"]);
 });

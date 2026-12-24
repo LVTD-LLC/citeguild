@@ -21,9 +21,9 @@ howto_steps:
     text: "Add the search to your publishing step so that a draft with a leftover code cannot go live."
 faqs:
   - question: "What does oaicite mean?"
-    answer: "It is a placeholder ChatGPT uses for a source link. In :contentReference[oaicite:0]{index=0}, the number is a position in that answer's own list of sources. The code does not contain the address of the source."
+    answer: "It is a placeholder ChatGPT uses for a source link. In :contentReference[oaicite:0]{index=0}, the number seems to count the sources in that answer. The code does not contain the address of the source."
   - question: "What does turn0search0 mean?"
-    answer: "It is a source ID from OpenAI's citation format. turn0 is the first tool call in that response, and search0 is the first search result it returned. The ID means nothing outside that response, so it cannot be looked up later."
+    answer: "It is a source ID from OpenAI's citation format. turn0 is the first tool call in that response, and search0 is one of the search results it returned. The ID means nothing outside that response, so it cannot be looked up later."
   - question: "What is [cite_start] in Gemini text?"
     answer: "It marks where a cited passage begins. The matching [cite: 1] at the end holds the source number from that Gemini answer. Neither one holds a link."
   - question: "Can I just delete the codes?"
@@ -46,27 +46,27 @@ The last column matters most. It tells you whether you can still get to the sour
 
 | What you see | Where it comes from | What it still tells you |
 | --- | --- | --- |
-| `:contentReference[oaicite:0]{index=0}` | ChatGPT | A position in that answer's source list. No link. |
+| `:contentReference[oaicite:0]{index=0}` | ChatGPT | A number that seems to count that answer's sources. No link. |
 | `[oai_citation:0‡example.org](https://example.org/page)` | ChatGPT | **The full link.** |
 | `citeturn0search0`, `turn1view0`, `fileciteturn0file2` | ChatGPT and OpenAI's API | Which tool call and which result. No link. |
 | `Wikipedia+1`, `ISO+3ISO+3` | ChatGPT | The publisher's name, but not the page. |
 | `({"attribution":{"attributableIndex":"1009-1"}})` | ChatGPT | A number pair. No link. |
 | `【4:0†source】` | OpenAI's file search | A position in that run's file results. No file name. |
 | `【6†L9-L11】` | OpenAI's open-weight models, and reported from DeepSeek | Line numbers on a page the model opened. No link. |
-| `:codex-file-citation{path="/tmp/report.xlsx"}` | Codex | A file path on the computer where Codex ran. |
+| `:codex-file-citation{path="/tmp/report.xlsx"}` | Codex | Usually a file path on the computer where Codex ran. Sometimes a web address. |
 | `[cite_start]`, `[cite: 1, 2]`, `[span_1](start_span)` | Gemini | Source numbers from that answer. No link. |
 | `<grok-card data-id="…">`, `grok_render_citation_card_json` | Grok | An internal card ID. No link. |
 | `[web:1]`, `[attached_file:1]` | Reported from Perplexity | A source number from that answer. No link. |
 | `<cite index="1-1">…</cite>` | Claude's API | Which words had a source, but not the page. |
-| `?utm_source=chatgpt.com` on a link | ChatGPT | **The full link**, plus a tracking label. |
+| `utm_source=chatgpt.com` or `utm_source=openai` in a link | ChatGPT | **The full link**, plus a tracking label. |
 
-Most of the ChatGPT, Gemini, Grok and Perplexity shapes come from Wikipedia's [list of AI markup errors](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing/Markup), where editors collect real examples from articles and drafts. Three have a first-party source:
+Most of the ChatGPT, Gemini, Grok and Perplexity shapes come from Wikipedia's [list of AI markup errors](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing/Markup), where editors collect real examples from articles and drafts. The tracking labels are on its [main page about signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). We found no official explanation of the `oaicite` number. Three codes have a first-party source:
 
 - **`turn0search0`** is described in OpenAI's [citation formatting guide](https://developers.openai.com/api/docs/guides/citation-formatting). The number after `turn` goes up once per tool call, and the rest names the result.
 - **`【6†L9-L11】`** is the citation format in the browser tool that OpenAI documents for its [gpt-oss models](https://developers.openai.com/cookbook/articles/openai-harmony). Wikipedia's page links this shape to DeepSeek, so do not use it alone to decide which tool wrote a text.
 - **`:codex-file-citation`** is handled in [Codex's own source code](https://github.com/openai/codex/blob/main/codex-rs/tui/src/markdown_render/inline_directives.rs), which turns it into a file link. Outside Codex it stays as plain text.
 
-The `【4:0†source】` shape shows up in developers' [file search responses](https://community.openai.com/t/when-searching-in-the-assistant-the-file-references-seems-to-be-wrong/515157), where the file it refers to is listed separately.
+The `【4:0†source】` shape shows up in developers' [file search responses](https://community.openai.com/t/when-searching-in-the-assistant-the-file-references-seems-to-be-wrong/515157), where the file it refers to is listed separately. For `[cite_start]` we have only user reports, such as [this one from December 2026](https://github.com/zexadev/gemini-web2api-go/issues/125), which says Gemini's web app hides the code or shows a source button.
 
 <h2 id="why-they-appear">Why the codes appear</h2>
 
@@ -84,7 +84,7 @@ Work through the draft one sentence at a time.
 
 **If the code only holds a number,** go back to the answer it came from. Open the original conversation, find the same sentence, and open the source shown next to it. Copy the address from your browser, not from the chat.
 
-**If the conversation is gone,** the code cannot help you. `turn0search0` only means "first result of the first tool call" in that one response. Asking a new chat what it pointed to will get you a guess. Treat the sentence as a new claim: search for it, or cut it.
+**If the conversation is gone,** the code cannot help you. `turn0search0` only means "a search result from the first tool call" in that one response. Asking a new chat what it pointed to will get you a guess. Treat the sentence as a new claim: search for it, or cut it.
 
 **If the code names a file,** find out where the file came from. A path on someone's laptop or `【4:0†source】` is no use to a reader. Link the public version of that document, or say in the text that the figure comes from your own data.
 
@@ -95,7 +95,7 @@ Then read the page. A code shows that the tool attached a source, not that the s
 Do not strip the codes from the text and throw them away. The real source is often in the same response, next to the text:
 
 - **OpenAI:** read the `annotations` on the output text. [File search](https://developers.openai.com/api/docs/guides/tools-file-search) returns a `file_citation` with the file name. If you use the `turn0…` format in your own prompts, the citation guide above includes parsing code.
-- **Gemini:** [search grounding](https://ai.google.dev/gemini-api/docs/google-search) returns `url_citation` annotations with start and end positions in the text.
+- **Gemini:** [search grounding](https://ai.google.dev/gemini-api/docs/google-search) returns `url_citation` annotations with start and end positions in the text. The older Generate Content API uses `groundingMetadata` instead.
 - **Claude:** the [citations feature](https://platform.claude.com/docs/en/build-with-claude/citations) returns `cited_text` and the location in the document you sent.
 
 Turn those into ordinary links while you still have the response. After that, only the code is left.
@@ -105,10 +105,18 @@ Turn those into ordinary links while you still have the response. After that, on
 Asking for "full links in Markdown, no citation codes" can help, but it is only a request. Add a check that looks at the finished text. This one works with GNU grep and prints each line that holds a code from the table, except the `Wikipedia+1` labels, which look too much like normal writing:
 
 ```bash
-grep -nE 'contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<cite index=|utm_source=chatgpt\.com' draft.md
+grep -nE 'contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<cite index=|utm_source=(chatgpt\.com|openai)' draft.md
 ```
 
-`grep` exits with status 0 when it finds something, so turn it around in a publishing script: `if grep -nE '…' draft.md; then exit 1; fi`.
+`grep` exits with status `0` when it finds a code, `1` when it finds none, and `2` when it cannot read the file. In a publishing script, continue only on `1`. Put these lines right after the command:
+
+```bash
+status=$?
+if [ "$status" -ne 1 ]; then
+  echo "Citation codes found, or the draft could not be read"
+  exit 1
+fi
+```
 
 The check only catches codes. A draft with none can still link to a page that does not exist or does not support the sentence. For that, use a [check that opens each cited page](/blog/stop-ai-inventing-citations#pre-publish-check) and compares it with a quoted passage.
 
@@ -124,11 +132,11 @@ CiteGuild helps with that second kind. It is a free index of articles published 
 
 ### What does oaicite mean?
 
-It is a placeholder ChatGPT uses for a source link. In `:contentReference[oaicite:0]{index=0}`, the number is a position in that answer's own list of sources. The code does not contain the address of the source.
+It is a placeholder ChatGPT uses for a source link. In `:contentReference[oaicite:0]{index=0}`, the number seems to count the sources in that answer. The code does not contain the address of the source.
 
 ### What does turn0search0 mean?
 
-It is a source ID from OpenAI's citation format. `turn0` is the first tool call in that response, and `search0` is the first search result it returned. The ID means nothing outside that response, so it cannot be looked up later.
+It is a source ID from OpenAI's citation format. `turn0` is the first tool call in that response, and `search0` is one of the search results it returned. The ID means nothing outside that response, so it cannot be looked up later.
 
 ### What is [cite_start] in Gemini text?
 
