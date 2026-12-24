@@ -1,5 +1,6 @@
 ## 2026-12-24
 
+- Add the MIT license at the repository root and document self-hosting for a private portfolio.
 - Remove the Go CLI. MCP is the interface for AI agents and the REST API covers everything else, so the `cli/` source, its release workflow, the CI job, the Makefile targets and the member CLI docs page are gone. The home page, membership page, dashboard, settings, `/llms.txt` and the guides no longer point to the `citeguild` command: the OpenClaw and Hermes guides drop their "CLI alternative" sections, the source-selection guide drops its shell walkthrough, and the citation-check guide appends search results with curl instead. Already installed binaries keep working against the API but get no updates.
 - Raise the link suggestion relevance cutoff from 0.5 to 0.6. Matches near 0.5 were often two pages that only shared a broad subject. Open suggestions below the cutoff are removed on the next scan, within 30 minutes; approved, dismissed and linked ones are kept.
 - Stop link suggestions quoting an article's own headline as the passage where a link would fit. Extracted text often starts with the title, so the passage is now always a sentence from the body.

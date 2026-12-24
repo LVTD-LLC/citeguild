@@ -4,7 +4,13 @@ Membership is free. New members join through the waitlist at `/waitlist`.
 See [membership and the waitlist](docs/membership.md); legacy Stripe configuration below
 is retained for existing invoices and subscriptions, not new checkout or access gates.
 
-AI-native editorial source network for relevant agent-discovered citations
+CiteGuild indexes articles from sitemaps so writing agents can find sources
+through MCP or the REST API. For published articles, it suggests relevant
+links within a site and across sites. Editors decide what to publish.
+
+To keep suggestions within your own portfolio, [run your own instance](#golden-path)
+and add only your sites. Use your instance's `/mcp/` endpoint rather than the
+hosted network.
 
 Product definition: [CiteGuild — AI-Native Editorial Link Network](https://outline.gregagi.com/doc/citeguild-ai-native-editorial-link-network-ss3kILTcjB).
 
@@ -1280,5 +1286,5 @@ agent instructions that should live in `AGENTS.md` or `.agents/skills/`.
 
 ## License
 
-This project is generated with an MIT license in `package.json`. Replace or
-expand this section if your product uses a different license.
+CiteGuild is available under the [MIT License](LICENSE). Third-party materials
+retain their own licenses.
