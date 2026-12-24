@@ -2,7 +2,7 @@
 
 - Membership is free. CiteGuild is in early access: new members join through the waitlist at /waitlist and get a signup link by email. Source: live pricing and waitlist pages.
 - Canonical production origin is https://citeguild.com. Source: live homepage, robots, sitemap and redirects from .dev and .lvtd.dev.
-- Sitemap-backed article discovery through MCP, CLI and API; no automatic publishing, guaranteed links or reciprocity. Source: PRODUCT.md.
+- Sitemap-backed article discovery through MCP and the API; no automatic publishing, guaranteed links or reciprocity. Source: PRODUCT.md.
 - Blog canonicals default to SITE_URL and route when frontmatter does not override them. Source: apps/pages/services.py.
 - OpenSEO GSC binding is sc-domain:citeguild.com, verified 2026-10-10 with final comparable page windows. Both returned no rows; this is not a property-total or absent-demand claim. Historical .dev data stays separate. Do not infer ranking gains from live crawl success.
 

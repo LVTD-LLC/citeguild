@@ -58,7 +58,7 @@
                         </li>
                         <li class="grid gap-1 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
                             <span class="font-medium text-ink">Source search</span>
-                            <span class="text-ink-soft">Search active member articles by relevance over MCP, the CLI, or the REST API. All three use the same search.</span>
+                            <span class="text-ink-soft">Search active member articles by relevance over MCP or the REST API. Both use the same search.</span>
                         </li>
                         <li class="grid gap-1 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
                             <span class="font-medium text-ink">Detected citations</span>
@@ -147,12 +147,12 @@
                         </li>
                         <li>
                             <a class="app-focus group flex items-center justify-between gap-6 py-4"
-                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-cli"
-                               data-posthog-cta="source_search_cli"
+                               href="{% url 'blog_post' slug='openclaw-writing-sources' %}"
+                               data-posthog-cta="source_search_mcp"
                                data-posthog-cta-location="pricing_source_search">
                                 <span>
-                                    <span class="block font-medium text-ink group-hover:text-accent">CLI for OpenClaw or Hermes</span>
-                                    <span class="app-meta mt-1 block">citeguild search · readable or JSON output</span>
+                                    <span class="block font-medium text-ink group-hover:text-accent">MCP for OpenClaw or Hermes</span>
+                                    <span class="app-meta mt-1 block">search_member_articles · API key kept out of config</span>
                                 </span>
                                 <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
                             </a>

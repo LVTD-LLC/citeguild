@@ -1,6 +1,6 @@
 # Production releases
 
-Push reviewed changes to main. CI runs six checks. It then calls the deploy
+Push reviewed changes to main. CI runs five checks. It then calls the deploy
 workflow with a short-lived GHCR token, Tailscale OAuth credentials and a
 dedicated SSH key. Set the repository variables `PROD_SSH_KNOWN_HOSTS` and
 `PRODUCTION_HEALTHCHECK_URL` to the verified host key and the public

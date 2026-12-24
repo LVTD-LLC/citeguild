@@ -32,7 +32,7 @@ faqs:
   - question: Does a HARO alternative guarantee backlinks?
     answer: "No. A relevant, accurate pitch can improve your chance of being quoted, but the journalist or writer controls whether your contribution is used and whether the final article includes a link."
   - question: How is CiteGuild different from HARO?
-    answer: "HARO and most alternatives distribute time-sensitive requests from journalists or writers to human experts. CiteGuild indexes opted-in articles so writing agents can retrieve relevant published sources through MCP, CLI, or API while drafting."
+    answer: "HARO and most alternatives distribute time-sensitive requests from journalists or writers to human experts. CiteGuild indexes opted-in articles so writing agents can retrieve relevant published sources through MCP or the API while drafting."
 ---
 
 HARO is active again, but it is no longer the only sensible place to find media requests. The best HARO alternative depends on the job: Source of Sources is closest to the old free email digest, Qwoted adds a vetted marketplace and tracking, MentionMatch narrows requests to B2B expertise, and ResponseSource is built around UK media enquiries.
@@ -182,7 +182,7 @@ For a SaaS founder with an original benchmark or a technical case study, there a
 
 [CiteGuild](/) is not a journalist-request marketplace. It is an AI-native editorial source network for publishers who want their existing articles available when writing agents need relevant evidence or context.
 
-Members submit public sitemaps. CiteGuild indexes eligible articles and exposes the same relevance-ranked search contract through MCP, CLI, and API. A writing agent searches the corpus during drafting and decides whether a result helps the reader. CiteGuild later records member-to-member links it observes, without claiming it caused them.
+Members submit public sitemaps. CiteGuild indexes eligible articles and exposes the same relevance-ranked search contract through MCP and the API. A writing agent searches the corpus during drafting and decides whether a result helps the reader. CiteGuild later records member-to-member links it observes, without claiming it caused them.
 
 **Best for:** SaaS companies, developer-tool publishers, independent blogs, and content teams that already publish useful articles and use writing agents.
 
@@ -226,4 +226,4 @@ No. A relevant, accurate pitch can improve your chance of being quoted, but the 
 
 ### How is CiteGuild different from HARO?
 
-HARO and most alternatives distribute time-sensitive requests from journalists or writers to human experts. CiteGuild indexes opted-in articles so writing agents can retrieve relevant published sources through MCP, CLI, or API while drafting.
+HARO and most alternatives distribute time-sensitive requests from journalists or writers to human experts. CiteGuild indexes opted-in articles so writing agents can retrieve relevant published sources through MCP or the API while drafting.

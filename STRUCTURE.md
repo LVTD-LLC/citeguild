@@ -16,7 +16,6 @@ already been implemented.
   documentation content, views, services, and tests.
 - `citeguild/`: project settings, root URLs, ASGI/WSGI entry points, storage,
   logging, Sentry, and cross-app configuration.
-- `cli/`: independently distributed Go CLI wrapping the public API contract.
 - `frontend/templates/`: Django templates. Put reusable fragments under
   `components/`; product screens under `pages/` unless an app-owned template
   directory is more appropriate.
@@ -53,15 +52,12 @@ name, update this file in the same PR rather than creating parallel concepts.
 ## Cross-Surface Rules
 
 - Keep product behavior in domain services. Django views, Ninja routes, MCP
-  tools, CLI commands, and Q2 tasks should validate/translate input and call the
+  tools, and Q2 tasks should validate/translate input and call the
   same service rather than reimplementing rules.
 - Keep API wire types in `apps/api/schemas.py` or a domain-scoped schema module;
   do not make transport schemas the domain model.
 - Keep MCP authentication/protocol concerns in `apps/mcp_server/`; import the
   shared search service for retrieval behavior.
-- Add the CLI as a thin client/package around the authenticated API or shared
-  stable contract. Do not couple it to Django ORM internals if it must be
-  distributed independently.
 - Keep scheduled orchestration thin. Put retryable sitemap/article operations
   in domain services and call them from Django Q2 tasks.
 - Put reusable external-service clients behind adapters with narrow interfaces;

@@ -19,8 +19,8 @@ useful sources; it does not buy, require, or guarantee a link.
 
 - Members are founders, publishers, content teams, agencies, and
   operators with one or more legitimate sites.
-- The primary active user is often a writing agent: Codex or Claude Code via
-  MCP, OpenClaw or Hermes via CLI, and other automations via API.
+- The primary active user is often a writing agent: Codex, Claude Code,
+  OpenClaw or Hermes via MCP, and other automations via API.
 - A customer may submit sites without connecting an agent. Onboarding should
   still make agent connection the obvious next step after the first index.
 
@@ -52,7 +52,7 @@ useful sources; it does not buy, require, or guarantee a link.
    account, site, article, sync, content, and link-graph state.
 5. The dashboard shows indexing status and offers a Copy Prompt action to
    connect an agent.
-6. MCP, CLI, and API callers search active articles with a topic, question,
+6. MCP and API callers search active articles with a topic, question,
    passage, or draft section. Results include enough context for the caller to
    judge usefulness; the caller chooses whether to cite one.
 7. Approximately daily reconciliation discovers new URLs, refreshes changed or
@@ -68,10 +68,9 @@ useful sources; it does not buy, require, or guarantee a link.
 
 ## Interface Contract
 
-- **MCP:** preferred for Codex and Claude Code; semantic member-article search
-  is the minimum useful tool.
-- **CLI:** preferred for OpenClaw, Hermes, shell agents, and scripts; support
-  readable and JSON output.
+- **MCP:** preferred for every AI agent, including Codex, Claude Code,
+  OpenClaw and Hermes; semantic member-article search is the minimum useful
+  tool. There is no CLI.
 - **API:** authenticated semantic search plus account/site operations needed by
   the dashboard and other automations.
 - **Dashboard:** site CRUD, sitemap/sync state, page counts,
@@ -118,7 +117,7 @@ In scope:
 - Safe HTML fetch, main-content extraction, metadata, canonicalization, and
   content hashing.
 - One whole-article embedding per active page in self-hosted Qdrant.
-- Authenticated semantic search through MCP, CLI, and API.
+- Authenticated semantic search through MCP and the API.
 - Daily sitemap reconciliation and inactive soft deletion.
 - Outbound-link extraction and detected member-to-member citations.
 - Minimal dashboard and Copy Prompt onboarding.

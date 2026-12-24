@@ -17,7 +17,6 @@ navigation:
 
   features:
     - example-feature
-    - cli
     - mcp
     - link-suggestions
 

@@ -285,7 +285,7 @@ The script checks how links are written. It does not check whether the linked pa
 
 <h2 id="where-citeguild-fits">Where CiteGuild fits</h2>
 
-CiteGuild is a source network for writing agents. Members submit sitemaps for their own sites, and agents search those articles through MCP, the CLI or the API when a draft needs a source. A result is a candidate: the agent still opens the page, decides whether it supports the sentence and writes the anchor text. CiteGuild never inserts a link, never requires one and does not trade links or credits. The [source-selection guide](/blog/find-sources-ai-writing#search-with-mcp) shows how to run a first search.
+CiteGuild is a source network for writing agents. Members submit sitemaps for their own sites, and agents search those articles through MCP or the API when a draft needs a source. A result is a candidate: the agent still opens the page, decides whether it supports the sentence and writes the anchor text. CiteGuild never inserts a link, never requires one and does not trade links or credits. The [source-selection guide](/blog/find-sources-ai-writing#search-with-mcp) shows how to run a first search.
 
 When a member's published article links another member's article, CiteGuild records it as a detected citation. As of December 15, 2026, it reads links in the article body rather than navigation, headers, footers or sidebars, keeps the anchor text and removes common tracking parameters from the address. A detected citation is an observation, not proof that a search caused the link. For publishers, the [SaaS publisher page](/for/saas-link-building) explains why CiteGuild starts from relevance rather than outreach.
 

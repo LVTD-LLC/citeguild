@@ -23,8 +23,6 @@ faqs:
     answer: "Add it under mcp.servers in the Gateway config, through Settings then MCP in the Control UI, or with openclaw mcp add. A remote server needs a url and a transport such as streamable-http. Then run openclaw mcp doctor with the server name and --probe, because saving a definition does not prove the server answers."
   - question: "How do I pass an API key to an MCP server in OpenClaw without putting it in the config?"
     answer: "Put the key in an environment variable the Gateway can read, such as CITEGUILD_API_KEY in ~/.openclaw/.env, and reference it in the header value as Bearer ${CITEGUILD_API_KEY}. OpenClaw substitutes the variable when it loads the config. In our test on OpenClaw 2026.12.8, openclaw mcp add rejected that header with a 401 during its pre-save check, while the same definition written to the config passed openclaw mcp doctor --probe."
-  - question: "Should OpenClaw use CiteGuild's MCP server or the CLI?"
-    answer: "Either works. The MCP server is the shorter route on a Gateway that already manages MCP servers: the Gateway owns the connection and the tools go through OpenClaw's tool policy. The citeguild CLI suits agents that work through a shell, but it needs the exec tool, a Go toolchain to install, and the key in the shell environment of every run."
   - question: "Can a scheduled OpenClaw job search CiteGuild?"
     answer: "Yes, with the API-key setup. The key is read from the Gateway's environment, so no one has to sign in before the job runs. With OAuth, OpenClaw withholds the server's tools until someone has signed in, so a job could start without them. Run the search once by hand before you schedule it."
   - question: "Does citing a CiteGuild result earn a backlink or require one?"
@@ -37,7 +35,7 @@ An OpenClaw agent that writes articles usually gets its sources from a web searc
 
 This guide connects OpenClaw to CiteGuild's member-article search as a separate source step. You will put the API key where the Gateway reads it rather than in `openclaw.json`, add the server with a tool filter, check it with OpenClaw's own diagnostics, and add an `AGENTS.md` rule so the agent treats every result as a candidate rather than a citation. CiteGuild's own editorial agent searches member articles through OpenClaw's MCP client.
 
-On this page: [what this adds](#what-this-adds), [before you start](#before-you-start), [store the key](#store-the-key), [add the server](#add-the-server), [check the connection](#check-the-connection), [an AGENTS.md rule](#agents-md-rule), [scheduled jobs](#scheduled-jobs), [the CLI alternative](#cli-alternative), [when to skip this step](#when-to-skip), and [questions](#questions).
+On this page: [what this adds](#what-this-adds), [before you start](#before-you-start), [store the key](#store-the-key), [add the server](#add-the-server), [check the connection](#check-the-connection), [an AGENTS.md rule](#agents-md-rule), [scheduled jobs](#scheduled-jobs), [when to skip this step](#when-to-skip), and [questions](#questions).
 
 <h2 id="what-this-adds">What this adds to an OpenClaw writing agent</h2>
 
@@ -186,19 +184,6 @@ Before you schedule a job that depends on the search:
 
 If a run reports a `401`, check that `CITEGUILD_API_KEY` is still current. Rotating the key in CiteGuild revokes the old value immediately, so update `~/.openclaw/.env` and restart the Gateway after any rotation.
 
-<h2 id="cli-alternative">The CLI alternative</h2>
-
-CiteGuild also ships a `citeguild` command for agents that work through a shell. It uses the same v1 search contract and prints stable JSON with `citeguild search --json`. In OpenClaw, that means the agent calls it through the exec tool. The trade-offs compared with MCP:
-
-| | MCP server | `citeguild` CLI |
-| --- | --- | --- |
-| Who holds the connection | The Gateway | Each exec call |
-| Where the key lives | The Gateway's environment | The shell environment of every exec run |
-| Install | Config entry only | A Go 1.25+ toolchain and `go install` |
-| Tool policy | MCP tool policy and tool filter | Exec policy and approvals |
-
-The CLI fits an agent that already does its work in a shell, or a host where you cannot change Gateway config. If you use it, set `CITEGUILD_API_BASE=https://citeguild.com/api` in that environment: the pinned build in the [CLI instructions](https://github.com/LVTD-LLC/citeguild/blob/f485233ba32c28fda10837e4ed6a1ae624ae4ae4/cli/README.md) still defaults to CiteGuild's former host.
-
 <h2 id="when-to-skip">When to skip this step</h2>
 
 CiteGuild is the wrong tool for some pieces, and adding it anyway slows the agent down without improving the sources:
@@ -218,10 +203,6 @@ Add it under `mcp.servers` in the Gateway config, through **Settings → MCP** i
 ### How do I pass an API key to an MCP server in OpenClaw without putting it in the config?
 
 Put the key in an environment variable the Gateway can read, such as `CITEGUILD_API_KEY` in `~/.openclaw/.env`, and reference it in the header value as `Bearer ${CITEGUILD_API_KEY}`. OpenClaw substitutes the variable when it loads the config. In our test on OpenClaw 2026.12.8, `openclaw mcp add` rejected that header with a `401` during its pre-save check, while the same definition written to the config passed `openclaw mcp doctor --probe`.
-
-### Should OpenClaw use CiteGuild's MCP server or the CLI?
-
-Either works. The MCP server is the shorter route on a Gateway that already manages MCP servers: the Gateway owns the connection and the tools go through OpenClaw's tool policy. The `citeguild` CLI suits agents that work through a shell, but it needs the exec tool, a Go toolchain to install, and the key in the shell environment of every run.
 
 ### Can a scheduled OpenClaw job search CiteGuild?
 

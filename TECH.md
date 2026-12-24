@@ -18,7 +18,7 @@ completed CiteGuild domain features.
 
 The target MVP adds member-owned sites, secure sitemap ingestion, article
 extraction, whole-article embeddings in Qdrant, shared semantic search, daily
-reconciliation, CLI access, and detected citation tracking. Implement these in
+reconciliation, and detected citation tracking. Implement these in
 dependency order from the live Rowset taskboard.
 
 ## Stack
@@ -30,8 +30,6 @@ dependency order from the live Rowset taskboard.
 - Stripe for legacy billing, PostHog for consented product analytics,
   and Sentry for content-safe operational telemetry.
 - Self-hosted Qdrant for semantic retrieval. PostgreSQL is authoritative.
-- Go 1.25-compatible, independently distributed CLI under `cli/`; tagged
-  release builds use the pinned Go 1.26 toolchain.
 - One shared production image with `APP_PROCESS_TYPE=server|worker`, deployed to
   Kamal alongside PostgreSQL, Redis, and Qdrant.
 
@@ -87,7 +85,7 @@ intent. Missing-page responses render without database-backed context processors
 
 ## Retrieval Contract
 
-MCP, CLI, and API must call one shared search service. It embeds the query,
+MCP and the API must call one shared search service. It embeds the query,
 searches only active authorized corpus entries in Qdrant, ranks primarily by
 similarity, supports own-domain exclusion, rehydrates authoritative metadata
 from PostgreSQL when needed, and returns bounded fields such as title,
@@ -108,7 +106,7 @@ content to analytics/observability. Never auto-edit or publish customer content.
 - Treat XML, HTML, metadata, canonical tags, links, filenames, model text, and
   error bodies as untrusted input. Do not execute page scripts.
 - Enforce active-account access and tenant isolation for management, ingestion,
-  background jobs, and private dashboard/API state. Shared MCP/CLI/API search
+  background jobs, and private dashboard/API state. Shared MCP/API search
   may cross tenants only over eligible active public articles; keep private
   fields out of Qdrant payloads and retrieval results.
 - Store secrets only in environment-backed configuration. Keep credentials,

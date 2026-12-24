@@ -17,7 +17,7 @@ Primary funnel:
 2. No invitation or payment is required before account creation.
 3. First sitemap-backed site is added.
 4. First sitemap sync completes and at least one article becomes searchable.
-5. Copy Prompt is copied or an MCP/CLI/API integration first searches.
+5. Copy Prompt is copied or an MCP or API integration first searches.
 6. Search becomes recurring for the account/agent.
 7. A member-to-member citation is detected and retained.
 
@@ -46,8 +46,8 @@ detected network activity.
 - Stripe webhook-confirmed state is subscription truth. Backend persistence is
   site/article/sync/citation truth. A successful shared search service call is
   retrieval truth; transport clicks or request starts are intent signals only.
-- MCP, CLI, API, dashboard, and background-worker events use the same event
-  names. Distinguish surfaces with `interface` (`dashboard`, `mcp`, `cli`,
+- MCP, API, dashboard, and background-worker events use the same event
+  names. Distinguish surfaces with `interface` (`dashboard`, `mcp`,
   `api`, `worker`) rather than separate names.
 - Server events include `event_version`, `environment`, `profile_id`, and
   `current_state` when those fields are applicable.
@@ -78,7 +78,7 @@ Canonical events to add with their corresponding MVP features:
 - `citeguild_article_indexed`: `site_id`, `article_id`, `index_reason`
   (`new`, `content_changed`, `repair`, `reactivated`). Prefer a batch event with
   counts when per-article volume would be noisy or costly.
-- `citeguild_copy_prompt_copied`: `site_id`, `integration` (`mcp`, `cli`,
+- `citeguild_copy_prompt_copied`: `site_id`, `integration` (`mcp`,
   `api`, `generic`).
 - `citeguild_search_completed`: `interface`, `result_count`, bounded
   `latency_bucket`, `excluded_own_domain`, and `outcome`.
@@ -150,9 +150,10 @@ lifespan drains pending MCP events during graceful shutdown.
 
 ### First-search discovery links (2026-11-10)
 
-Homepage and pricing links to the existing public MCP, CLI, and REST
+Homepage and pricing links to the existing public MCP and REST
 walkthroughs reuse `citeguild_marketing_cta_clicked`. Fixed `cta_name` values
-are `source_search_mcp`, `source_search_cli`, and `source_search_api`;
+are `source_search_mcp` and `source_search_api` (`source_search_cli` was
+retired with the CLI in December 2026);
 `cta_location` is `landing_source_search`, `pricing_source_search`, or
 `landing_hero` (MCP only). The existing `destination` is the public guide path
 without its fragment or query string. Consent defaults and event version 1
