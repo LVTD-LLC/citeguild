@@ -1,0 +1,151 @@
+---
+title: "oaicite, turn0search0 and [cite_start]: What AI Citation Codes Mean"
+description: "What codes like oaicite, turn0search0 and [cite: 1] mean, which ones still hold a link, and how to get the source back before you publish."
+published_at: "2026-12-24"
+updated_at: "2026-12-24"
+author: "CiteGuild"
+keywords: ["oaicite meaning", "contentReference oaicite", "turn0search0", "cite_start gemini", "utm_source=chatgpt.com", "codex-file-citation"]
+topics: ["AI writing agents", "citation verification", "editorial workflows"]
+related: [stop-ai-inventing-citations, outbound-links-ai-writing, find-sources-ai-writing]
+tool: "citation-checker"
+howto_steps:
+  - name: "Find every code before you delete any"
+    text: "Run the checker on this page or the grep command on the draft, and list the sentence next to each code."
+  - name: "Keep the links that survived"
+    text: "An oai_citation code and a utm_source=chatgpt.com link still hold the full address. Open the page, then keep the link without the tracking parameter."
+  - name: "Get lost sources from the original answer"
+    text: "Reopen the conversation, or read the citation data in the API response, and copy the real address of the page behind each code."
+  - name: "Check the page supports the sentence"
+    text: "Open each recovered page and find the passage that backs the sentence. Narrow or remove the sentence if there is none."
+  - name: "Block codes from publishing"
+    text: "Add the search to your publishing step so that a draft with a leftover code cannot go live."
+faqs:
+  - question: "What does oaicite mean?"
+    answer: "It is a placeholder ChatGPT uses for a source link. In :contentReference[oaicite:0]{index=0}, the number seems to count the sources in that answer. The code does not contain the address of the source."
+  - question: "What does turn0search0 mean?"
+    answer: "It is a source ID from OpenAI's citation format. turn0 is the first tool call in that response, and search0 is one of the search results it returned. The ID means nothing outside that response, so it cannot be looked up later."
+  - question: "What is [cite_start] in Gemini text?"
+    answer: "It marks where a cited passage begins. The matching [cite: 1] at the end holds the source number from that Gemini answer. Neither one holds a link."
+  - question: "Can I just delete the codes?"
+    answer: "Deleting them fixes how the text looks, but the sentence is then an unsourced claim. Recover the source, find a new one, or narrow the claim first."
+  - question: "Should I remove utm_source=chatgpt.com from links?"
+    answer: "Yes. The link works without it. The parameter is a tracking label, so leaving it in tells the linked site that your readers came from ChatGPT."
+---
+
+*The code formats were checked on December 24, 2026, against the vendor documentation, source code and public reports linked below. We did not reproduce each leak in each product.*
+
+You paste an AI answer into a draft and find `:contentReference[oaicite:0]{index=0}` in the middle of a sentence. Or `citeturn0search0`, or `[cite_start]`. Each one is a citation that was meant to appear as a link and did not.
+
+It is tempting to delete the codes and move on. But a code marks a sentence that had a source, and most codes do not say what that source was. Once you delete it, nothing shows that the sentence needs checking. So find the source first, then remove the code.
+
+On this page: [what each code means](#what-each-code-means), [why they appear](#why-they-appear), [get the source back](#get-the-source-back), [if you call an API](#api), [stop them reaching your site](#block-them), and [questions](#questions).
+
+<h2 id="what-each-code-means">What each code means</h2>
+
+The last column matters most. It tells you whether you can still get to the source from the text alone.
+
+| What you see | Where it comes from | What it still tells you |
+| --- | --- | --- |
+| `:contentReference[oaicite:0]{index=0}` | ChatGPT | A number that seems to count that answer's sources. No link. |
+| `[oai_citation:0‡example.org](https://example.org/page)` | ChatGPT | **The full link.** |
+| `citeturn0search0`, `turn1view0`, `fileciteturn0file2` | ChatGPT and OpenAI's API | Which tool call and which result. No link. |
+| `Wikipedia+1`, `ISO+3ISO+3` | ChatGPT | The publisher's name, but not the page. |
+| `({"attribution":{"attributableIndex":"1009-1"}})` | ChatGPT | A number pair. No link. |
+| `【4:0†source】` | OpenAI's file search | A position in that run's file results. No file name. |
+| `【6†L9-L11】` | OpenAI's open-weight models, and reported from DeepSeek | Line numbers on a page the model opened. No link. |
+| `:codex-file-citation{path="/tmp/report.xlsx"}` | Codex | Usually a file path on the computer where Codex ran. Sometimes a web address. |
+| `[cite_start]`, `[cite: 1, 2]`, `[span_1](start_span)` | Gemini | Source numbers from that answer. No link. |
+| `<grok-card data-id="…">`, `grok_render_citation_card_json` | Grok | An internal card ID. No link. |
+| `[web:1]`, `[attached_file:1]` | Reported from Perplexity | A source number from that answer. No link. |
+| `<cite index="1-1">…</cite>` | Claude's API | Which words had a source, but not the page. |
+| `utm_source=chatgpt.com` or `utm_source=openai` in a link | ChatGPT | **The full link**, plus a tracking label. |
+
+Most of the ChatGPT, Gemini, Grok and Perplexity shapes come from Wikipedia's [list of AI markup errors](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing/Markup), where editors collect real examples from articles and drafts. The tracking labels are on its [main page about signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). We found no official explanation of the `oaicite` number. Three codes have a first-party source:
+
+- **`turn0search0`** is described in OpenAI's [citation formatting guide](https://developers.openai.com/api/docs/guides/citation-formatting). The number after `turn` goes up once per tool call, and the rest names the result.
+- **`【6†L9-L11】`** is the citation format in the browser tool that OpenAI documents for its [gpt-oss models](https://developers.openai.com/cookbook/articles/openai-harmony). Wikipedia's page links this shape to DeepSeek, so do not use it alone to decide which tool wrote a text.
+- **`:codex-file-citation`** is handled in [Codex's own source code](https://github.com/openai/codex/blob/main/codex-rs/tui/src/markdown_render/inline_directives.rs), which turns it into a file link. Outside Codex it stays as plain text.
+
+The `【4:0†source】` shape shows up in developers' [file search responses](https://community.openai.com/t/when-searching-in-the-assistant-the-file-references-seems-to-be-wrong/515157), where the file it refers to is listed separately. For `[cite_start]` we have only user reports, such as [this one from December 2026](https://github.com/zexadev/gemini-web2api-go/issues/125), which says Gemini's web app hides the code or shows a source button.
+
+<h2 id="why-they-appear">Why the codes appear</h2>
+
+The model writes a short code, and the app is supposed to swap it for a link before you see it. The code leaks when that swap does not happen. There are three common ways:
+
+- **Copy and paste.** The app shows a neat source button, but the copied text carries the code. Wikipedia's editors describe this for `turn0search0`. OpenAI's format wraps it in invisible characters, which is why it can look like one run-together word.
+- **Structured or raw output.** If you ask for JSON or a file, the answer may skip the step that draws links. One ChatGPT user [reported `oaicite` codes](https://community.openai.com/t/contentreference-oaicite-0-index-0-bug/1084445) in web search answers returned as JSON.
+- **An API that did not convert it.** Developers have reported raw `filecite` codes [from OpenAI's file search](https://community.openai.com/t/unexpected-citation-markers-appearing-in-text-output-when-using-file-search/1362380) and raw `<cite index>` tags [from Claude's API](https://github.com/anthropics/anthropic-sdk-typescript/issues/1119).
+
+<h2 id="get-the-source-back">Get the source back</h2>
+
+Work through the draft one sentence at a time.
+
+**If the code still holds a link,** open it. Check that the page says what your sentence says, then keep the link and drop `utm_source=chatgpt.com`.
+
+**If the code only holds a number,** go back to the answer it came from. Open the original conversation, find the same sentence, and open the source shown next to it. Copy the address from your browser, not from the chat.
+
+**If the conversation is gone,** the code cannot help you. `turn0search0` only means "a search result from the first tool call" in that one response. Asking a new chat what it pointed to will get you a guess. Treat the sentence as a new claim: search for it, or cut it.
+
+**If the code names a file,** find out where the file came from. A path on someone's laptop or `【4:0†source】` is no use to a reader. Link the public version of that document, or say in the text that the figure comes from your own data.
+
+Then read the page. A code shows that the tool attached a source, not that the source agrees with the sentence. The [source-selection guide](/blog/find-sources-ai-writing#check-support) covers how to judge that. If no page supports the sentence, narrow it or remove it.
+
+<h2 id="api">If you call an API</h2>
+
+Do not strip the codes from the text and throw them away. The real source is often in the same response, next to the text:
+
+- **OpenAI:** read the `annotations` on the output text. [File search](https://developers.openai.com/api/docs/guides/tools-file-search) returns a `file_citation` with the file name. If you use the `turn0…` format in your own prompts, the citation guide above includes parsing code.
+- **Gemini:** [search grounding](https://ai.google.dev/gemini-api/docs/google-search) returns `url_citation` annotations with start and end positions in the text. The older Generate Content API uses `groundingMetadata` instead.
+- **Claude:** the [citations feature](https://platform.claude.com/docs/en/build-with-claude/citations) returns `cited_text` and the location in the document you sent.
+
+Turn those into ordinary links while you still have the response. After that, only the code is left.
+
+<h2 id="block-them">Stop them reaching your site</h2>
+
+Asking for "full links in Markdown, no citation codes" can help, but it is only a request. Add a check that looks at the finished text. This one works with GNU grep and prints each line that holds a code from the table, except the `Wikipedia+1` labels, which look too much like normal writing:
+
+```bash
+grep -nE 'contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<cite index=|utm_source=(chatgpt\.com|openai)' draft.md
+```
+
+`grep` exits with status `0` when it finds a code, `1` when it finds none, and `2` when it cannot read the file. In a publishing script, continue only on `1`. Put these lines right after the command:
+
+```bash
+status=$?
+if [ "$status" -ne 1 ]; then
+  echo "Citation codes found, or the draft could not be read"
+  exit 1
+fi
+```
+
+The check only catches codes. A draft with none can still link to a page that does not exist or does not support the sentence. For that, use a [check that opens each cited page](/blog/stop-ai-inventing-citations#pre-publish-check) and compares it with a quoted passage.
+
+If you write with an agent, have it save each address when it opens the page, not when it writes the paragraph. The codes then stop mattering, because the list of real sources sits outside the draft. The same guide shows [how to keep that list](/blog/stop-ai-inventing-citations#record-sources).
+
+<h2 id="where-citeguild-fits">When you need a new source</h2>
+
+Some sources will not come back. For facts, go to the original: the official document, the dataset, the paper. For claims about how something works in practice, an article by someone who did it is often the better source.
+
+CiteGuild helps with that second kind. It is a free index of articles published by its members, and writing agents [search it over MCP, a command line tool or an API](/blog/find-sources-ai-writing#search-with-mcp). Results come with the article's real address. It is not web search, it will not know what `turn0search0` pointed to, and you still have to read the article. Membership is in early access through [the waitlist](/waitlist).
+
+<h2 id="questions">Questions</h2>
+
+### What does oaicite mean?
+
+It is a placeholder ChatGPT uses for a source link. In `:contentReference[oaicite:0]{index=0}`, the number seems to count the sources in that answer. The code does not contain the address of the source.
+
+### What does turn0search0 mean?
+
+It is a source ID from OpenAI's citation format. `turn0` is the first tool call in that response, and `search0` is one of the search results it returned. The ID means nothing outside that response, so it cannot be looked up later.
+
+### What is [cite_start] in Gemini text?
+
+It marks where a cited passage begins. The matching `[cite: 1]` at the end holds the source number from that Gemini answer. Neither one holds a link.
+
+### Can I just delete the codes?
+
+Deleting them fixes how the text looks, but the sentence is then an unsourced claim. Recover the source, find a new one, or narrow the claim first.
+
+### Should I remove utm_source=chatgpt.com from links?
+
+Yes. The link works without it. The parameter is a tracking label, so leaving it in tells the linked site that your readers came from ChatGPT.

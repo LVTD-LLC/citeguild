@@ -1,3 +1,8 @@
+## 2026-12-24
+
+- Publish a guide to the citation codes AI tools leave in text, such as `oaicite`, `turn0search0` and `[cite_start]`. A table shows what each code means and whether it still holds a link, followed by how to recover the source and a `grep` check for publishing scripts. A checker at the top of the page lists every sentence that lost its source, keeps links that survived and marks the rest `[NEEDS SOURCE]`. It runs in the browser and sends nothing. Posts can now show a tool above their text through a `tool` front matter field. Link the guide from the invented-citations, outbound-links and Codex guides, the footer and `/llms.txt`.
+- Show the tick in the "I have saved my recovery codes" checkbox in light mode. The tick was white on a near-white box.
+
 ## 2026-12-23
 
 - Publish a guide to adding real sources to an n8n blog writing workflow. It searches CiteGuild once per claim with n8n's MCP Client node, then stops the run when the draft links to a page no search returned. The guide has an importable workflow at `/blog/n8n-blog-writing-sources/workflow.json`, compares the MCP Client and MCP Client Tool nodes, and shows how to catch an AI Agent that never searched. Tested on n8n 2.50.18 on December 23, 2026. Link it from the source-selection guide, the citation-check guide, the footer, the guide index description and `/llms.txt`.

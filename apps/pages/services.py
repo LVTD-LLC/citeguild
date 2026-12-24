@@ -33,6 +33,8 @@ BLOG_DEFAULT_IMAGE_ALT = "CiteGuild. Guides for writing with sources."
 BLOG_MARKDOWN_EXTENSIONS = ["fenced_code", "tables", ScrollableTablesExtension()]
 BLOG_REQUIRED_FRONTMATTER = ("title", "description", "published_at")
 BLOG_RELATED_LIMIT = 3
+# Interactive tools a post can show above its text, through the `tool` front matter field.
+BLOG_TOOL_TEMPLATES = {"citation-checker": "pages/blog/tools/citation-checker.html"}
 BLOG_SLUG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
@@ -64,12 +66,17 @@ class BlogPost:
     faqs: tuple[tuple[str, str], ...]
     howto_steps: tuple[tuple[str, str], ...]
     related: tuple[str, ...]
+    tool: str
     source_path: Path
 
     @property
     def image_url(self) -> str:
         # Markdown validation also runs before collectstatic has built the manifest.
         return build_absolute_public_url(self.image) if self.image else blog_image_url()
+
+    @property
+    def tool_template(self) -> str:
+        return BLOG_TOOL_TEMPLATES.get(self.tool, "")
 
     def get_absolute_url(self) -> str:
         return reverse("blog_post", kwargs={"slug": self.slug})
@@ -230,6 +237,9 @@ def load_blog_post(path: Path, *, content_dir: Path | None = None) -> BlogPost:
     faqs = _coerce_faqs(metadata.get("faqs"))
     howto_steps = _coerce_howto_steps(metadata.get("howto_steps"))
     related = _coerce_string_list(metadata.get("related"), "related")
+    tool = _coerce_string(metadata.get("tool"), "tool")
+    if tool and tool not in BLOG_TOOL_TEMPLATES:
+        raise BlogPostValidationError("tool must name a known blog tool")
 
     content = post.content.strip()
     html = markdown.markdown(content, extensions=BLOG_MARKDOWN_EXTENSIONS)
@@ -254,6 +264,7 @@ def load_blog_post(path: Path, *, content_dir: Path | None = None) -> BlogPost:
         faqs=faqs,
         howto_steps=howto_steps,
         related=related,
+        tool=tool,
         source_path=path,
     )
 

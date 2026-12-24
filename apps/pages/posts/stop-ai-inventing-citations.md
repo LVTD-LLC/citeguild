@@ -2,7 +2,7 @@
 title: "How to Stop an AI Writing Agent From Inventing Citations"
 description: "Keep a list of what your agent retrieved, record the passage behind each link, and run a pre-publish check that blocks invented or drifted citations."
 published_at: "2026-12-14"
-updated_at: "2026-12-23"
+updated_at: "2026-12-24"
 author: "CiteGuild"
 keywords: ["stop AI from making up citations", "AI fake citations", "AI agent invented sources", "verify AI citations before publishing"]
 topics: ["AI writing agents", "citation verification", "editorial workflows"]
@@ -289,7 +289,7 @@ The script proves three narrow things: the agent retrieved the page, the quoted 
 
 Use the script to remove the mechanical failures so that an editor's time goes to these judgment calls. The [review after the last rewrite](/blog/find-sources-ai-writing#review-before-publishing) in the source-selection guide lists the editorial checks that still apply.
 
-The check also ignores how a link is written. A companion [link check for Markdown drafts](/blog/outbound-links-ai-writing#link-check) flags generic anchor text, homepage citations, chained links and tracking parameters.
+The check also ignores how a link is written. A companion [link check for Markdown drafts](/blog/outbound-links-ai-writing#link-check) flags generic anchor text, homepage citations, chained links and tracking parameters. Neither script looks for codes such as `oaicite` or `turn0search0`, which mark a citation that never became a link: see [what AI citation codes mean](/blog/ai-citation-markers#what-each-code-means).
 
 <h2 id="where-citeguild-fits">Where CiteGuild fits</h2>
 

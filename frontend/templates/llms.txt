@@ -34,6 +34,7 @@ Key facts:
 
 - [Find sources for AI writing]({{ public_site_url }}{% url 'blog_post' slug='find-sources-ai-writing' %}): Find sources, check what each article supports, and use an evidence checklist before citing.
 - [How to stop an AI writing agent from inventing citations]({{ public_site_url }}{% url 'blog_post' slug='stop-ai-inventing-citations' %}): Track what the agent retrieved and block invented or drifted citations before publishing.
+- [What AI citation codes mean]({{ public_site_url }}{% url 'blog_post' slug='ai-citation-markers' %}): What oaicite, turn0search0, [cite_start] and similar codes mean, which still hold a link, and a browser checker for drafts.
 - [How to find the publication date of a web page]({{ public_site_url }}{% url 'blog_post' slug='find-web-page-publication-date' %}): Tell published, updated and read dates apart, with a script that tests a page's date against its first archived copy.
 - [Which MCP server should your writing agent use to find sources?]({{ public_site_url }}{% url 'blog_post' slug='mcp-servers-for-finding-sources' %}): Match each source job to scholarly search, reference checks, open-web search, or practitioner articles.
 - [How to restrict an AI agent's web search to trusted domains]({{ public_site_url }}{% url 'blog_post' slug='restrict-ai-agent-web-search-domains' %}): Domain filters compared across providers, with a policy file and a link checker.

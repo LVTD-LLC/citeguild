@@ -1,5 +1,6 @@
 import json
 import re
+import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -1714,3 +1715,101 @@ def test_n8n_guide_matches_its_downloadable_workflow(settings, client):
 def test_n8n_guide_is_linked_from_related_guides(settings, slug):
     settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
     assert "/blog/n8n-blog-writing-sources#" in get_blog_post(slug).content
+
+
+def test_citation_codes_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    post = get_blog_post("ai-citation-markers")
+
+    assert len(post.description) <= 155
+    assert {item["@type"] for item in blog_post_schema(post)["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    # Every visible answer matches the structured data.
+    for question, answer in post.faqs:
+        assert f"### {question}" in post.content
+        assert answer in post.content.replace("`", "")
+
+    response = client.get(reverse("blog_post", kwargs={"slug": post.slug}))
+    assert response.status_code == 200
+    rendered = response.content.decode()
+    for anchor in re.findall(r"\]\(#([a-z-]+)\)", post.content):
+        assert f'id="{anchor}"' in rendered
+    # Codes in the table must show as text, not turn into markup or links.
+    assert "&lt;cite index=" in rendered
+    assert "[oai_citation:0‡example.org](https://example.org/page)</code>" in rendered
+    # The checker stays hidden until its script runs.
+    checker = rendered[rendered.index("data-citation-checker") :]
+    assert "hidden>" in checker[: checker.index("</h2>")]
+    assert "js/citation-checker.js" in rendered
+
+
+@pytest.mark.parametrize(
+    ("line", "found"),
+    [
+        ("Rose :contentReference[oaicite:0]{index=0}.", True),
+        ("Rose [oai_citation:0‡example.org](https://example.org/page).", True),
+        ("Rose. citeturn0search0", True),
+        ("Rose. fileciteturn0file2", True),
+        ('^[Rose.]({"attribution":{"attributableIndex":"1009-1"}})', True),
+        ("Rose【4:0†source】.", True),
+        ("Rose【6†L9-L11】.", True),
+        (':codex-file-citation{path="/tmp/report.xlsx"}', True),
+        ("[cite_start]Rose", True),
+        ("Rose[cite: 1, 2].", True),
+        ("[span_1](start_span)Rose", True),
+        ('Rose.<grok-card data-id="e8ff4f">', True),
+        ('[](grok_render_citation_card_json={"cardIds":["3bb883"]})', True),
+        ("Rose.[web:1]", True),
+        ('<cite index="1-1">Rose.</cite>', True),
+        ("[a page](https://example.org/?utm_source=chatgpt.com)", True),
+        ("[a page](https://example.org/?utm_source=openai)", True),
+        (
+            "Rose [1], see [it](https://example.org/?utm_source=news) and <cite>A Book</cite>.",
+            False,
+        ),
+        ("She will turn 20 in May at GMT+3【note】.", False),
+    ],
+)
+def test_published_citation_code_search(tmp_path, line, found):
+    content = (Path(__file__).parent / "posts" / "ai-citation-markers.md").read_text("utf-8")
+    command, gate = re.findall(r"```bash\n(.*?)\n```", content, flags=re.S)
+    (tmp_path / "draft.md").write_text(f"{line}\n", encoding="utf-8")
+    result = subprocess.run(
+        ["bash", "-c", command], cwd=tmp_path, env={"PATH": "/usr/bin:/bin"}, capture_output=True
+    )
+    assert result.returncode == (0 if found else 1), result.stderr
+
+    def publish(draft):
+        script = f"{command}\n{gate}\necho published".replace("draft.md", draft)
+        run = subprocess.run(["bash", "-c", script], cwd=tmp_path, capture_output=True, text=True)
+        return "published" in run.stdout.splitlines()
+
+    assert publish("draft.md") is not found
+    assert publish("missing.md") is False
+
+
+@pytest.mark.parametrize(
+    "slug", ["stop-ai-inventing-citations", "outbound-links-ai-writing", "codex-writing-sources"]
+)
+def test_citation_codes_guide_is_linked_from_related_guides(settings, slug):
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    assert "(/blog/ai-citation-markers" in get_blog_post(slug).content
+
+
+def test_blog_post_tool_is_optional_and_must_be_known(client, blog_posts_dir):
+    base = {"title": "Post", "description": "Summary", "published_at": "2026-12-24"}
+    write_post(blog_posts_dir, "plain", base, "Body.")
+    write_post(blog_posts_dir, "with-tool", base | {"tool": "citation-checker"}, "Body.")
+    path = write_post(blog_posts_dir, "unknown", base | {"tool": "../secrets"}, "Body.")
+
+    plain = client.get(reverse("blog_post", kwargs={"slug": "plain"})).content.decode()
+    with_tool = client.get(reverse("blog_post", kwargs={"slug": "with-tool"})).content.decode()
+    assert "data-citation-checker" not in plain
+    assert "data-citation-checker" in with_tool
+    with pytest.raises(BlogPostValidationError, match="known blog tool"):
+        load_blog_post(path, content_dir=blog_posts_dir)

@@ -2,7 +2,7 @@
 title: "How to Add Source Search to a Codex Writing Workflow"
 description: "Install CiteGuild's Codex plugin, give it an API key without pasting it into chat, and add a member-article search for practitioner claims."
 published_at: "2026-12-11"
-updated_at: "2026-12-21"
+updated_at: "2026-12-24"
 author: "CiteGuild"
 keywords: ["Codex plugin for citations", "find sources in Codex", "Codex blog writing sources", "Codex MCP citations"]
 topics: ["AI writing agents", "Codex", "MCP", "source selection"]
@@ -164,6 +164,8 @@ codex exec --ephemeral 'Use $citeguild:find-editorial-citations to find member a
 ```
 
 `--ephemeral` keeps the run from saving its session files to disk. Drop it if you want a record of what the agent searched.
+
+If saved output contains `:codex-file-citation{path="…"}`, that is a file link that only Codex draws. The path usually points to a file on the machine that ran the job, so replace it before you publish. Our guide to [AI citation codes](/blog/ai-citation-markers#what-each-code-means) covers this one and the others.
 
 Run the command once by hand before you schedule it. OpenAI's documentation notes that in non-interactive flows, an action that needs a new approval fails and the error is reported, rather than waiting for you. CiteGuild marks both of its tools, `get_user_info` and `search_member_articles`, as read-only. In [Codex's source](https://github.com/openai/codex/blob/91424c4884a2e1ce5772602d39444d7501ab3c74/codex-rs/core/src/mcp_tool_call.rs), checked December 13, 2026, the default `auto` approval mode and the `writes` mode both let read-only MCP tools run without a new approval, while `prompt` mode asks every time. Approval behavior for a plugin's tools is set in `config.toml` under `[plugins."citeguild@citeguild-skills".mcp_servers.citeguild]`, with `default_tools_approval_mode` or a per-tool `approval_mode`. If the first run still reports an approval error for `search_member_articles`, check that setting and any policy your organization applies, and change it deliberately rather than loosening approvals for everything.
 
