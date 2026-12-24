@@ -618,6 +618,8 @@ generated or rotated.
 
 ## Hosted MCP Server
 
+<a href="https://glama.ai/mcp/servers/LVTD-LLC/citeguild"><img src="https://glama.ai/mcp/servers/LVTD-LLC/citeguild/badge" alt="CiteGuild MCP server on Glama" width="320"></a>
+
 This project includes a hosted MCP server at `/mcp/`, spec-compatible OAuth
 discovery endpoints, Dynamic Client Registration, browser authorization, token
 refresh/revocation, and ready-to-copy runtime agent instructions at
