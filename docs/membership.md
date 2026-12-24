@@ -13,7 +13,7 @@ mandatory. Operators can pause all new registrations, including social
 signup, with `ALLOW_SIGNUPS=False`; this does not block existing logins, and the
 paused page points to the waitlist.
 
-Active accounts may submit/manage sites and search via API, CLI, and MCP without
+Active accounts may submit/manage sites and search via the API and MCP without
 Stripe status checks. Disabled users and suspended projects remain excluded from
 indexing and retrieval. Billing status fields in existing APIs remain billing
 facts, not membership/access flags. Stripe webhooks and the billing portal remain

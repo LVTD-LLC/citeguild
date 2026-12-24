@@ -75,10 +75,13 @@ Start the file before the agent writes anything:
 
 Append to it from every retrieval route the agent uses: a web fetch, a documentation lookup, a search API. Extra fields such as `found_via` are ignored by the check, so record whatever helps an editor reconstruct the research.
 
-If you are a CiteGuild member, the CLI's `--json` output can be appended directly. Each result's `canonical_url` becomes a source entry. This uses [jq](https://jqlang.org/), and the field names follow the CLI's v1 search response:
+If you are a CiteGuild member, a search response from the REST API can be appended directly. Each result's `canonical_url` becomes a source entry. This uses curl and [jq](https://jqlang.org/), and the field names follow the v1 search response:
 
 ```bash
-citeguild search --json --limit 5 "How do teams stop losing retries after moving a job queue to Postgres?" \
+curl -sS https://citeguild.com/api/v1/search \
+  -H "Authorization: Bearer $CITEGUILD_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "How do teams stop losing retries after moving a job queue to Postgres?", "limit": 5}' \
   | jq '[.results[] | {url: .canonical_url, title, found_via: "citeguild"}]' > citeguild-sources.json
 jq -s 'add' sources.json citeguild-sources.json > sources.tmp && mv sources.tmp sources.json
 ```
@@ -293,7 +296,7 @@ The check also ignores how a link is written. A companion [link check for Markdo
 
 <h2 id="where-citeguild-fits">Where CiteGuild fits</h2>
 
-CiteGuild is one retrieval route, not a verifier. It indexes articles that members publish on their own sites and returns relevant candidates to writing agents through [MCP, the CLI or the API](/blog/find-sources-ai-writing#search-with-mcp). Results carry a `canonical_url`, a title and an excerpt, so they slot into `sources.json` like any other retrieved page. The check above treats them the same way: a member article has to be opened, quoted and matched before it can stay in the draft.
+CiteGuild is one retrieval route, not a verifier. It indexes articles that members publish on their own sites and returns relevant candidates to writing agents through [MCP or the API](/blog/find-sources-ai-writing#search-with-mcp). Results carry a `canonical_url`, a title and an excerpt, so they slot into `sources.json` like any other retrieved page. The check above treats them the same way: a member article has to be opened, quoted and matched before it can stay in the draft.
 
 It does not help when the claim needs an official specification, a scholarly record or a news report, and it never inserts a link for you. For choosing between source tools by job, see [which MCP server to use for each kind of source](/blog/mcp-servers-for-finding-sources). If you write with a coding agent, the [Claude Code](/blog/claude-code-blog-sources) and [Codex](/blog/codex-writing-sources) guides show where the source step goes in those workflows.
 

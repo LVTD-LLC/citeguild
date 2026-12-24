@@ -2,7 +2,7 @@
 
 CiteGuild is the source network for AI content agents: members add
 sitemaps, CiteGuild indexes their articles, and writing agents retrieve
-genuinely relevant sources through MCP, CLI, or API. Keep changes small,
+genuinely relevant sources through MCP or the API. Keep changes small,
 tested, and aligned with the MVP contract below.
 
 ## Read First
@@ -43,9 +43,9 @@ tested, and aligned with the MVP contract below.
   owner decides and edits their own site. No anchor text, no reciprocity.
 - Record observed member-to-member links as detected citations. Do not claim
   that CiteGuild caused or guaranteed them.
-- MCP is the preferred Codex/Claude Code surface, CLI is preferred for
-  OpenClaw/Hermes and shell workflows, and the authenticated API serves other
-  automations. All three wrap the same search contract.
+- MCP is the preferred surface for every AI agent, and the authenticated API
+  serves other automations. Both wrap the same search contract. There is no
+  CLI; do not add one.
 
 ## Agent Contract
 
@@ -74,7 +74,6 @@ tested, and aligned with the MVP contract below.
 - `apps/pages/content/docs/` - authenticated Markdown documentation content.
 - `apps/mcp_server/` - hosted MCP tools for agent integrations.
 - `apps/core/agents/` - PydanticAI model helpers and agent code.
-- `cli/` - dependency-free Go CLI for agent and shell access to the public API.
 - `citeguild/settings.py` - environment-driven Django
   settings.
 - `citeguild/test_settings.py` - pytest-only settings
@@ -208,7 +207,6 @@ make python-quality
 make frontend-check
 make migrations-check
 make django-check
-make cli-quality
 make coverage-high-risk -- -q
 make mutation-high-risk -- 'apps.core.utils.*'
 ```
@@ -238,7 +236,6 @@ make python-quality
 make frontend-check
 make migrations-check
 make django-check
-make cli-quality
 make coverage-high-risk COVERAGE_FAIL_UNDER=0 -- -q
 ```
 

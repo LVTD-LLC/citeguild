@@ -46,7 +46,7 @@ def test_production_roles_share_one_required_immutable_image():
 
 def test_deploy_uses_one_attempt_specific_image_after_ci():
     ci = _yaml(".github/workflows/ci.yml")["jobs"]["deploy"]
-    assert set(ci["needs"]) == {"quality", "frontend", "cli", "security", "tests", "acceptance"}
+    assert set(ci["needs"]) == {"quality", "frontend", "security", "tests", "acceptance"}
     assert "refs/heads/main" in ci["if"]
     workflow = _yaml(".github/workflows/deploy.yml")
     job = workflow["jobs"]["deploy"]

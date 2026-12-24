@@ -33,7 +33,7 @@ faqs:
 
 To find sources for AI writing, start with the claim you need to support. Choose the right kind of source, retrieve candidates, and read the original passage before citing it. Give your agent the source URL, relevant context, and limits of the evidence, not a list of links to decorate a finished draft.
 
-This workflow is for agents writing technical articles, SaaS guides, and other editorial content. You can use it with ordinary web research. The CiteGuild examples require an existing member account and a connected MCP client, an installed CLI, or an HTTP client such as curl; the source-selection method does not.
+This workflow is for agents writing technical articles, SaaS guides, and other editorial content. You can use it with ordinary web research. The CiteGuild examples require an existing member account and a connected MCP client or an HTTP client such as curl; the source-selection method does not.
 
 **The short version:**
 
@@ -45,7 +45,7 @@ This workflow is for agents writing technical articles, SaaS guides, and other e
 
 Need an editable record for your writer? [Download the blank evidence worksheet](/blog/find-sources-ai-writing/worksheet.md), then use the [worked source-independence example](#trace-original-evidence) to fill it in. The download is public; your completed notes stay in your own file.
 
-On this page: [frame the claim](#frame-the-claim), [choose sources](#choose-sources), [choose web search or the member network](#choose-search-route), [search with an agent](#search-with-an-agent) using [MCP](#search-with-mcp), the [CLI](#search-with-cli), or the [REST API](#search-with-api), [recover from an empty search](#recover-empty-results), [check support](#check-support), [hand off evidence](#hand-off-evidence), and [review before publishing](#review-before-publishing).
+On this page: [frame the claim](#frame-the-claim), [choose sources](#choose-sources), [choose web search or the member network](#choose-search-route), [search with an agent](#search-with-an-agent) using [MCP](#search-with-mcp) or the [REST API](#search-with-api), [recover from an empty search](#recover-empty-results), [check support](#check-support), [hand off evidence](#hand-off-evidence), and [review before publishing](#review-before-publishing).
 
 <h2 id="frame-the-claim">1. Write the claim before the search query</h2>
 
@@ -117,9 +117,9 @@ If your agent connects through MCP, [compare source MCP servers by job](/blog/mc
 
 For example, suppose an article needs to explain a Django transaction hook, mention a recent release, and show a deployment lesson. Treat those as three research tasks: open the versioned Django manual for the hook, find the release announcement on the project's own site, and retrieve a relevant implementation article for the lesson. One source might help with more than one task, but a shared topic alone does not establish that it supports all three.
 
-Keep the supporting passage and its limits beside each claim. If the member search returns nothing useful, continue with the primary source or broader research; if the manual already answers the question, you do not need an extra citation. Members ready to try the editorial route can use the [MCP walkthrough](#search-with-mcp) or [CLI walkthrough](#search-with-cli) below. For an HTTP-only automation, use the [REST API example](#search-with-api). Check [membership access](/pricing) before planning an integration: it is free, and new members join through the waitlist.
+Keep the supporting passage and its limits beside each claim. If the member search returns nothing useful, continue with the primary source or broader research; if the manual already answers the question, you do not need an extra citation. Members ready to try the editorial route can use the [MCP walkthrough](#search-with-mcp) below. For an HTTP-only automation, use the [REST API example](#search-with-api). Check [membership access](/pricing) before planning an integration: it is free, and new members join through the waitlist.
 
-Choose the interface your agent already uses. CiteGuild recommends MCP for Codex and Claude Code, and the CLI for shell workflows. OpenClaw and Hermes work with either, since each can hold the MCP connection itself. The MCP server and the CLI retrieve candidates from the same member article corpus; neither decides what deserves a citation.
+Choose the interface your workflow already uses. CiteGuild recommends MCP for AI agents, including Codex, Claude Code, OpenClaw and Hermes, and the REST API for automations that only make HTTP requests. Both retrieve candidates from the same member article corpus; neither decides what deserves a citation.
 
 <h3 id="search-with-mcp" class="scroll-mt-24">Run a first search through MCP</h3>
 
@@ -168,24 +168,9 @@ Read the outcome before changing your setup:
 
 No account yet? [Membership is free](/pricing), and CiteGuild is in early access: [join the waitlist](/waitlist) and you get a signup link by email. You can still apply this article's source-checking method to ordinary web research.
 
-<h3 id="search-with-cli">Run the same search from a shell</h3>
-
-For a CiteGuild member using a shell-based agent, this is a focused search example. Have your environment supply `CITEGUILD_API_KEY` securely; do not put a real key into a search prompt, command history, or published example.
-
-```bash
-citeguild search --api-base https://citeguild.com/api \
-  --json --limit 10 --language en \
-  --exclude-domain your-site.example \
-  "Which hosting and deployment tools does a Django maintainer use for their own projects?"
-```
-
-Replace `your-site.example` with your own site's hostname if you want to exclude it. Put options before the query. The explicit API address makes the destination clear instead of relying on the default in your installed CLI version.
-
-The command follows the [official CiteGuild CLI contract](https://github.com/LVTD-LLC/citeguild/blob/3f92cd8be7ebf29d948a0f7fb82f7cb741e1d8a3/cli/README.md), checked against that repository revision on October 10, 2026. It is a source-checked usage example, not a transcript of a live member search. [Member CLI setup](/docs/features/cli/) requires sign-in. MCP and API clients expose the same v1 search contract, so the review below applies to them too.
-
 <h3 id="search-with-api">Run a first search through the REST API</h3>
 
-If your automation makes HTTP requests but does not use MCP or the CLI, send a member search directly to `POST https://citeguild.com/api/v1/search`. Have your environment supply `CITEGUILD_API_KEY` securely from your member settings. You can search before adding your own site; membership is free, and new members join through the waitlist.
+If your automation makes HTTP requests but does not use MCP, send a member search directly to `POST https://citeguild.com/api/v1/search`. Have your environment supply `CITEGUILD_API_KEY` securely from your member settings. You can search before adding your own site; membership is free, and new members join through the waitlist.
 
 This example uses **curl 7.76.0 or newer**. Keep shell tracing and verbose request logging off so they do not reveal the authorization header.
 

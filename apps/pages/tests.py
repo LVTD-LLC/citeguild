@@ -940,8 +940,8 @@ def test_membership_entry_reaches_public_first_search_without_an_account(client,
     assert f'id="{target.fragment}"' in guide.content.decode()
     assert "Copy prompt" in guide.content.decode()
     if route in {"landing", "pricing"}:
-        # Public entry points must not funnel shell/HTTP clients into MCP setup.
-        for interface in ("mcp", "cli", "api"):
+        # Public entry points must not funnel HTTP-only clients into MCP setup.
+        for interface in ("mcp", "api"):
             anchor = f"search-with-{interface}"
             assert f'#{anchor}"' in response.content.decode()
             assert f'id="{anchor}"' in guide.content.decode()

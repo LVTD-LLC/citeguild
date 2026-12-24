@@ -219,8 +219,8 @@ class SaasLinkBuildingView(TemplateView):
             "Membership is free. CiteGuild is in early access, so new members "
             "join through the waitlist. A member submits a public "
             "sitemap. CiteGuild indexes eligible "
-            "articles and exposes relevance-ranked retrieval through MCP, CLI, "
-            "and API.",
+            "articles and exposes relevance-ranked retrieval through MCP and "
+            "the API.",
         ),
         (
             "Can I submit llms.txt instead of a sitemap?",

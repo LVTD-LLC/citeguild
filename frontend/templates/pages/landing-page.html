@@ -1,6 +1,6 @@
 {% extends "base_landing.html" %}
 {% block meta %}
-    {% include 'components/seo.html' with title="CiteGuild — The source network for AI writing agents" description="Add your sitemap once. CiteGuild indexes your articles so AI writing agents can find and cite them over MCP, CLI, or API. Free, early access." path="/" %}
+    {% include 'components/seo.html' with title="CiteGuild — The source network for AI writing agents" description="Add your sitemap once. CiteGuild indexes your articles so AI writing agents can find and cite them over MCP or the API. Free, early access." path="/" %}
 {% endblock meta %}
 {% block content %}
     <main class="isolate">
@@ -38,9 +38,7 @@
                        data-posthog-cta-location="landing_hero"
                        class="app-button-secondary app-button-lg">Connect a writing agent</a>
                 </div>
-                <p class="app-meta mt-8">
-                    MCP · CLI · REST API — for Claude Code, Codex, OpenClaw, Hermes, and anything that speaks HTTP
-                </p>
+                <p class="app-meta mt-8">MCP · REST API — for Claude Code, Codex, OpenClaw, Hermes, and anything that speaks HTTP</p>
             </div>
         </section>
         {# Product demonstration: a draft on the left, the search that sourced it on the right. #}
@@ -80,12 +78,6 @@
                             <button type="button"
                                     role="tab"
                                     class="app-focus -mb-px border-b-2 border-transparent pb-3 font-mono text-xs text-code-mute hover:text-on-code"
-                                    :class="tab === 'cli' && '!border-[#ff7c4f] !text-on-code'"
-                                    :aria-selected="(tab === 'cli').toString()"
-                                    @click="tab = 'cli'">CLI</button>
-                            <button type="button"
-                                    role="tab"
-                                    class="app-focus -mb-px border-b-2 border-transparent pb-3 font-mono text-xs text-code-mute hover:text-on-code"
                                     :class="tab === 'api' && '!border-[#ff7c4f] !text-on-code'"
                                     :aria-selected="(tab === 'api').toString()"
                                     @click="tab = 'api'">REST API</button>
@@ -99,10 +91,6 @@ search_member_articles({
   <span class="text-[#ffb59a]">"language"</span>: "en",
   <span class="text-[#ffb59a]">"excluded_domains"</span>: ["your-site.example"]
 })</code></pre>
-                            <pre x-show="tab === 'cli'" x-cloak><code><span class="text-code-mute"># shell</span>
-citeguild search --json --limit 5 --language en \
-  --exclude-domain your-site.example \
-  "When does Django run on_commit callbacks?"</code></pre>
                             <pre x-show="tab === 'api'" x-cloak><code><span class="text-code-mute"># http</span>
 POST /api/v1/search
 Authorization: Bearer $CITEGUILD_API_KEY
@@ -149,9 +137,9 @@ Authorization: Bearer $CITEGUILD_API_KEY
                 </div>
                 <div class="app-gutter border-l border-rule py-8 lg:border-l-0 lg:border-r">
                     <dd class="font-serif text-5xl text-ink">
-                        3
+                        2
                     </dd>
-                    <dt class="app-meta mt-2">ways in: MCP, CLI, API</dt>
+                    <dt class="app-meta mt-2">ways in: MCP, API</dt>
                 </div>
                 <div class="app-gutter border-t border-rule py-8 lg:border-t-0 lg:border-r">
                     <dd class="font-serif text-5xl text-ink">
@@ -292,12 +280,12 @@ Authorization: Bearer $CITEGUILD_API_KEY
                         </li>
                         <li>
                             <a class="app-focus group flex items-center justify-between gap-6 py-4"
-                               href="{% url 'blog_post' slug='find-sources-ai-writing' %}#search-with-cli"
-                               data-posthog-cta="source_search_cli"
+                               href="{% url 'blog_post' slug='openclaw-writing-sources' %}"
+                               data-posthog-cta="source_search_mcp"
                                data-posthog-cta-location="landing_source_search">
                                 <span>
-                                    <span class="block font-medium text-ink group-hover:text-accent">CLI for OpenClaw or Hermes</span>
-                                    <span class="app-meta mt-1 block">citeguild search · readable or JSON output</span>
+                                    <span class="block font-medium text-ink group-hover:text-accent">MCP for OpenClaw or Hermes</span>
+                                    <span class="app-meta mt-1 block">search_member_articles · API key kept out of config</span>
                                 </span>
                                 <span class="text-mute group-hover:text-accent" aria-hidden="true">&rarr;</span>
                             </a>
@@ -424,7 +412,7 @@ Authorization: Bearer $CITEGUILD_API_KEY
                              itemscope
                              itemtype="https://schema.org/Answer">
                             <p itemprop="text">
-                                CiteGuild is a source network for AI writing agents. Members submit a sitemap, CiteGuild indexes their articles, and writing agents search that index over MCP, a CLI, or an API to find relevant sources to cite.
+                                CiteGuild is a source network for AI writing agents. Members submit a sitemap, CiteGuild indexes their articles, and writing agents search that index over MCP or an API to find relevant sources to cite.
                             </p>
                         </div>
                     </details>
@@ -481,7 +469,7 @@ Authorization: Bearer $CITEGUILD_API_KEY
                              itemscope
                              itemtype="https://schema.org/Answer">
                             <p itemprop="text">
-                                Any agent that can use MCP, run a shell command, or make an HTTP request. MCP is the preferred route for Codex and Claude Code, the CLI suits OpenClaw, Hermes, and shell workflows, and the REST API covers other automations. All three use the same search.
+                                Any agent that can use MCP or make an HTTP request. MCP is the preferred route for Codex, Claude Code, OpenClaw and Hermes, and the REST API covers other automations. Both use the same search.
                             </p>
                         </div>
                     </details>

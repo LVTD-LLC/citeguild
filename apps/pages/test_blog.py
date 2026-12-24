@@ -678,7 +678,7 @@ def test_citation_check_guide_meets_content_contract(settings, client):
         "FAQPage",
         "HowTo",
     }
-    # Field names must match the CLI's v1 JSON search response.
+    # Field names must match the v1 JSON search response.
     assert "jq '[.results[] | {url: .canonical_url, title, found_via: \"citeguild\"}]'" in (
         post.content
     )
@@ -1129,7 +1129,6 @@ def test_hermes_source_guide_meets_content_contract(settings, client):
         "check-the-connection",
         "source-rule",
         "scheduled-jobs",
-        "cli-alternative",
     ):
         assert f'id="{anchor_id}"' in rendered
     assert 'class="blog-table-scroll app-focus"' in rendered

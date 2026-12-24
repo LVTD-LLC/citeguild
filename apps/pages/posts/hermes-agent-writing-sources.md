@@ -23,8 +23,6 @@ faqs:
     answer: "Run hermes mcp add with a name and --url for a remote server, or add an entry under mcp_servers in ~/.hermes/config.yaml with a url and optional headers. Then run hermes mcp test with the server name, and start a new session or run /reload mcp so a running session loads it."
   - question: "How do I pass an API key to an MCP server in Hermes without putting it in config.yaml?"
     answer: "Put the key in the profile's .env file and reference it in the header as Bearer ${CITEGUILD_API_KEY}. Hermes resolves the reference when it connects. If the variable is missing, Hermes 1.0.8 refuses to connect and names the variable instead of sending the placeholder. hermes mcp add --auth header does this for you, under the name MCP_CITEGUILD_API_KEY."
-  - question: "Should Hermes use CiteGuild's MCP server or the CLI?"
-    answer: "Either works. MCP is the shorter setup: Hermes holds the connection, filters the tools, and can check the server before a scheduled job spends tokens. The citeguild CLI suits a workflow that already runs through the terminal tool. In Hermes 1.0.8, do not reference the CLI's CITEGUILD_API_KEY in an MCP header as well, because Hermes then strips that variable from terminal commands."
   - question: "Can a scheduled Hermes cron job search CiteGuild?"
     answer: "Yes, with the API-key setup. Cron jobs start detached from any project, so pass --workdir for the project whose context file holds the source rule, and make sure the job's toolsets include mcp-citeguild. If the server never connected or its key was rejected, Hermes 1.0.8 blocks a job that names it in enabled_toolsets before any model call."
   - question: "Does citing a CiteGuild result earn a backlink or require one?"
@@ -37,7 +35,7 @@ A Hermes agent that drafts articles on a schedule gets its sources from whatever
 
 This guide connects Hermes to CiteGuild's member-article search as a separate source step. You will put the API key in the profile's `.env` instead of `config.yaml`, add the server with a tool filter, test it with Hermes's own probe, and write a context-file rule so the agent treats every result as a candidate rather than a citation. The last section covers the part that trips up scheduled jobs: by default they load no project context and only the tools you gave the `cron` platform.
 
-On this page: [what this adds](#what-this-adds), [before you start](#before-you-start), [store the key](#store-the-key), [add the server](#add-the-server), [test the connection](#check-the-connection), [a source rule](#source-rule), [scheduled jobs](#scheduled-jobs), [the CLI alternative](#cli-alternative), [when to skip this step](#when-to-skip), and [questions](#questions).
+On this page: [what this adds](#what-this-adds), [before you start](#before-you-start), [store the key](#store-the-key), [add the server](#add-the-server), [test the connection](#check-the-connection), [a source rule](#source-rule), [scheduled jobs](#scheduled-jobs), [when to skip this step](#when-to-skip), and [questions](#questions).
 
 <h2 id="what-this-adds">What this adds to a Hermes writing workflow</h2>
 
@@ -95,7 +93,7 @@ You can also add the server interactively:
 hermes mcp add citeguild --url https://citeguild.com/mcp/ --auth header
 ```
 
-Hermes asks whether the server needs authentication, prompts for the token without echoing it, and stores it in `.env` as `MCP_CITEGUILD_API_KEY`, with only `Bearer ${MCP_CITEGUILD_API_KEY}` written to `config.yaml`. It then connects, lists the tools and asks whether to enable all of them. In our test this saved a working entry. Choosing "enable all" did not write an `include` list or turn off the utility tools, so add the `tools` block above afterwards. If you go this route, the variable is `MCP_CITEGUILD_API_KEY`, not `CITEGUILD_API_KEY`; that matters again in the [CLI section](#cli-alternative).
+Hermes asks whether the server needs authentication, prompts for the token without echoing it, and stores it in `.env` as `MCP_CITEGUILD_API_KEY`, with only `Bearer ${MCP_CITEGUILD_API_KEY}` written to `config.yaml`. It then connects, lists the tools and asks whether to enable all of them. In our test this saved a working entry. Choosing "enable all" did not write an `include` list or turn off the utility tools, so add the `tools` block above afterwards. If you go this route, the variable is `MCP_CITEGUILD_API_KEY`, not `CITEGUILD_API_KEY`.
 
 Keep one CiteGuild definition per profile. Two entries for the same account give you two places to update a key and two sets of tools for the agent to choose between.
 
@@ -188,25 +186,6 @@ Two more details from Hermes's MCP reference matter for unattended runs:
 
 After you rotate the key in CiteGuild, update `.env` and run `/reload mcp` or restart the gateway. The old value stops working immediately.
 
-<h2 id="cli-alternative">The CLI alternative</h2>
-
-CiteGuild also ships a `citeguild` command for agents that work through a shell, and it is a reasonable fit for Hermes's terminal tool. It uses the same v1 search contract and prints stable JSON with `citeguild search --json`. The trade-offs compared with MCP:
-
-| | MCP server | `citeguild` CLI |
-| --- | --- | --- |
-| Who holds the connection | Hermes, per profile | Each terminal command |
-| Where the key lives | The profile's `.env`, referenced in a header | The terminal's environment as `CITEGUILD_API_KEY` |
-| Install | A `config.yaml` entry | A Go 1.25+ toolchain and `go install` |
-| Checked before a cron run | Yes, when the job names `mcp-citeguild` | No |
-
-One interaction is specific to Hermes. Its terminal strips credentials from the commands the agent runs, and in 1.0.8 that includes any variable `config.yaml` references in a credential field, MCP `headers` included. We called the environment filter Hermes 1.0.8 applies to local terminal commands with three configurations:
-
-- With no CiteGuild MCP entry, `CITEGUILD_API_KEY` reached the command.
-- With the MCP entry above, which references `${CITEGUILD_API_KEY}`, it was removed, and listing it under `terminal.env_passthrough` did not bring it back.
-- With the entry `hermes mcp add` writes, which references `${MCP_CITEGUILD_API_KEY}`, `CITEGUILD_API_KEY` reached the command again.
-
-So pick one route per profile. If you want the CLI as well as MCP, keep the MCP header on `MCP_CITEGUILD_API_KEY` and remember that a key rotation then means updating two lines. If you use the CLI, also set `CITEGUILD_API_BASE=https://citeguild.com/api`: the pinned build in the [CLI instructions](https://github.com/LVTD-LLC/citeguild/blob/7ae1011af6b60a9ddc51254f280efc6695d80e30/cli/README.md) still defaults to CiteGuild's former host.
-
 <h2 id="when-to-skip">When to skip this step</h2>
 
 CiteGuild is the wrong tool for some pieces, and adding it anyway slows the agent down without improving the sources:
@@ -226,10 +205,6 @@ Run `hermes mcp add <name> --url <endpoint>` for a remote server, or add an entr
 ### How do I pass an API key to an MCP server in Hermes without putting it in config.yaml?
 
 Put the key in the profile's `.env` file and reference it in the header as `Bearer ${CITEGUILD_API_KEY}`. Hermes resolves the reference when it connects. If the variable is missing, Hermes 1.0.8 refuses to connect and names the variable instead of sending the placeholder. `hermes mcp add --auth header` does this for you, under the name `MCP_CITEGUILD_API_KEY`.
-
-### Should Hermes use CiteGuild's MCP server or the CLI?
-
-Either works. MCP is the shorter setup: Hermes holds the connection, filters the tools, and can check the server before a scheduled job spends tokens. The `citeguild` CLI suits a workflow that already runs through the terminal tool. In Hermes 1.0.8, do not reference the CLI's `CITEGUILD_API_KEY` in an MCP header as well, because Hermes then strips that variable from terminal commands.
 
 ### Can a scheduled Hermes cron job search CiteGuild?
 

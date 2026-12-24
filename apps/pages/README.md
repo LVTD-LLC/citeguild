@@ -62,7 +62,7 @@ diagnosis distinct from the checklist for updating an already-indexed article.
 
 ## Member first-search path
 
-The dashboard connection section links to protected MCP/API and CLI setup, then
+The dashboard connection section links to protected MCP/API setup, then
 to the public source guide at `/blog/find-sources-ai-writing#search-with-an-agent`.
 Active members can search without first submitting a site. Copying the setup
 prompt is not evidence of a completed connection or successful search.

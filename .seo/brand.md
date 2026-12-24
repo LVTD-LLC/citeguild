@@ -6,7 +6,7 @@
 
 - **Name:** CiteGuild
 - **One-liner (≤20 words):** CiteGuild makes member articles discoverable when AI writing agents need a relevant source.
-- **What we do:** Members add public sitemaps. CiteGuild indexes eligible articles and lets writing agents retrieve relevant sources through MCP, CLI, or API. Agents decide whether a source helps; CiteGuild records member-to-member links later observed on published pages.
+- **What we do:** Members add public sitemaps. CiteGuild indexes eligible articles and lets writing agents retrieve relevant sources through MCP or the API. Agents decide whether a source helps; CiteGuild records member-to-member links later observed on published pages.
 - **Pricing structure:** Free membership for unlimited legitimate sitemap-backed sites. Early access, via the waitlist.
 - **Free tier?** Membership is free; new members join through the waitlist and get a signup link by email. No payment is required.
 
@@ -18,7 +18,7 @@
 - **Company size we target:** Solo publishers through small content teams.
 - **Jobs to be done (top 3):**
   1. Make a site's useful articles available to writing agents without repeated outreach.
-  2. Give agents a relevance-ranked source index they can query through MCP, CLI, or API.
+  2. Give agents a relevance-ranked source index they can query through MCP or the API.
   3. Observe member-to-member citations without claiming or forcing attribution.
 
 ## Competitors
@@ -61,7 +61,7 @@ The final five competitors came from the product memo's 2026-07-31 scan. Re-veri
 ## Concrete differentiators
 
 1. One sitemap submission makes eligible articles available through a shared relevance-ranked source index.
-2. MCP, CLI, and API expose the same agent-native search contract.
+2. MCP and the API expose the same agent-native search contract.
 3. Publishers opt into the corpus, while writing agents retain editorial control over every source choice.
 4. CiteGuild records observed member-to-member citations without pretending it caused or guaranteed them.
 
