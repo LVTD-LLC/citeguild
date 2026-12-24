@@ -16,6 +16,10 @@ from apps.api.auth import api_key_auth, session_auth
 from apps.api.rate_limits import consume_v1_rate_limit
 from apps.api.schemas import (
     APIErrorOut,
+    LinkSuggestionDecisionIn,
+    LinkSuggestionListOut,
+    LinkSuggestionListParams,
+    LinkSuggestionOut,
     ProjectListOut,
     ProjectListParams,
     ProjectStatusOut,
@@ -28,6 +32,11 @@ from apps.api.schemas import (
     UserSettingsOut,
 )
 from apps.api.services import serialize_user_info
+from apps.core.link_suggestions import (
+    LinkSuggestionError,
+    LinkSuggestionService,
+    serialize_suggestion,
+)
 from apps.core.models import Project
 from apps.core.projects import ProjectHostConflict, ProjectService
 from apps.core.sitemap_submission import SitemapSubmissionError, SitemapSubmissionService
@@ -478,6 +487,97 @@ def search_v1(request: HttpRequest, payload: SearchRequest):
         "contract_version": result.contract_version,
         "results": [asdict(item) for item in result.results],
     }
+
+
+@api.get(
+    "/v1/link-suggestions",
+    response={200: LinkSuggestionListOut, 404: APIErrorOut, **V1_COMMON_RESPONSES},
+    auth=api_key_auth,
+    tags=["v1 link suggestions"],
+    summary="List link suggestions for account-owned articles",
+)
+def list_v1_link_suggestions(request: HttpRequest, params: Query[LinkSuggestionListParams]):
+    """List links the account could add to its already indexed articles."""
+    if limited := _rate_limit_response(request):
+        return limited
+    try:
+        listing = LinkSuggestionService.list_for_owner(
+            request.auth,
+            domain=params.domain or None,
+            kind=None if params.kind == "all" else params.kind,
+            status=params.status,
+            limit=params.limit,
+            offset=params.offset,
+        )
+    except LinkSuggestionError as error:
+        return Status(
+            404,
+            _error_payload(
+                request,
+                code=error.code,
+                message="The requested site was not found.",
+            ),
+        )
+    return {
+        "count": listing.count,
+        "limit": listing.limit,
+        "offset": listing.offset,
+        "results": [serialize_suggestion(item) for item in listing.results],
+    }
+
+
+@api.post(
+    "/v1/link-suggestions/{suggestion_uuid}/decision",
+    response={
+        200: LinkSuggestionOut,
+        403: APIErrorOut,
+        404: APIErrorOut,
+        409: APIErrorOut,
+        **V1_COMMON_RESPONSES,
+    },
+    auth=api_key_auth,
+    tags=["v1 link suggestions"],
+    summary="Record a decision on one link suggestion",
+)
+def decide_v1_link_suggestion(
+    request: HttpRequest,
+    suggestion_uuid: UUID,
+    payload: LinkSuggestionDecisionIn,
+):
+    """Approve, dismiss or reopen a suggestion. Nothing is published."""
+    if limited := _rate_limit_response(request):
+        return limited
+    try:
+        suggestion = LinkSuggestionService.decide(
+            request.auth,
+            suggestion_uuid,
+            payload.decision,
+            interface="api",
+        )
+    except PermissionDenied:
+        return Status(
+            403,
+            _error_payload(
+                request,
+                code="account_inactive",
+                message="An active account is required.",
+            ),
+        )
+    except LinkSuggestionError as error:
+        linked = error.code == "suggestion_already_linked"
+        return Status(
+            409 if linked else 404,
+            _error_payload(
+                request,
+                code=error.code,
+                message=(
+                    "The suggested link is already on the page."
+                    if linked
+                    else "The requested suggestion was not found."
+                ),
+            ),
+        )
+    return serialize_suggestion(suggestion)
 
 
 @api.post(

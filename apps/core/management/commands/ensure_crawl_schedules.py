@@ -8,6 +8,7 @@ from apps.core.crawl_jobs import (
     schedule_due_sitemap_reconciliations,
 )
 from apps.core.domain_ratings import DOMAIN_RATING_REFRESH_SWEEP_TASK
+from apps.core.link_suggestions import SCAN_TASK as LINK_SUGGESTION_SCAN_TASK
 from apps.core.metric_history import capture_daily_metrics
 from apps.search.cleanup import PROJECT_CLEANUP_TASK, recover_project_deletions
 
@@ -71,6 +72,15 @@ class Command(BaseCommand):
             defaults={
                 "func": "apps.core.article_retention.purge_retired_pages",
                 "schedule_type": Schedule.HOURLY,
+                "repeats": -1,
+            },
+        )
+        Schedule.objects.update_or_create(
+            name="citeguild-link-suggestion-scan",
+            defaults={
+                "func": LINK_SUGGESTION_SCAN_TASK,
+                "schedule_type": Schedule.MINUTES,
+                "minutes": 30,
                 "repeats": -1,
             },
         )

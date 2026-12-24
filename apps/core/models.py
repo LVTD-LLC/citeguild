@@ -13,6 +13,8 @@ from apps.core.choices import (
     CrawlAttemptStates,
     EmailType,
     ExtractionStates,
+    LinkSuggestionKinds,
+    LinkSuggestionStatuses,
     PageCrawlStates,
     ProfileStates,
     ProjectStates,
@@ -632,6 +634,72 @@ class DetectedNetworkLink(BaseModel):
     def detection_kind(self) -> str:
         """Prevent consumers from presenting observed links as attributed conversions."""
         return "detected"
+
+
+class LinkSuggestion(BaseModel):
+    """A link an owner could add from one of their articles; never applied by CiteGuild."""
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="link_suggestions")
+    source_article = models.ForeignKey(
+        Article,
+        on_delete=models.CASCADE,
+        related_name="link_suggestions",
+    )
+    target_article = models.ForeignKey(
+        Article,
+        on_delete=models.CASCADE,
+        related_name="link_suggestions_received",
+    )
+    kind = models.CharField(max_length=20, choices=LinkSuggestionKinds.choices)
+    status = models.CharField(
+        max_length=20,
+        choices=LinkSuggestionStatuses.choices,
+        default=LinkSuggestionStatuses.OPEN,
+    )
+    relevance = models.FloatField()
+    source_passage = models.TextField(blank=True, default="")
+    target_passage = models.TextField(blank=True, default="")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    linked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-relevance", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["uuid"], name="core_link_suggestion_uuid_unique"),
+            models.UniqueConstraint(
+                fields=["source_article", "target_article"],
+                name="core_link_suggestion_pair_unique",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(source_article=models.F("target_article")),
+                name="core_link_suggestion_not_self",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["project", "status", "kind", "-relevance"],
+                name="core_link_suggestion_inbox_idx",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Link suggestion {self.uuid}"
+
+
+class LinkSuggestionScan(models.Model):
+    """When one article was last compared with the corpus, and at which content."""
+
+    article = models.OneToOneField(
+        Article,
+        primary_key=True,
+        on_delete=models.CASCADE,
+        related_name="link_suggestion_scan",
+    )
+    content_hash = models.CharField(max_length=64)
+    scanned_at = models.DateTimeField(db_index=True)
+
+    def __str__(self):
+        return f"Link suggestion scan {self.article_id}"
 
 
 class SitemapInventory(BaseModel):

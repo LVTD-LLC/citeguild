@@ -21,7 +21,7 @@ Key facts:
 
 ## Connect an agent
 
-- MCP server: `{{ public_site_url }}/mcp/` with tools `get_user_info` and `search_member_articles` (arguments: `query`, `limit` 1 to 50, optional `language`, up to 20 `excluded_domains`).
+- MCP server: `{{ public_site_url }}/mcp/` with tools `get_user_info`, `search_member_articles` (arguments: `query`, `limit` 1 to 50, optional `language`, up to 20 `excluded_domains`), `list_link_suggestions` and `decide_link_suggestion` (links a member could add to their own published articles; nothing is published for them).
 - CLI: `citeguild search --json --limit 5 "your question"`.
 - REST API: `POST {{ public_site_url }}/api/v1/search` with `Authorization: Bearer <key>`.
 - [Claude Code]({{ public_site_url }}{% url 'blog_post' slug='claude-code-blog-sources' %}): Install the plugin and add a source step to a blog workflow.

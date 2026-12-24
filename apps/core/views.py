@@ -29,6 +29,7 @@ from apps.core.analytics import (
     has_analytics_consent,
     track_account_deleted_event,
 )
+from apps.core.choices import LinkSuggestionKinds, LinkSuggestionStatuses
 from apps.core.crawl_jobs import retry_project_sync
 from apps.core.dashboard import DashboardService
 from apps.core.forms import (
@@ -39,6 +40,7 @@ from apps.core.forms import (
     SiteRenameForm,
 )
 from apps.core.funnel_analytics import AGENT_CREDENTIAL_CREATED, track_funnel_event
+from apps.core.link_suggestions import LinkSuggestionError, LinkSuggestionService
 from apps.core.metric_history import metric_history
 from apps.core.models import Profile, Project, StripeWebhookEvent
 from apps.core.projects import ProjectHostConflict, ProjectService
@@ -347,6 +349,93 @@ def sitemap_links(request, project_uuid):
         "pages/sitemap_links.html",
         {"details": details, "project": details.project},
     )
+
+
+SUGGESTION_PAGE_SIZE = 20
+
+
+def _suggestion_filters(values) -> tuple[str, str]:
+    kind = values.get("kind", "")
+    status = values.get("status", "")
+    if kind not in LinkSuggestionKinds.values:
+        kind = LinkSuggestionKinds.INTERNAL
+    if status not in LinkSuggestionStatuses.values:
+        status = LinkSuggestionStatuses.OPEN
+    return kind, status
+
+
+@login_required
+def sitemap_suggestions(request, project_uuid):
+    profile, _created = Profile.objects.get_or_create(user=request.user)
+    try:
+        project = ProjectService.get_for_owner(profile, project_uuid)
+    except Project.DoesNotExist as error:
+        raise Http404 from error
+    kind, status = _suggestion_filters(request.GET)
+    try:
+        page_number = max(1, int(request.GET.get("page", 1)))
+    except (TypeError, ValueError):
+        page_number = 1
+    listing = LinkSuggestionService.list_for_owner(
+        profile,
+        domain=project.normalized_host,
+        kind=kind,
+        status=status,
+        limit=SUGGESTION_PAGE_SIZE,
+        offset=min((page_number - 1) * SUGGESTION_PAGE_SIZE, 10_000),
+    )
+    counts = LinkSuggestionService.counts_for_project(profile, project)
+    return render(
+        request,
+        "pages/sitemap_suggestions.html",
+        {
+            "project": project,
+            "kind": kind,
+            "status": status,
+            "suggestions": listing.results,
+            "total": listing.count,
+            "page_number": page_number,
+            "previous_page": page_number - 1,
+            "next_page": page_number + 1,
+            "has_previous": page_number > 1,
+            "has_next": listing.offset + len(listing.results) < listing.count,
+            "internal_open": counts[LinkSuggestionKinds.INTERNAL][LinkSuggestionStatuses.OPEN],
+            "network_open": counts[LinkSuggestionKinds.NETWORK][LinkSuggestionStatuses.OPEN],
+            "status_counts": [
+                (value, label, counts[kind][value])
+                for value, label in LinkSuggestionStatuses.choices
+            ],
+        },
+    )
+
+
+@login_required
+@require_POST
+def decide_link_suggestion(request, project_uuid, suggestion_uuid):
+    profile, _created = Profile.objects.get_or_create(user=request.user)
+    try:
+        project = ProjectService.get_for_owner(profile, project_uuid)
+    except Project.DoesNotExist as error:
+        raise Http404 from error
+    if not project.link_suggestions.filter(uuid=suggestion_uuid).exists():
+        raise Http404
+    try:
+        LinkSuggestionService.decide(
+            profile,
+            suggestion_uuid,
+            request.POST.get("decision", ""),
+        )
+    except PermissionDenied:
+        messages.error(request, "Your account is inactive.")
+    except LinkSuggestionError as error:
+        if error.code == "suggestion_not_found":
+            raise Http404 from error
+        if error.code == "invalid_decision":
+            return HttpResponseBadRequest("Unknown decision.")
+        messages.info(request, "This link is already on your page, so the suggestion is closed.")
+    kind, status = _suggestion_filters(request.POST)
+    url = reverse("sitemap_suggestions", kwargs={"project_uuid": project.uuid})
+    return redirect(f"{url}?kind={kind}&status={status}")
 
 
 @login_required

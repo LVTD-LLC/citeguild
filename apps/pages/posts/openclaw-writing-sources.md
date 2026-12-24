@@ -43,7 +43,7 @@ On this page: [what this adds](#what-this-adds), [before you start](#before-you-
 
 OpenClaw connects to Model Context Protocol servers from its Gateway. Server definitions live under `mcp.servers` in the config, and the tools a server exposes go through the same tool-profile and tool-policy controls as OpenClaw's built-in tools. Connecting a server does not bypass that policy.
 
-CiteGuild runs a hosted MCP server at `https://citeguild.com/mcp/` with two tools. `search_member_articles` searches whole articles that members have submitted through their XML sitemaps. `get_user_info` confirms which account the connection uses. CiteGuild is not web search: it returns candidates from its member network only, it does not decide what to cite, and an empty result means the network does not cover the claim yet. Keep your web search and fact-check steps. This adds a different kind of evidence next to them.
+CiteGuild runs a hosted MCP server at `https://citeguild.com/mcp/`. A writing agent needs two of its tools. `search_member_articles` searches whole articles that members have submitted through their XML sitemaps. `get_user_info` confirms which account the connection uses. CiteGuild is not web search: it returns candidates from its member network only, it does not decide what to cite, and an empty result means the network does not cover the claim yet. Keep your web search and fact-check steps. This adds a different kind of evidence next to them.
 
 <h2 id="before-you-start">Before you start</h2>
 
@@ -100,7 +100,7 @@ Three details matter:
 2. **`transport: "streamable-http"` is required.** OpenClaw treats a remote server without a `transport` field as legacy SSE.
 3. **`${CITEGUILD_API_KEY}` is resolved by OpenClaw**, not by a shell. OpenClaw substitutes `${VAR}` references in any config string when it loads the config. A missing or empty variable stays visibly unresolved and logs a warning, which is how a missing key shows up.
 
-The tool filter lists both of CiteGuild's current tools. Listing them explicitly means a tool CiteGuild adds later does not reach your agents until you decide to include it.
+The tool filter lists the two tools a writing agent needs. Listing them explicitly means the server's other tools, and any CiteGuild adds later, do not reach your agents until you decide to include them.
 
 You can also add the server from the Control UI under **Settings → MCP**, then use the scoped config editor on that page for the header and filter. The `openclaw mcp add` command has flags for all of this (`--url`, `--transport`, `--header`, `--include`), but it checks the server before saving. In our test on OpenClaw 2026.12.8, it sent the header without substituting `${CITEGUILD_API_KEY}`. CiteGuild rejected the check with a `401`, and the command reported that the configuration was not saved. The same definition written to the config file passed every check below. If you prefer the command, putting the literal key in `--header` would pass the check but writes the key into the config, which is the thing this setup avoids.
 

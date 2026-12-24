@@ -640,13 +640,17 @@ discovery endpoints, Dynamic Client Registration, browser authorization, token
 refresh/revocation, and ready-to-copy runtime agent instructions at
 `/AGENTS.md`.
 
-The server intentionally exposes only two tools:
+The server intentionally exposes only four tools:
 
 - `get_user_info`, backed by the same serializer as `GET /api/user`.
 - `search_member_articles`, backed by the shared versioned `SearchService` used
   by `POST /api/v1/search`. It accepts a query or draft passage, a 1–50 result
   limit, an optional language, and up to 20 exact excluded domains. Results are
   candidate sources, not endorsements or forced-link instructions.
+- `list_link_suggestions` and `decide_link_suggestion`, backed by
+  `LinkSuggestionService` used by `/api/v1/link-suggestions`. They list links
+  the account could add to its own published articles and record approve,
+  dismiss or reopen. Nothing is published for the member.
 
 MCP URLs:
 

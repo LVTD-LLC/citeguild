@@ -72,3 +72,16 @@ class CrawlAttemptStates(models.TextChoices):
 class ArticleEmbeddingStates(models.TextChoices):
     SUCCEEDED = "succeeded", "Succeeded"
     FAILED = "failed", "Failed"
+
+
+class LinkSuggestionKinds(models.TextChoices):
+    INTERNAL = "internal", "Same site"
+    NETWORK = "network", "Network"
+
+
+class LinkSuggestionStatuses(models.TextChoices):
+    OPEN = "open", "Open"
+    APPROVED = "approved", "Approved"
+    DISMISSED = "dismissed", "Dismissed"
+    # The crawler later observed the suggested link on the member's page.
+    LINKED = "linked", "Linked"

@@ -700,6 +700,9 @@ EXTRACTION_MAX_TREE_SIZE = CITEGUILD_CONFIG.extraction_max_tree_size
 RECONCILE_INTERVAL_HOURS = CITEGUILD_CONFIG.reconcile_interval_hours
 CITEGUILD_INDEXING_ENABLED = CITEGUILD_CONFIG.indexing_enabled
 CITEGUILD_BILLING_ENABLED = CITEGUILD_CONFIG.billing_enabled
+# Link suggestions reuse stored article vectors; a scan makes no provider calls.
+LINK_SUGGESTIONS_ENABLED = env.bool("CITEGUILD_LINK_SUGGESTIONS_ENABLED", default=True)
+LINK_SUGGESTION_MIN_RELEVANCE = env.float("CITEGUILD_LINK_SUGGESTION_MIN_RELEVANCE", default=0.5)
 
 # Public IndexNow ownership proof; independent of application credentials.
 INDEXNOW_KEY = "43700c8c274042872865140f10e4a89a3ceffa52d0ca07b43e38dbe2ed726995"

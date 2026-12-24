@@ -1,0 +1,160 @@
+{% extends "base_app.html" %}
+{% block title %}Link suggestions · {{ project.name }} · {{ block.super }}{% endblock title %}
+{% block content %}
+    <div class="mx-auto w-full max-w-6xl px-5 pt-6 pb-16 sm:px-8">
+        {% include "pages/partials/site_header.html" with active_tab="suggestions" %}
+        <section class="py-8" aria-labelledby="suggestions-heading">
+            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <div class="min-w-0">
+                    <h2 id="suggestions-heading" class="app-section-title">Link suggestions</h2>
+                    <p class="app-help mt-1 max-w-[72ch]">
+                        Links you could add to articles that are already published. CiteGuild compares each of your indexed articles with your other pages and with other members' articles, and skips anything you already link to. Nothing here changes your site: you decide, and you make the edit.
+                    </p>
+                </div>
+                <nav class="flex shrink-0 gap-1" aria-label="Suggestion layer">
+                    <a href="?kind=internal&amp;status={{ status }}"
+                       {% if kind == 'internal' %}aria-current="page"{% endif %}
+                       class="{% if kind == 'internal' %}app-button-secondary{% else %}app-button-ghost{% endif %}">This site <span class="app-meta tabular-nums">{{ internal_open }}</span></a>
+                    <a href="?kind=network&amp;status={{ status }}"
+                       {% if kind == 'network' %}aria-current="page"{% endif %}
+                       class="{% if kind == 'network' %}app-button-secondary{% else %}app-button-ghost{% endif %}">Network <span class="app-meta tabular-nums">{{ network_open }}</span></a>
+                </nav>
+            </div>
+            <nav class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm"
+                 aria-label="Suggestion status">
+                {% for value, label, count in status_counts %}
+                    <a href="?kind={{ kind }}&amp;status={{ value }}"
+                       {% if status == value %}aria-current="page"{% endif %}
+                       class="app-focus {% if status == value %}font-medium text-ink underline decoration-accent underline-offset-4{% else %}text-mute hover:text-ink{% endif %}">{{ label }} <span class="tabular-nums">{{ count }}</span></a>
+                {% endfor %}
+            </nav>
+        </section>
+        <section id="suggestions"
+                 aria-label="{% if kind == 'internal' %}Suggestions for links within this site{% else %}Suggestions for links to other member sites{% endif %}">
+            {% if suggestions %}
+                <ul class="divide-y divide-rule border-y border-rule" role="list">
+                    {% for suggestion in suggestions %}
+                        <li class="grid gap-x-10 gap-y-4 py-6 md:grid-cols-2">
+                            <div class="min-w-0">
+                                <p class="app-label-caps text-mute">In your article</p>
+                                <p class="mt-1 font-medium text-ink">
+                                    <a href="{{ suggestion.source_article.normalized_canonical_url }}"
+                                       class="app-focus hover:underline"
+                                       target="_blank"
+                                       rel="noopener noreferrer">{% firstof suggestion.source_article.title suggestion.source_article.normalized_canonical_url %}</a>
+                                </p>
+                                <blockquote class="mt-2 text-sm/6 text-ink-soft">
+                                    <span class="app-mark">{{ suggestion.source_passage }}</span>
+                                </blockquote>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="app-label-caps text-mute">
+                                    {% if kind == 'internal' %}
+                                        Related page on this site
+                                    {% else %}
+                                        Related article on {{ suggestion.target_article.project.normalized_host }}
+                                    {% endif %}
+                                </p>
+                                <p class="mt-1 font-medium text-ink">
+                                    <a href="{{ suggestion.target_article.normalized_canonical_url }}"
+                                       class="app-focus hover:underline"
+                                       target="_blank"
+                                       rel="noopener noreferrer">{% firstof suggestion.target_article.title suggestion.target_article.normalized_canonical_url %}</a>
+                                </p>
+                                {% if suggestion.target_passage %}
+                                    <blockquote class="mt-2 text-sm/6 text-ink-soft">
+                                        {{ suggestion.target_passage }}
+                                    </blockquote>
+                                {% endif %}
+                                <p class="app-meta mt-2 truncate"
+                                   title="{{ suggestion.target_article.normalized_canonical_url }}">
+                                    {{ suggestion.target_article.normalized_canonical_url }}
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 md:col-span-2">
+                                <p class="app-meta">
+                                    Relevance <span class="tabular-nums">{{ suggestion.relevance|floatformat:2 }}</span>
+                                    {% if suggestion.status == 'linked' %}
+                                        · link detected {{ suggestion.linked_at|date:"M j, Y" }}
+                                    {% elif suggestion.decided_at %}
+                                        · {{ suggestion.get_status_display|lower }} {{ suggestion.decided_at|date:"M j, Y" }}
+                                    {% endif %}
+                                </p>
+                                {% if suggestion.status != 'linked' %}
+                                    <form method="post"
+                                          action="{% url 'decide_link_suggestion' project.uuid suggestion.uuid %}"
+                                          class="flex gap-2">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="kind" value="{{ kind }}">
+                                        <input type="hidden" name="status" value="{{ status }}">
+                                        {% if suggestion.status == 'open' %}
+                                            <button type="submit"
+                                                    name="decision"
+                                                    value="dismiss"
+                                                    class="app-button-ghost app-button-sm">Dismiss</button>
+                                            <button type="submit"
+                                                    name="decision"
+                                                    value="approve"
+                                                    class="app-button-secondary app-button-sm">Approve</button>
+                                        {% else %}
+                                            <button type="submit"
+                                                    name="decision"
+                                                    value="reopen"
+                                                    class="app-button-ghost app-button-sm">Move back to open</button>
+                                        {% endif %}
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if has_previous or has_next %}
+                    <nav class="mt-6 flex items-center justify-between gap-3"
+                         aria-label="Suggestions pagination">
+                        {% if has_previous %}
+                            <a href="?kind={{ kind }}&amp;status={{ status }}&amp;page={{ previous_page }}#suggestions"
+                               class="app-button-secondary"
+                               rel="prev"><span aria-hidden="true">←</span> Previous</a>
+                        {% else %}
+                            <span class="app-button-secondary cursor-not-allowed opacity-55"
+                                  aria-disabled="true"><span aria-hidden="true">←</span> Previous</span>
+                        {% endif %}
+                        <p class="app-meta text-center">Page {{ page_number }} · {{ total }} total</p>
+                        {% if has_next %}
+                            <a href="?kind={{ kind }}&amp;status={{ status }}&amp;page={{ next_page }}#suggestions"
+                               class="app-button-secondary"
+                               rel="next">Next <span aria-hidden="true">→</span></a>
+                        {% else %}
+                            <span class="app-button-secondary cursor-not-allowed opacity-55"
+                                  aria-disabled="true">Next <span aria-hidden="true">→</span></span>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="border-y border-rule py-10">
+                    <h3 class="app-section-title">
+                        {% if status == 'open' %}
+                            No open suggestions
+                        {% else %}
+                            Nothing here yet
+                        {% endif %}
+                    </h3>
+                    <p class="app-help mt-1 max-w-[72ch]">
+                        {% if status == 'open' and kind == 'internal' %}
+                            CiteGuild has not found a closely related pair of pages on this site that do not already link to each other. Each indexed article is compared again about once a week and after its text changes.
+                        {% elif status == 'open' %}
+                            CiteGuild has not found another member's article that closely matches one of this site's articles. Each indexed article is compared again about once a week, so new member articles are picked up.
+                        {% elif status == 'linked' %}
+                            When a later sync finds a suggested link on your page, the suggestion moves here.
+                        {% else %}
+                            Suggestions you mark as {{ status }} are kept here and are not suggested again.
+                        {% endif %}
+                    </p>
+                </div>
+            {% endif %}
+            <p class="app-help mt-6 max-w-[72ch]">
+                Approving records your decision so you can track what you plan to add; it does not publish anything. A suggestion is a prompt to read the other page and judge it. Members never owe each other a link, and CiteGuild does not arrange, place or guarantee one.
+            </p>
+        </section>
+    </div>
+{% endblock content %}

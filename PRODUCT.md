@@ -58,7 +58,10 @@ useful sources; it does not buy, require, or guarantee a link.
 7. Approximately daily reconciliation discovers new URLs, refreshes changed or
    stale pages, and marks disappeared or confirmed unavailable pages inactive
    with a 30-day recovery window for confirmed sitemap removals.
-8. Crawling observes outbound links. Cross-site member-to-member relationships
+8. Roughly weekly, CiteGuild compares each indexed article with the owner's
+   other pages and with other members' articles, and lists link suggestions for
+   links that are not there yet (see Link Suggestions).
+9. Crawling observes outbound links. Cross-site member-to-member relationships
    are stored as detected citations with source, target, anchor, first/last
    seen, and active state. External and same-site links do not count as network
    citations.
@@ -72,7 +75,34 @@ useful sources; it does not buy, require, or guarantee a link.
 - **API:** authenticated semantic search plus account/site operations needed by
   the dashboard and other automations.
 - **Dashboard:** site CRUD, sitemap/sync state, page counts,
-  recent sync errors, Copy Prompt onboarding, and detected links given/received.
+  recent sync errors, Copy Prompt onboarding, detected links given/received,
+  and link suggestions.
+
+## Link Suggestions
+
+Search only helps while someone is writing. Link suggestions cover articles that
+are already published, in two layers shown separately:
+
+- **This site:** a related page on the same site that the article does not link
+  to.
+- **Network:** a related article on another member's site that the article does
+  not link to.
+
+Each suggestion names the owner's article, the passage in it that is about the
+other page's subject, the other page, and a passage from that page. The owner
+approves, dismisses or reopens it; a dismissed suggestion is not made again.
+Approval is a note for the owner. CiteGuild never edits, drafts into or
+publishes to a member's site, and never proposes anchor text. When a later
+crawl observes the link, the suggestion is marked linked.
+
+Suggestions are shown only to the owner of the article that would carry the
+link. The owner of the other page is not told, and nothing counts toward any
+balance between members: there is no reciprocity, credit or obligation.
+
+Matching uses the stored whole-article embeddings, so it adds no embedding or
+model cost. It does not check that the other page supports a specific claim;
+the owner or their agent reads the page and decides. The dashboard, API and MCP
+expose the same suggestions and decisions.
 
 All search surfaces should share one service-level contract. Search only active
 pages, rank primarily by vector relevance, allow own-domain exclusion, return
@@ -92,6 +122,8 @@ In scope:
 - Daily sitemap reconciliation and inactive soft deletion.
 - Outbound-link extraction and detected member-to-member citations.
 - Minimal dashboard and Copy Prompt onboarding.
+- Read-only link suggestions for already indexed articles, within a site and
+  across member sites, with owner decisions.
 - CapRover deployment of app, workers, PostgreSQL, Redis, and Qdrant.
 
 Explicitly deferred:
@@ -101,7 +133,10 @@ Explicitly deferred:
   filters.
 - Automatic customer-site editing or publishing.
 - Guaranteed placements, reciprocity, credits, exchange balancing, outreach,
-  chat, requests, negotiations, or manual editorial queues.
+  chat, requests, negotiations, or manual editorial queues. Link suggestions
+  are a private per-owner list, not a queue anyone else works or sees.
+- Claim-level verification of suggestions by a language model, suggested
+  edits, suggestion emails, and CMS or pull-request integrations.
 - Public trust profiles or a public network graph.
 - Multiple plans, trials, annual billing, per-site pricing, or agency features.
 
@@ -109,7 +144,8 @@ Explicitly deferred:
 
 Measure active accounts, sites per active account, sitemap indexing success, active
 articles, searches per connected account/agent, selected/used results when that
-signal exists, detected citations and participating sites, citation retention,
+signal exists, link suggestions approved, dismissed and later detected as
+links, detected citations and participating sites, citation retention,
 member retention, and crawl/embedding/storage cost per account and page.
 
 The decisive validation question is whether writing agents repeatedly search
