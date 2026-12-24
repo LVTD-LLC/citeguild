@@ -40,7 +40,7 @@ function entryItem({ sentence, status, markers }) {
 
   const code = document.createElement("p");
   code.className = "mt-1 font-mono text-xs/5 break-all text-mute";
-  const details = markers.map(({ detail, raw }) => detail || raw.replace(/[\uE000-\uF8FF]/g, ""));
+  const details = markers.map(({ detail, shown, raw }) => detail || (shown || raw).replace(/[\uE000-\uF8FF]/g, ""));
   code.textContent = [...new Set(details)].join("  ");
 
   item.append(label, claim, code);

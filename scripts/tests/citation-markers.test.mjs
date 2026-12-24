@@ -5,7 +5,10 @@ import test from "node:test";
 const moduleUrl = new URL("../../frontend/src/js/modules/citation-markers.js", import.meta.url);
 const { findCitationMarkers, repairDraft, reviewDraft } = await import(moduleUrl);
 
-const statuses = (text) => findCitationMarkers(text).map(({ status }) => status);
+const statuses = (text) =>
+  findCitationMarkers(text)
+    .map(({ status }) => status)
+    .filter((status) => status !== "format");
 
 // Shapes quoted on Wikipedia's AI markup page, in OpenAI's and Codex's own sources,
 // and in public bug reports. Wording is ours.
@@ -170,6 +173,11 @@ test("tracking goes when punctuation follows the link, and the rest of the addre
     ["**https://e.org/x?utm_source=chatgpt.com**", "**https://e.org/x**"],
     ["https://e.org/x?a=b,c&k&utm_source=openai&z=a%20b.", "https://e.org/x?a=b,c&k&z=a%20b."],
     ["https://e.org/x?utm_source=chatgpt.com&q=1", "https://e.org/x?q=1"],
+    ["[M](https://e.org/Moore's_law?utm_source=chatgpt.com)", "[M](https://e.org/Moore's_law)"],
+    ["[p](https://e.org/x?f[0]=t&utm_source=openai)", "[p](https://e.org/x?f[0]=t)"],
+    ['<a href="https://e.org/p?x=1&amp;utm_source=chatgpt.com">a</a>', '<a href="https://e.org/p?x=1">a</a>'],
+    ["[oai_citation:0‡W](<https://e.org/p>) x", "[W](https://e.org/p) x"],
+    ['[oai_citation:0‡W](https://e.org/p "T") x', "[W](https://e.org/p) x"],
     ["[x](https://e.org/Foo_(bar)?utm_source=chatgpt.com)", "[x](https://e.org/Foo_(bar))"],
     ["[oai_citation:0‡W](https://e.org/Foo_(bar)?utm_source=chatgpt.com)", "[W](https://e.org/Foo_(bar))"],
   ]) {
@@ -190,6 +198,9 @@ test("code samples and addresses are reported but never edited", () => {
     "[link](https://e.org/turn0search0)",
     "`turn0search0` is an ID",
     "```\n  x = 'citeturn0search0'\n```",
+    "1. Install it:\n   ```bash\n   echo '[web:1]'\n   ```\n",
+    "> ```\n> echo '[web:1]'\n> ```\n",
+    "Use ``a ` turn0search0`` here.",
   ]) {
     assert.deepEqual(statuses(text), ["check"], text);
     assert.equal(repairDraft(text), text);
@@ -229,4 +240,35 @@ test("shows the whole sentence a code belongs to", () => {
   assert.deepEqual(first("Sales rose.\n\nciteturn0search0"), ["Sales rose."]);
   assert.deepEqual(first("- One[cite: 1]\n- Two[cite: 2]"), ["One", "Two"]);
   assert.deepEqual(first("| A | Rose[cite: 1] |\r\n| B | Fell[cite: 2] |"), ["A | Rose |", "B | Fell |"]);
+});
+
+test("codes inside a cited passage are repaired too", () => {
+  assert.equal(
+    repairDraft('<cite index="1-1">Rose[cite: 2], see https://e.org/x?utm_source=openai now.</cite> End.'),
+    "Rose [NEEDS SOURCE], see https://e.org/x now. [NEEDS SOURCE] End.",
+  );
+});
+
+test("a heading or a bold line start does not change the sentence", () => {
+  const first = (text) => reviewDraft(text)[0].sentence;
+  assert.equal(first("## Sales in 2025\nSales rose 4%[cite: 1]."), "Sales rose 4%.");
+  assert.match(first("Sales in the\n**north** rose[cite: 1]."), /^Sales in the .*north.* rose\.$/);
+});
+
+test("review time stays short on awkward input", () => {
+  for (const [name, text] of Object.entries({
+    rows: "Acme Ltd, 42 units[cite: 1]\n".repeat(7000),
+    "codes in a list": "- [web:1]\n".repeat(20000),
+    "codes alone": "citeturn0search0\n\n".repeat(10000),
+    addresses: "https://example.com/page,".repeat(8000),
+    "open tags": "<grok-card ".repeat(18000),
+    spaces: `${" ".repeat(200000)}citeturn0search0`,
+    brackets: "[".repeat(200000),
+    backticks: "` `` ".repeat(40000),
+  })) {
+    const started = performance.now();
+    reviewDraft(text);
+    repairDraft(text);
+    assert.ok(performance.now() - started < 3000, `${name}: ${performance.now() - started} ms`);
+  }
 });
