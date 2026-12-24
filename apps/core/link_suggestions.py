@@ -117,11 +117,13 @@ class _Passages:
     rarity: dict[str, float]
 
     @classmethod
-    def from_text(cls, text: str) -> _Passages:
+    def from_text(cls, text: str, *, title: str = "") -> _Passages:
+        # Extracted text often starts with the headline; a link does not go there.
+        headline = " ".join(title.split()).casefold()
         sentences = []
         for line in text.splitlines():
             for sentence in _SENTENCE_RE.split(" ".join(line.split())):
-                if len(sentence) >= MIN_PASSAGE_CHARS:
+                if len(sentence) >= MIN_PASSAGE_CHARS and sentence.casefold() != headline:
                     sentences.append(sentence)
                 if len(sentences) >= MAX_PASSAGES_PER_ARTICLE:
                     break
@@ -243,7 +245,7 @@ def _layer_candidates(source, source_passages, hits, *, kind, target_ids, linked
             continue
         weights = dict.fromkeys(_terms(source.title), 1.0)
         weights.update(dict.fromkeys(passage_terms, 2.0))
-        target_passage, _terms_used = _Passages.from_text(hit.content).best(
+        target_passage, _terms_used = _Passages.from_text(hit.content, title=hit.title).best(
             weights,
             minimum_matches=1,
         )
@@ -318,7 +320,7 @@ def scan_article(
                 suggestion.linked_at = now
                 suggestion.save(update_fields=["status", "linked_at", "updated_at"])
 
-        source_passages = _Passages.from_text(article.content)
+        source_passages = _Passages.from_text(article.content, title=article.title)
         candidates = [
             *_layer_candidates(
                 article,
