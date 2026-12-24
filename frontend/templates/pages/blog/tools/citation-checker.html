@@ -1,0 +1,47 @@
+{% load static %}
+{# Hidden until the script runs: the guide below covers the same fixes by hand. #}
+<section class="mb-14 max-w-[70ch]"
+         data-citation-checker
+         aria-labelledby="checker-heading"
+         hidden>
+    <h2 id="checker-heading" class="app-h3">Check a draft for citation codes</h2>
+    <p class="mt-3 text-base/7 text-ink-soft">
+        Paste your text. The checker lists each sentence that lost its source and keeps any link that survived. It runs in your browser, and your text is not sent or saved.
+    </p>
+    <label for="checker-input" class="app-label mt-6">Your draft</label>
+    <textarea id="checker-input"
+              class="app-input mt-2 block w-full"
+              rows="7"
+              spellcheck="false"
+              data-checker-input></textarea>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button type="button" class="app-button-primary" data-checker-run>Check draft</button>
+        <button type="button" class="app-button-secondary" data-checker-example>Try an example</button>
+    </div>
+    <template data-checker-sample>The museum reopened its east wing in spring :contentReference[oaicite:0]{index=0}. Visits rose in the first month. citeturn0search3
+    [cite_start]The new hall holds about 200 people[cite: 4]. The floor plan is public [oai_citation:1‡example.org](https://example.org/plan?utm_source=chatgpt.com).</template>
+    <div class="mt-8" data-checker-result hidden>
+        <p class="font-medium text-ink" role="status" data-checker-summary></p>
+        <ol class="mt-4 divide-y divide-rule border-y border-rule empty:hidden"
+            role="list"
+            data-checker-list>
+        </ol>
+        <div class="mt-8" data-checker-output-group>
+            <label for="checker-output" class="app-label">Repaired draft</label>
+            <textarea id="checker-output"
+                      class="app-input mt-2 block w-full"
+                      rows="7"
+                      readonly
+                      data-checker-output></textarea>
+            <label class="mt-4 flex items-start gap-3 text-sm/6 text-ink-soft">
+                <input type="checkbox"
+                       class="mt-1 size-4 rounded-sm border-rule-strong bg-raised text-accent checked:border-accent checked:bg-accent focus:ring-0 focus:ring-offset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                       checked
+                       data-checker-flag />
+                <span>Mark each missing source with [NEEDS SOURCE]. Turn this off to delete the codes without a mark.</span>
+            </label>
+            <button type="button" class="app-button-secondary mt-4" data-checker-copy>Copy repaired draft</button>
+        </div>
+    </div>
+</section>
+<script type="module" src="{% static 'js/citation-checker.js' %}"></script>

@@ -9,7 +9,8 @@
     "build:vendor": "node scripts/copy-vendor-assets.mjs",
     "watch": "npm run build:vendor && node scripts/watch-assets.mjs",
     "lint": "eslint \"frontend/src/js/**/*.js\" \"scripts/**/*.mjs\"",
-    "test:analytics": "node --test scripts/tests/posthog-pageviews.test.mjs"
+    "test:analytics": "node --test scripts/tests/posthog-pageviews.test.mjs",
+    "test:citation-markers": "node --test scripts/tests/citation-markers.test.mjs"
   },
   "repository": {
     "type": "git",

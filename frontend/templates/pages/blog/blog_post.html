@@ -87,6 +87,9 @@
                                 </template>
                             </ol>
                         </details>
+                        {% if blog_post.tool_template %}
+                            {% include blog_post.tool_template %}
+                        {% endif %}
                         <div class="app-prose max-w-[70ch]" x-ref="body">{{ blog_post.html|safe }}</div>
                     </div>
                     <aside class="app-gutter border-t border-rule py-10 lg:border-t-0 lg:px-8 lg:py-14"
