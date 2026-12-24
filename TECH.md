@@ -142,12 +142,20 @@ readiness; it does not promise a zero-downtime rollout or strict FIFO queuing.
 
 The production worker uses `manage.py run_worker`, a thin wrapper around the
 default Django Q2 cluster. Before starting the cluster, the entrypoint ensures
-the five existing schedules with `ensure_crawl_schedules --schedules-only`.
+the worker schedules with `ensure_crawl_schedules --schedules-only`.
 Cleanup, metric capture, crawl recovery and reconciliation run on their existing
 cadences, not inline on the readiness path: recovery can finalize large sitemap
 inventories and must not prevent the queue from starting. Running the command
-without that flag retains its explicit one-off sweep behavior. No new schedules
-or probe tasks are introduced.
+without that flag retains its explicit one-off sweep behavior. No probe tasks
+are introduced.
+
+Link suggestions run as `citeguild-link-suggestion-scan` every 30 minutes
+([ADR 0013](docs/architecture/0013-link-suggestions.md)). Each run compares at
+most 200 due articles with the corpus using vectors already stored in
+PostgreSQL and Qdrant; it makes no embedding or model calls. Set
+`CITEGUILD_LINK_SUGGESTIONS_ENABLED=False` to stop scanning and
+`CITEGUILD_LINK_SUGGESTION_MIN_RELEVANCE` (default `0.5`) to tune the match
+threshold.
 
 After startup the cluster registers its release, deployment
 ID, configuration fingerprint, and cluster locator in the existing shared cache.

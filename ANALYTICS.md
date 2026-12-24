@@ -88,6 +88,12 @@ Canonical events to add with their corresponding MVP features:
 - `citeguild_citation_detected`: `source_site_id`, `target_site_id`, bounded
   cross-account flag, and whether this is first observed/reactivated.
 - `citeguild_subscription_ended`: bounded `reason` and prior tenure bucket.
+- `citeguild_link_suggestion_decided`: `site_id`, `kind` (`internal`,
+  `network`), `decision` (`approve`, `dismiss`, `reopen`), `interface`
+  (`dashboard`, `api`, `mcp`). Emitted when an owner changes a suggestion's
+  status. Carries no URLs, titles or passages. Acceptance rate is approvals over
+  approvals plus dismissals; a suggestion later found on the page is a
+  `linked` row in the database, not an event.
 
 Use `track_event()` only after the action succeeds or a durable transition is
 committed. For events with an `outcome`, allow only `success` or `failure` and a

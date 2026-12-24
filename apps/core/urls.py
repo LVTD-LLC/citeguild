@@ -19,6 +19,16 @@ urlpatterns = [
         name="sitemap_links",
     ),
     path(
+        "sites/<uuid:project_uuid>/suggestions/",
+        views.sitemap_suggestions,
+        name="sitemap_suggestions",
+    ),
+    path(
+        "sites/<uuid:project_uuid>/suggestions/<uuid:suggestion_uuid>/decision/",
+        views.decide_link_suggestion,
+        name="decide_link_suggestion",
+    ),
+    path(
         "sites/<uuid:project_uuid>/update/",
         views.update_sitemap,
         name="update_sitemap",

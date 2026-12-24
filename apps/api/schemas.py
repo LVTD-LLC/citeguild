@@ -136,3 +136,50 @@ class SearchResultOut(Schema):
 class SearchResponseOut(Schema):
     contract_version: Literal["v1"]
     results: list[SearchResultOut]
+
+
+class LinkSuggestionListParams(Schema):
+    # Query strings cannot carry null, so "every site" and "both layers" are spelled out.
+    domain: str = Field(
+        default="",
+        max_length=253,
+        pattern=(
+            r"^$|^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+            r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.?$"
+        ),
+    )
+    kind: Literal["all", "internal", "network"] = "all"
+    status: Literal["open", "approved", "dismissed", "linked"] = "open"
+    limit: int = Field(default=20, ge=1, le=100)
+    offset: int = Field(default=0, ge=0, le=10_000)
+
+
+class LinkSuggestionOut(Schema):
+    id: UUID
+    kind: Literal["internal", "network"]
+    status: Literal["open", "approved", "dismissed", "linked"]
+    relevance: float = Field(ge=0, le=1)
+    site: str = Field(max_length=253)
+    source_title: str = Field(max_length=300)
+    source_url: str = Field(max_length=2_048)
+    source_passage: str = Field(max_length=400)
+    target_title: str = Field(max_length=300)
+    target_url: str = Field(max_length=2_048)
+    target_domain: str = Field(max_length=253)
+    target_passage: str = Field(max_length=400)
+    created_at: datetime
+    decided_at: datetime | None
+    linked_at: datetime | None
+
+
+class LinkSuggestionListOut(Schema):
+    count: int
+    limit: int
+    offset: int
+    results: list[LinkSuggestionOut]
+
+
+class LinkSuggestionDecisionIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    decision: Literal["approve", "dismiss", "reopen"]

@@ -38,6 +38,9 @@ tested, and aligned with the MVP contract below.
 - Reconcile active sitemaps approximately daily. Mark removed or confirmed
   unavailable articles inactive; purge confirmed sitemap removals and related
   links after the 30-day recovery period described in PRODUCT.md.
+- Suggest links for already indexed articles in two layers (same site, other
+  member sites) from stored article vectors. Suggestions are read-only: the
+  owner decides and edits their own site. No anchor text, no reciprocity.
 - Record observed member-to-member links as detected citations. Do not claim
   that CiteGuild caused or guaranteed them.
 - MCP is the preferred Codex/Claude Code surface, CLI is preferred for

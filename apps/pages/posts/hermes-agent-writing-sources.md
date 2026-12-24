@@ -43,7 +43,7 @@ On this page: [what this adds](#what-this-adds), [before you start](#before-you-
 
 Hermes Agent connects to Model Context Protocol servers listed under `mcp_servers` in `~/.hermes/config.yaml`. Each server's tools are registered with an `mcp__<server>__` prefix, and each server also becomes a toolset named `mcp-<server>`, which is how you give its tools to one platform or one cron job and not another.
 
-CiteGuild runs a hosted MCP server at `https://citeguild.com/mcp/` with two tools. `search_member_articles` searches whole articles that members have submitted through their XML sitemaps. `get_user_info` confirms which account the connection uses. Both are marked read-only. CiteGuild is not web search: it returns candidates from its member network only, it does not decide what to cite, and an empty result means the network does not cover the claim yet. Keep your web search and fact-check steps. This adds a different kind of evidence next to them.
+CiteGuild runs a hosted MCP server at `https://citeguild.com/mcp/`. A writing agent needs two of its tools. `search_member_articles` searches whole articles that members have submitted through their XML sitemaps. `get_user_info` confirms which account the connection uses. Both are marked read-only. CiteGuild is not web search: it returns candidates from its member network only, it does not decide what to cite, and an empty result means the network does not cover the claim yet. Keep your web search and fact-check steps. This adds a different kind of evidence next to them.
 
 <h2 id="before-you-start">Before you start</h2>
 
@@ -86,7 +86,7 @@ mcp_servers:
 This is the exact definition we tested. Three details matter:
 
 1. **Keep the trailing slash** in `https://citeguild.com/mcp/`. It is the complete server address. A `url` entry uses Streamable HTTP unless you set `transport: sse`, so no transport field is needed.
-2. **`tools.include` lists both of CiteGuild's current tools.** Listing them explicitly means a tool CiteGuild adds later does not reach your agent until you decide to include it.
+2. **`tools.include` lists the two tools a writing agent needs.** Listing them explicitly means the server's other tools, and any CiteGuild adds later, do not reach your agent until you decide to include them.
 3. **`resources: false` and `prompts: false` keep it to two tools.** CiteGuild's server also advertises MCP prompts and resources. Hermes registers four extra utility tools (`list_resources`, `read_resource`, `list_prompts`, `get_prompt`) for any server that does, unless you turn them off. A writing agent only needs the search.
 
 You can also add the server interactively:
@@ -183,7 +183,7 @@ Use the API-key setup for cron. Hermes also supports OAuth for MCP servers, incl
 
 Two more details from Hermes's MCP reference matter for unattended runs:
 
-- **Read-only tools are retried after a dropped session.** If a remote server's transport session expires mid-call, Hermes transparently replays the call only for tools annotated `readOnlyHint: true`. Both CiteGuild tools carry that annotation, so leave the server's `trust` at its default.
+- **Read-only tools are retried after a dropped session.** If a remote server's transport session expires mid-call, Hermes transparently replays the call only for tools annotated `readOnlyHint: true`. Both of these tools carry that annotation, so leave the server's `trust` at its default.
 - **Run the prompt once by hand first,** with the same profile and toolsets the job will use. The source rule tells the agent to report a failed search and continue without the source. A job that silently drops the step and keeps the claim is how invented citations reach a published post.
 
 After you rotate the key in CiteGuild, update `.env` and run `/reload mcp` or restart the gateway. The old value stops working immediately.

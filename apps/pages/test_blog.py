@@ -1041,12 +1041,13 @@ def test_openclaw_source_guide_meets_content_contract(settings, client):
     assert server["headers"] == {"Authorization": "Bearer ${CITEGUILD_API_KEY}"}
     assert "~/.openclaw/.env" in post.content
     assert "does not accept keys in query strings" in post.content
-    # The tool filter and probe output must name every tool the MCP server registers.
+    # The tool filter and probe output must name the writing tools the MCP server registers.
     server_source = (Path(__file__).parents[1] / "mcp_server" / "server.py").read_text()
     registered = set(re.findall(r'@mcp\.tool\(\s*name="([a-z_]+)"', server_source))
-    assert registered == {"get_user_info", "search_member_articles"}
-    assert set(server["toolFilter"]["include"]) == registered
-    for tool in registered:
+    writing_tools = {"get_user_info", "search_member_articles"}
+    assert writing_tools <= registered
+    assert set(server["toolFilter"]["include"]) == writing_tools
+    for tool in writing_tools:
         assert f'"citeguild__{tool}"' in post.content
     # Untested routes stay labeled as untested.
     assert "we tested the API-key route on OpenClaw, not OAuth" in post.content
@@ -1105,12 +1106,13 @@ def test_hermes_source_guide_meets_content_contract(settings, client):
     assert server["tools"]["prompts"] is False
     assert "~/.hermes/.env" in post.content
     assert "does not accept keys in query strings" in post.content
-    # The tool filter and session tool names must cover every tool the MCP server registers.
+    # The tool filter and session tool names must cover the writing tools the server registers.
     server_source = (Path(__file__).parents[1] / "mcp_server" / "server.py").read_text()
     registered = set(re.findall(r'@mcp\.tool\(\s*name="([a-z_]+)"', server_source))
-    assert registered == {"get_user_info", "search_member_articles"}
-    assert set(server["tools"]["include"]) == registered
-    for tool in registered:
+    writing_tools = {"get_user_info", "search_member_articles"}
+    assert writing_tools <= registered
+    assert set(server["tools"]["include"]) == writing_tools
+    for tool in writing_tools:
         assert f"mcp__citeguild__{tool}" in post.content
     # Untested routes stay labeled as untested.
     assert "We tested the API-key route on Hermes, not OAuth" in post.content

@@ -1,6 +1,6 @@
 {% comment %}
-Shared header for the three site pages. Expects `project` and `active_tab`
-("overview", "articles", or "links").
+Shared header for the four site pages. Expects `project` and `active_tab`
+("overview", "articles", "links", or "suggestions").
 {% endcomment %}
 <nav aria-label="Breadcrumb" class="text-sm">
     <a href="{% url 'home' %}"
@@ -32,5 +32,8 @@ Shared header for the three site pages. Expects `project` and `active_tab`
         <a href="{% url 'sitemap_links' project.uuid %}"
            class="app-tab mb-0 pt-3"
            {% if active_tab == 'links' %}aria-current="page"{% endif %}>Links</a>
+        <a href="{% url 'sitemap_suggestions' project.uuid %}"
+           class="app-tab mb-0 pt-3"
+           {% if active_tab == 'suggestions' %}aria-current="page"{% endif %}>Suggestions</a>
     </nav>
 </div>

@@ -6,12 +6,15 @@ title: MCP access
 
 This project includes a hosted MCP server at `/mcp/`, OAuth discovery endpoints, Dynamic Client Registration, ready-to-copy agent instructions at `/AGENTS.md`, and a dashboard prompt that includes the exact URLs an agent needs.
 
-The server exposes two focused tools:
+The server exposes four focused tools:
 
 - `get_user_info` returns safe account/profile details for the authenticated user.
 - `search_member_articles` finds relevant active member articles for a query or draft passage. It accepts `query`, `limit` (1–50), optional `language`, and up to 20 exact `excluded_domains`. Results match the versioned REST search contract and contain public citation fields only.
 
-Both tools declare MCP read-only annotations (`readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`). Clients that honor them, such as Codex in its default `auto` approval mode, can call the tools without a write-approval prompt and run several searches in parallel.
+- `list_link_suggestions` lists links you could add to your own published articles. It accepts an optional `domain` (one of your sites), `kind` (`internal` or `network`), `status` (`open` by default), `limit` (1–100) and `offset`. See [Link suggestions](/docs/features/link-suggestions/).
+- `decide_link_suggestion` records `approve`, `dismiss` or `reopen` for one suggestion by `suggestion_id`. It changes the suggestion's status in CiteGuild and nothing else.
+
+The first three tools declare MCP read-only annotations (`readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`). Clients that honor them, such as Codex in its default `auto` approval mode, can call the tools without a write-approval prompt and run several searches in parallel. `decide_link_suggestion` is marked as a non-destructive write, so a client may ask before calling it.
 
 Search relevance identifies candidate sources; it is not an endorsement or a requirement to link. Read and verify a result before citing it.
 

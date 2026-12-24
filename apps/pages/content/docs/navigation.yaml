@@ -19,6 +19,7 @@ navigation:
     - example-feature
     - cli
     - mcp
+    - link-suggestions
 
   deployment:
     - render-deployment

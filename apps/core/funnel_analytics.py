@@ -21,6 +21,7 @@ SEARCH_COMPLETED = f"{EVENT_PREFIX}_search_completed"
 CITATION_DETECTED = f"{EVENT_PREFIX}_citation_detected"
 CITATION_REMOVED = f"{EVENT_PREFIX}_citation_removed"
 EMBEDDING_COMPLETED = f"{EVENT_PREFIX}_embedding_completed"
+LINK_SUGGESTION_DECIDED = f"{EVENT_PREFIX}_link_suggestion_decided"
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,6 +98,9 @@ EVENT_SPECS = {
             }
         ),
         frozenset({"error_code", "retryable"}),
+    ),
+    LINK_SUGGESTION_DECIDED: EventSpec(
+        frozenset({"site_id", "kind", "decision", "interface"}),
     ),
 }
 DURABLE_FUNNEL_EVENTS = frozenset(
