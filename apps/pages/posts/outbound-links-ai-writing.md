@@ -2,11 +2,11 @@
 title: "Outbound Links in AI-Written Posts: A Link Policy for Writing Agents"
 description: "A link policy for AI writing agents: link the page behind each claim, write descriptive anchors, pick rel values by relationship and lint the draft."
 published_at: "2026-12-15"
-updated_at: "2026-12-24"
+updated_at: "2026-12-25"
 author: "CiteGuild"
 keywords: ["outbound links in blog posts", "external links best practices", "how many external links per blog post", "AI writing agent link policy", "nofollow vs sponsored"]
 topics: ["AI writing agents", "outbound links", "editorial workflows"]
-related: [stop-ai-inventing-citations, ai-citation-markers, restrict-ai-agent-web-search-domains]
+related: [stop-ai-inventing-citations, ai-citation-markers, internal-linking-opportunities]
 howto_steps:
   - name: "Link only where a sentence needs support"
     text: "Give the agent one reason to add an external link: the sentence states a fact, figure or quote a reader may want to check, or names a tool the reader will need. Do not add links to reach a count."
@@ -50,6 +50,8 @@ An external link earns its place in one of three ways:
 Everything else is decoration. "As many experts agree" with a link to a general article on the topic adds a link without adding support. Agents produce this pattern because they are asked to cite sources and the cheapest way to comply is to attach a related page. The [guide to stopping invented citations](/blog/stop-ai-inventing-citations) covers the stronger rule: every citation needs a recorded passage from a page the agent actually retrieved.
 
 The practical consequence for the count: a short opinion piece may need one external link, and a technical comparison may need twenty. Both are fine if each link does one of the three jobs above.
+
+This policy covers links to other sites. Links between your own pages have a different job, and our guide to [finding internal linking opportunities](/blog/internal-linking-opportunities) has a separate rule for them.
 
 <h2 id="which-page">2. Link the page that supports the sentence</h2>
 

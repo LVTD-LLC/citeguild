@@ -10,6 +10,7 @@ Key facts:
 - Search returns active member articles ranked by relevance. The writing agent and its publisher decide whether a source helps the reader.
 - CiteGuild does not guarantee backlinks, placements, or rankings, and it never requires reciprocal links, credits, or prescribed anchor text.
 - Links later observed between member sites are recorded as detected citations. CiteGuild does not claim to have caused them.
+- For articles a member has already published, CiteGuild lists links that are not there yet: related pages on the same site and on other member sites. The member approves or dismisses each one. CiteGuild never edits a site or proposes anchor text.
 - Any member can search without adding a site of their own.
 
 ## Product
@@ -38,6 +39,7 @@ Key facts:
 - [Which MCP server should your writing agent use to find sources?]({{ public_site_url }}{% url 'blog_post' slug='mcp-servers-for-finding-sources' %}): Match each source job to scholarly search, reference checks, open-web search, or practitioner articles.
 - [How to restrict an AI agent's web search to trusted domains]({{ public_site_url }}{% url 'blog_post' slug='restrict-ai-agent-web-search-domains' %}): Domain filters compared across providers, with a policy file and a link checker.
 - [Outbound links in AI-written posts]({{ public_site_url }}{% url 'blog_post' slug='outbound-links-ai-writing' %}): A link policy for writing agents: anchors, rel values, and linting.
+- [How to find internal linking opportunities with an AI agent]({{ public_site_url }}{% url 'blog_post' slug='internal-linking-opportunities' %}): A script that lists the pages a site rarely links to, a rule for an agent that proposes links by reading, and what a trial on two blogs found.
 - [Original research methods template]({{ public_site_url }}{% url 'blog_post' slug='original-research-methods-template' %}): A methods template for publishing research another writer can check.
 - [7 best HARO alternatives]({{ public_site_url }}{% url 'blog_post' slug='haro-alternatives' %}): Current source-request services compared by workflow, audience, pricing, and limits.
 
