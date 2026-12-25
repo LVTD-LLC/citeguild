@@ -2,6 +2,7 @@ import json
 import re
 import subprocess
 import xml.etree.ElementTree as ET
+from email.message import Message as HTTPMessage
 from pathlib import Path
 
 import pytest
@@ -1457,7 +1458,7 @@ def test_publisher_methods_worksheet_is_rendered_and_discoverable(settings, clie
     article = next(item for item in schema["@graph"] if item["@type"] == "BlogPosting")
     assert article["url"] == f"https://citeguild.com{path}"
     assert article["datePublished"].startswith("2026-10-21")
-    assert article["dateModified"].startswith("2026-11-20")
+    assert article["dateModified"].startswith("2026-12-25")
     faq = next(item for item in schema["@graph"] if item["@type"] == "FAQPage")
     assert all(question["name"] in rendered for question in faq["mainEntity"])
     for route in ("landing", "blog_posts"):
@@ -1800,6 +1801,179 @@ def test_published_citation_code_search(tmp_path, line, found):
 def test_citation_codes_guide_is_linked_from_related_guides(settings, slug):
     settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
     assert "(/blog/ai-citation-markers" in get_blog_post(slug).content
+
+
+def test_internal_linking_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    post = get_blog_post("internal-linking-opportunities")
+
+    assert len(post.description) <= 155
+    assert {item["@type"] for item in blog_post_schema(post)["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    for question, answer in post.faqs:
+        assert f"### {question}\n\n{answer}" in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    rendered = client.get(post_path).content.decode()
+    for anchor in re.findall(r"\]\(#([a-z-]+)\)", post.content):
+        assert f'id="{anchor}"' in rendered
+
+    # The guide practices what it asks for: other pages link to it in their text.
+    for slug in ("outbound-links-ai-writing", "original-research-methods-template"):
+        assert f"]({post_path})" in get_blog_post(slug).content
+    for name in ("landing", "saas_link_building"):
+        page = client.get(reverse(name)).content.decode()
+        assert f'href="{post_path}"' in page[: page.index("<footer")]
+    assert post_path in client.get("/llms.txt").content.decode()
+    assert "Link suggestions" in client.get(reverse("pricing")).content.decode()
+
+
+def _link_worklist_module():
+    """Load the exact script printed in the guide."""
+    import types
+
+    post = (Path(__file__).parent / "posts" / "internal-linking-opportunities.md").read_text()
+    script = re.search(r"```python\n(.*?)```", post, re.S).group(1)
+    module = types.ModuleType("link_worklist")
+    exec(compile(script, "link_worklist.py", "exec"), module.__dict__)  # noqa: S102
+    return module
+
+
+FILLER = "<p>" + "Plain words so the page counts as read. " * 6 + "</p>"
+LINK = '<a href="/blog/target">our guide</a>'
+
+
+def _run_link_worklist(monkeypatch, pages, *args):
+    """Run the published script on a small site held in memory."""
+    module = _link_worklist_module()
+    base = "https://site.example"
+    locations = "".join(f"<url><loc>{base}{path}</loc></url>" for path in pages)
+    site = {
+        "/sitemap.xml": f"<sitemapindex><sitemap><loc>{base}/posts.xml</loc></sitemap>"
+        f"<sitemap><loc>{base}/sitemap.xml</loc></sitemap></sitemapindex>",
+        "/posts.xml": f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{locations}'
+        f"<url><loc>{base}/about</loc></url></urlset>",
+        **pages,
+    }
+
+    def fetch(url):
+        headers = HTTPMessage()
+        path = url.removeprefix(base)
+        headers["Content-Type"] = "text/xml" if path.endswith(".xml") else "text/html"
+        body = site[path]
+        if isinstance(body, tuple):
+            body, headers["X-Robots-Tag"] = body
+        return body.encode(), headers, url
+
+    monkeypatch.setattr(module, "fetch", fetch)
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+    return module.main([f"{base}/sitemap.xml", "--only", "/blog/", *args])
+
+
+@pytest.mark.parametrize(
+    ("html", "in_text", "elsewhere"),
+    [
+        (f"<p>A sentence that is long enough and links to {LINK}.</p>", 1, 0),
+        # An icon or button inside a paragraph does not hide the links after it.
+        (f"<p>See <svg><path/></svg> the notes first, and then read {LINK} here.</p>", 1, 0),
+        (f"<p>Copy it <button>Copy</button> and afterwards read all of {LINK}.</p>", 1, 0),
+        (f"<ul><li>One long item in the list<li>Item two, which also links to {LINK}</ul>", 1, 0),
+        (
+            '<p>www, query and slash are fine: <a href="//www.site.example/blog/target/?a#b">x</a>',
+            1,
+            0,
+        ),
+        (
+            '<base href="/blog/"><p>A long enough sentence with a <a href="target ">link</a>.</p>',
+            1,
+            0,
+        ),
+        # Menus, cards, code, sidebars and boxes after an unclosed paragraph are not text.
+        (f"<nav><p>A long enough sentence in a menu, with {LINK}</p></nav>", 0, 1),
+        ('<p><a href="/blog/target">A long card title that is only a link</a></p>', 0, 1),
+        (f"<pre>A long enough line of code, with {LINK}</pre>", 0, 1),
+        (f"<p>A long last paragraph, never closed.<div class=related>{LINK}</div>", 0, 1),
+        (f"<aside><p>A long enough callout sentence with {LINK}</p></aside>", 0, 1),
+        ('<p>A malformed address is skipped, not fatal: <a href="http://[x">x</a></p>', 0, 0),
+    ],
+)
+def test_published_link_worklist_script_tells_text_from_other_links(
+    monkeypatch, capsys, html, in_text, elsewhere
+):
+    pages = {"/blog/target": FILLER, "/blog/source": FILLER + html}
+    assert _run_link_worklist(monkeypatch, pages, "--json") == 0
+
+    rows = {row["url"]: row for row in json.loads(capsys.readouterr().out)["pages"]}
+    target = rows["https://site.example/blog/target"]
+    assert len(target["linked_in_text_from"]) == in_text
+    assert target["linked_elsewhere"] == elsewhere
+
+
+def test_published_link_worklist_script_reports_what_it_left_out(monkeypatch, capsys):
+    text_link = f"<p>A sentence that is long enough and links to {LINK}.</p>"
+    pages = {
+        "/blog/": FILLER + text_link,
+        "/blog/target": FILLER,
+        # The same page twice is one linking page.
+        "/blog/source": FILLER + text_link,
+        "/blog/source/": FILLER + text_link,
+        "/blog/hidden": '<meta name="robots" content="noindex, follow">' + FILLER + text_link,
+        "/blog/header": (FILLER + text_link, "noindex"),
+        "/blog/preview": ('<meta name="robots" content="max-image-preview:none">' + FILLER, "all"),
+        "/blog/app": '<div id="root"></div><p>We use cookies.</p>',
+        "/blog/unclosed": f"{FILLER}<aside>{FILLER}",
+        "/blog/?p=1": FILLER,
+    }
+    # Something was not read, so the run is not a clean pass.
+    assert _run_link_worklist(monkeypatch, pages) == 1
+
+    out = capsys.readouterr().out
+    assert "4 pages read, 3 not read, 2 noindex left out" in out
+    assert "/blog/app  almost no text in the HTML" in out
+    assert "/blog/unclosed  <aside> is never closed" in out
+    assert "/blog/?p=1  this script cannot tell pages apart by query string" in out
+    assert "LISTING, not checked  https://site.example/blog/\n" in out
+    # The listing's own link counts as elsewhere, not in text.
+    assert "      1          1  https://site.example/blog/target\n" in out
+    assert "      0          0  https://site.example/blog/preview\n" in out
+
+
+def test_published_link_worklist_script_keeps_a_shared_canonical_from_hiding_pages(
+    monkeypatch, capsys
+):
+    home = '<link rel="canonical" href="/">'
+    pages = {f"/blog/{slug}": home + FILLER for slug in ("a", "b", "c")}
+    assert _run_link_worklist(monkeypatch, pages, "--json") == 0
+    assert len(json.loads(capsys.readouterr().out)["pages"]) == 3
+
+
+def test_published_link_worklist_script_saves_text_to_a_new_folder(monkeypatch, tmp_path):
+    pages = {
+        "/blog/target": f"<title>Target</title><header><h1>Target</h1></header>{FILLER}",
+        "/blog/日": f"<h2>Part one</h2><p>Read {LINK} before you start on this.</p>{FILLER}",
+        "/blog/本": FILLER,
+    }
+    folder = tmp_path / "link-text"
+    assert _run_link_worklist(monkeypatch, pages, "--save", str(folder)) == 0
+
+    saved = [path.read_text() for path in folder.iterdir()]
+    assert len(saved) == 3
+    page = next(text for text in saved if "Part one" in text)
+    assert "## Part one\nRead our guide before you start on this.\n" in page
+    assert "Links in text:\nsite.example/blog/target\n" in page
+    # An agent must not search stale copies.
+    with pytest.raises(SystemExit, match="choose a new folder"):
+        _run_link_worklist(monkeypatch, pages, "--save", str(folder))
+
+
+def test_published_link_worklist_script_refuses_other_schemes():
+    with pytest.raises(ValueError, match="not an http address"):
+        _link_worklist_module().fetch("file:///etc/passwd")
 
 
 def test_blog_post_tool_is_optional_and_must_be_known(client, blog_posts_dir):

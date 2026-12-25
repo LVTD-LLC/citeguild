@@ -1,3 +1,8 @@
+## 2026-12-25
+
+- Publish a guide to finding internal linking opportunities with an AI agent. A standard-library `link_worklist.py` reads a sitemap, lists the pages that few other pages link to in their text, and can save each page's text for an agent to search. The guide has an agent rule for proposing links by reading, and reports what we found on our own blogs on December 25, 2026: 32 of 194 posts had no link in text from another post, an AI agent asked to judge like a careful editor approved 6 of 26 links picked by title-word matching, and an agent that read the pages proposed links for 13 of 24 neglected pages. Tests run the exact published script. Link it from the home page, the SaaS publisher page, the outbound-links and research-methods guides, the footer and `/llms.txt`.
+- Describe link suggestions on the home page, the membership page and in `/llms.txt`. The feature shipped on December 24 but no public page mentioned it.
+
 ## 2026-12-24
 
 - Add the MIT license at the repository root and document self-hosting for a private portfolio.

@@ -218,8 +218,8 @@ def test_saas_source_example_has_matching_free_membership_and_content_dates(clie
     )
     assert removal in visible_text
     assert "30 days" in removal
-    assert faq["dateModified"] == "2026-12-17"
-    assert '<time datetime="2026-12-17">December 17, 2026</time>' in content
+    assert faq["dateModified"] == "2026-12-25"
+    assert '<time datetime="2026-12-25">December 25, 2026</time>' in content
 
     sitemap = client.get(reverse("django.contrib.sitemaps.views.sitemap"))
     root = ElementTree.fromstring(sitemap.content)
@@ -229,9 +229,9 @@ def test_saas_source_example_has_matching_free_membership_and_content_dates(clie
         for item in root.findall("sm:url", ns)
     }
     target = next(url for url in dates if url.endswith("/for/saas-link-building"))
-    assert dates[target].text == "2026-12-17"
+    assert dates[target].text == "2026-12-25"
     homepage = next(url for url in dates if url.rstrip("/").endswith("testserver"))
-    assert dates[homepage].text == "2026-11-10"
+    assert dates[homepage].text == "2026-12-25"
 
 
 def test_saas_link_building_page_has_two_public_inbound_links(client):

@@ -20,7 +20,7 @@ from apps.pages.markdown import ScrollableTablesExtension
 
 logger = logging.getLogger(__name__)
 
-SAAS_LINK_BUILDING_UPDATED_AT = date(2026, 12, 17)
+SAAS_LINK_BUILDING_UPDATED_AT = date(2026, 12, 25)
 PRIVACY_POLICY_UPDATED_AT = date(2026, 12, 22)
 
 BLOG_TITLE = "CiteGuild Blog"
