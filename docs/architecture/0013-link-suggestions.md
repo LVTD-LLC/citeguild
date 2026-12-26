@@ -16,10 +16,15 @@ and once to every other eligible project, then keeps at most three candidates
 per layer that:
 
 - score at least `LINK_SUGGESTION_MIN_RELEVANCE` and below 0.97 (near copies),
+- do not share five or more sentences that make up at least 40% of the shorter
+  page (edited copies, which score below 0.97),
+- are not a legal, contact or sign-in page, judged by the whole URL path; such a
+  page is never a source either,
 - share the article's primary language,
 - are not already linked from the article, by resolved target or any known URL,
 - have a sentence in the source article that shares at least two topic terms
-  with the target. That sentence is stored as the source passage.
+  with the target and is not printed on both pages. That sentence is stored as
+  the source passage.
 
 No embedding or model provider is called. The passage match is lexical, so a
 suggestion says two pages share a subject, not that one supports a claim in the
@@ -37,6 +42,10 @@ A rescan updates or deletes open rows only. Approved and dismissed rows are the
 owner's decision and are never reopened or regenerated, because the pair is
 unique. When the crawler has observed the link, an open or approved row becomes
 `linked`, which is terminal.
+
+When the matching rules change, a migration clears `LinkSuggestionScan` so every
+article is compared again in batches. Suggestions and decisions are not touched
+until an article's rescan, which then follows the rules above.
 
 ## Access
 

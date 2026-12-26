@@ -15,6 +15,7 @@ import time
 from collections import Counter
 from dataclasses import dataclass
 from datetime import timedelta
+from urllib.parse import unquote, urlsplit
 from uuid import UUID
 
 from django.conf import settings
@@ -56,6 +57,10 @@ CANDIDATES_PER_LAYER = 8
 SUGGESTIONS_PER_LAYER = 3
 # Whole-article vectors this close are almost always the same text at two URLs.
 DUPLICATE_RELEVANCE = 0.97
+# Vectors miss copies with a few edits, so shared sentences are checked as well.
+# In sampled pairs, edited copies shared 46% or more and related pages 33% or less.
+COPY_SENTENCE_SHARE = 0.4
+MIN_COPY_SENTENCES = 5
 MAX_PASSAGE_CHARS = 400
 MIN_PASSAGE_CHARS = 40
 MAX_PASSAGES_PER_ARTICLE = 1_500
@@ -67,6 +72,19 @@ DECISIONS = {
     "reopen": LinkSuggestionStatuses.OPEN,
 }
 
+# Pages every site has. They match each other closely and never need a link.
+_UTILITY_SLUGS = frozenset(
+    """
+    accessibility accessibility-statement acceptable-use-policy contact contact-us
+    cookie-policy cookie-notice cookies-policy disclaimer dmca gdpr impressum imprint
+    legal legal-notice log-in login privacy privacy-notice privacy-policy refund-policy
+    register sign-in sign-up signin signup terms terms-and-conditions terms-of-service
+    terms-of-use tos
+    """.split()
+)
+_UTILITY_PARENTS = frozenset({"about", "company", "legal", "pages", "policies"})
+_LANGUAGE_SEGMENT_RE = re.compile(r"[a-z]{2}(?:-[a-z]{2})?")
+_PAGE_SUFFIX_RE = re.compile(r"\.(?:html?|php|aspx?)$")
 _TERM_RE = re.compile(r"[^\W_]{3,}", re.UNICODE)
 _SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
 _STOPWORDS = frozenset(
@@ -101,6 +119,20 @@ def _terms(text: str) -> list[str]:
     return [term for term in _TERM_RE.findall(text.casefold()) if term not in _STOPWORDS]
 
 
+def _is_utility_page(url: str) -> bool:
+    """A legal, contact or sign-in page, judged by its path.
+
+    `/privacy` and `/legal/privacy` count; `/blog/privacy` may be a real article.
+    """
+    segments = [segment for segment in unquote(urlsplit(url).path).casefold().split("/") if segment]
+    if not segments:
+        return False
+    *parents, slug = segments
+    return _PAGE_SUFFIX_RE.sub("", slug) in _UTILITY_SLUGS and all(
+        parent in _UTILITY_PARENTS or _LANGUAGE_SEGMENT_RE.fullmatch(parent) for parent in parents
+    )
+
+
 def _clip(text: str) -> str:
     if len(text) <= MAX_PASSAGE_CHARS:
         return text
@@ -113,6 +145,7 @@ class _Passages:
     """An article split into sentences, tokenized once and reused per candidate."""
 
     sentences: tuple[str, ...]
+    keys: tuple[str, ...]
     terms: tuple[frozenset[str], ...]
     rarity: dict[str, float]
 
@@ -132,14 +165,30 @@ class _Passages:
         total = len(sentences)
         # A word in every sentence (the site's own subject) says little about one passage.
         rarity = {term: math.log(1 + total / count) for term, count in frequency.items()}
-        return cls(tuple(sentences), terms, rarity)
+        keys = tuple(sentence.casefold() for sentence in sentences)
+        return cls(tuple(sentences), keys, terms, rarity)
 
-    def best(self, weights: dict[str, float], *, minimum_matches: int) -> tuple[str, frozenset]:
+    def shared_with(self, other: _Passages) -> frozenset[str]:
+        return frozenset(self.keys) & frozenset(other.keys)
+
+    def is_copy_of(self, other: _Passages) -> bool:
+        """Most of the shorter page's sentences also appear in the longer one."""
+        shared = len(self.shared_with(other))
+        shorter = min(len(set(self.keys)), len(set(other.keys)))
+        return shared >= MIN_COPY_SENTENCES and shared >= COPY_SENTENCE_SHARE * shorter
+
+    def best(
+        self,
+        weights: dict[str, float],
+        *,
+        minimum_matches: int,
+        skip: frozenset[str] = frozenset(),
+    ) -> tuple[str, frozenset]:
         best_score = 0.0
         best_index = -1
         for index, sentence_terms in enumerate(self.terms):
             matched = sentence_terms & weights.keys()
-            if len(matched) < minimum_matches:
+            if len(matched) < minimum_matches or self.keys[index] in skip:
                 continue
             score = sum(weights[term] * self.rarity[term] for term in matched)
             score /= math.sqrt(len(sentence_terms))
@@ -222,6 +271,36 @@ class _Candidate:
     target_passage: str
 
 
+def _pair_passages(source: Article, source_passages: _Passages, hit) -> tuple[str, str]:
+    """The sentence to link from and one from the target, or blanks for a poor pair."""
+    target_passages = _Passages.from_text(hit.content, title=hit.title)
+    if source_passages.is_copy_of(target_passages):
+        return "", ""
+    # A sentence printed on both pages is template text, not about the target.
+    shared = source_passages.shared_with(target_passages)
+    # No sentence about the target's subject means nowhere obvious to put the link.
+    source_passage, passage_terms = source_passages.best(
+        _topic_weights(hit.title, hit.content),
+        minimum_matches=2,
+        skip=shared,
+    )
+    if not source_passage:
+        return "", ""
+    weights = dict.fromkeys(_terms(source.title), 1.0)
+    weights.update(dict.fromkeys(passage_terms, 2.0))
+    target_passage, _terms_used = target_passages.best(weights, minimum_matches=1, skip=shared)
+    return source_passage, target_passage
+
+
+def _is_scored_match(source: Article, hit) -> bool:
+    return (
+        math.isfinite(hit.score)
+        and settings.LINK_SUGGESTION_MIN_RELEVANCE <= hit.score < DUPLICATE_RELEVANCE
+        and _same_language(source.language, hit.language)
+        and not _is_utility_page(hit.canonical_url)
+    )
+
+
 def _layer_candidates(source, source_passages, hits, *, kind, target_ids, linked):
     candidates = []
     for hit in hits:
@@ -230,25 +309,12 @@ def _layer_candidates(source, source_passages, hits, *, kind, target_ids, linked
             target_id is None
             or target_id == source.pk
             or target_id in linked
-            or not math.isfinite(hit.score)
-            or hit.score < settings.LINK_SUGGESTION_MIN_RELEVANCE
-            or hit.score >= DUPLICATE_RELEVANCE
-            or not _same_language(source.language, hit.language)
+            or not _is_scored_match(source, hit)
         ):
             continue
-        # No sentence about the target's subject means nowhere obvious to put the link.
-        source_passage, passage_terms = source_passages.best(
-            _topic_weights(hit.title, hit.content),
-            minimum_matches=2,
-        )
+        source_passage, target_passage = _pair_passages(source, source_passages, hit)
         if not source_passage:
             continue
-        weights = dict.fromkeys(_terms(source.title), 1.0)
-        weights.update(dict.fromkeys(passage_terms, 2.0))
-        target_passage, _terms_used = _Passages.from_text(hit.content, title=hit.title).best(
-            weights,
-            minimum_matches=1,
-        )
         candidates.append(
             _Candidate(
                 target_id=target_id,
@@ -263,18 +329,13 @@ def _layer_candidates(source, source_passages, hits, *, kind, target_ids, linked
     return candidates
 
 
-def scan_article(
-    article: Article,
-    *,
-    eligible_project_uuids: set[UUID],
-    client: QdrantClient | None = None,
-    now=None,
-) -> int:
-    """Refresh one article's suggestions and return how many are open afterwards."""
+def _nearest_articles(article: Article, eligible_project_uuids: set[UUID], client):
+    """Closest pages on the same site and on other member sites, nearest first."""
     from apps.search.qdrant import semantic_search
 
-    now = now or timezone.now()
     project = article.project
+    if _is_utility_page(article.normalized_canonical_url):
+        return [], []
     vector = [float(value) for value in article.embedding.vector]
     internal_hits = semantic_search(
         vector,
@@ -296,6 +357,20 @@ def scan_article(
         if other_projects
         else []
     )
+    return internal_hits, network_hits
+
+
+def scan_article(
+    article: Article,
+    *,
+    eligible_project_uuids: set[UUID],
+    client: QdrantClient | None = None,
+    now=None,
+) -> int:
+    """Refresh one article's suggestions and return how many are open afterwards."""
+    now = now or timezone.now()
+    project = article.project
+    internal_hits, network_hits = _nearest_articles(article, eligible_project_uuids, client)
 
     with transaction.atomic():
         existing = {

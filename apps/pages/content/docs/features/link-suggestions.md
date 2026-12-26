@@ -28,9 +28,10 @@ Only you see your suggestions. The owner of the other page is not told, and no m
 CiteGuild compares each indexed article with the rest of your site and with other members' active articles, using the same article index that powers search. It leaves out:
 
 - pages your article already links to
-- pages that are near copies of your article
+- pages that are near copies of your article, including edited copies that share many of the same sentences
+- legal, contact and sign-in pages, such as `/privacy` and `/terms`
 - pages in a different language
-- pairs where no sentence in your article is about the other page's subject
+- pairs where no sentence in your article is about the other page's subject; a sentence printed on both pages does not count
 
 Each article gets at most three suggestions per list. Articles are compared again about once a week and after their text changes, so new member articles are picked up. A new site's first suggestions appear within a few hours of its first index.
 

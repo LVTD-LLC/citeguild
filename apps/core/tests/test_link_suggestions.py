@@ -1,8 +1,10 @@
 import hashlib
 from datetime import timedelta
+from importlib import import_module
 from unittest.mock import patch
 
 import pytest
+from django.apps import apps
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
@@ -20,9 +22,11 @@ from apps.core.choices import (
 )
 from apps.core.link_suggestions import (
     MAX_PASSAGE_CHARS,
+    MIN_COPY_SENTENCES,
     SCAN_LOCK_KEY,
     LinkSuggestionError,
     LinkSuggestionService,
+    _is_utility_page,
     _Passages,
     _topic_weights,
     scan_due_articles,
@@ -224,6 +228,119 @@ def test_scan_skips_near_duplicate_pages(profile):
         source_article=corpus["source"],
         kind=LinkSuggestionKinds.INTERNAL,
     ).exists()
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("https://a.example/privacy", True),
+        ("https://a.example/Privacy-Policy/", True),
+        ("https://a.example/terms.html", True),
+        ("https://a.example/legal/terms-of-service", True),
+        ("https://a.example/en/contact", True),
+        ("https://a.example/pt-br/legal/tos/", True),
+        ("https://a.example/", False),
+        ("https://a.example/blog/privacy", False),
+        ("https://a.example/docs/login", False),
+        ("https://a.example/privacy/how-we-encrypt-backups", False),
+        ("https://a.example/privacy-policy-generator", False),
+    ],
+)
+def test_utility_pages_are_recognised_by_their_whole_path(url, expected):
+    assert _is_utility_page(url) is expected
+
+
+@pytest.mark.django_db
+@SUGGESTION_SETTINGS
+@pytest.mark.parametrize("role", ["source", "redis"])
+def test_scan_never_links_from_or_to_a_utility_page(profile, role):
+    client = article_client()
+    corpus = build_corpus(profile, client)
+    legal = corpus[role]
+    legal.normalized_canonical_url = "https://mine.example/privacy-policy"
+    legal.save(update_fields=["normalized_canonical_url"])
+
+    scan_due_articles(client=client)
+
+    assert not LinkSuggestion.objects.filter(source_article=legal).exists()
+    assert not LinkSuggestion.objects.filter(target_article=legal).exists()
+    # The page still counts as scanned, and pairs without it are unaffected.
+    assert LinkSuggestionScan.objects.count() == 4
+    assert LinkSuggestion.objects.filter(
+        source_article=corpus["source"], target_article=corpus["hosting"]
+    ).exists() is (role == "redis")
+
+
+@pytest.mark.django_db
+@SUGGESTION_SETTINGS
+def test_scan_skips_an_edited_copy_that_scores_like_a_related_page(profile):
+    client = article_client()
+    corpus = build_corpus(profile, client)
+    shared = "\n".join(
+        f"Step {number} of deploying Django on a small server covers hosting topic {number}."
+        for number in range(MIN_COPY_SENTENCES)
+    )
+    extra = "\n".join(
+        f"The {word} chapter only appears in the longer edition of this Django guide."
+        for word in ("first", "second", "third", "fourth", "fifth", "sixth", "seventh")
+    )
+    index(
+        corpus["source"],
+        title="Deploying Django cheaply",
+        text=f"{shared}\nThis edition explains Django hosting costs for a side project owner.",
+        vector=SOURCE_VECTOR,
+        client=client,
+    )
+    index(
+        corpus["hosting"],
+        title="Django hosting costs breakdown",
+        text=f"{shared}\n{extra}",
+        vector=NEAR_VECTOR,
+        client=client,
+    )
+
+    scan_due_articles(client=client)
+
+    pair = {corpus["source"].pk, corpus["hosting"].pk}
+    assert not LinkSuggestion.objects.filter(
+        source_article__in=pair, target_article__in=pair
+    ).exists()
+
+
+def test_passages_never_quote_a_sentence_both_pages_share():
+    template = "We run Django hosting on one small server and publish the costs every month."
+    source = _Passages.from_text(f"{template}\nDjango hosting costs fell after we moved servers.")
+    target = _Passages.from_text(f"{template}\n{HOSTING_TEXT}")
+    weights = _topic_weights("Django hosting costs breakdown", HOSTING_TEXT)
+
+    shared = source.shared_with(target)
+    passage, _terms = source.best(weights, minimum_matches=2, skip=shared)
+    nothing, _terms = _Passages.from_text(template).best(weights, minimum_matches=2, skip=shared)
+
+    assert shared == {template.casefold()}
+    assert not source.is_copy_of(target)
+    assert passage.startswith("Django hosting costs fell")
+    assert nothing == ""
+
+
+@pytest.mark.django_db
+@SUGGESTION_SETTINGS
+def test_matching_change_makes_every_article_due_and_keeps_decisions(profile):
+    migration = import_module("apps.core.migrations.0023_rescan_link_suggestions")
+    client = article_client()
+    corpus = build_corpus(profile, client)
+    scan_due_articles(client=client)
+    decided = LinkSuggestion.objects.filter(source_article=corpus["source"]).first()
+    LinkSuggestionService.decide(profile, decided.uuid, "dismiss")
+    before = LinkSuggestion.objects.count()
+
+    migration.mark_every_article_due(apps, None)
+
+    assert not LinkSuggestionScan.objects.exists()
+    assert LinkSuggestion.objects.count() == before
+    assert scan_due_articles(client=client)["scanned"] == 4
+    decided.refresh_from_db()
+    assert decided.status == LinkSuggestionStatuses.DISMISSED
 
 
 @pytest.mark.django_db
