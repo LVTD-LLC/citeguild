@@ -1,5 +1,7 @@
 # CiteGuild
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-lvtd-llc-citeguild-6db4f494/badge.svg)](https://www.tensorblock.co/mcp/servers/github-lvtd-llc-citeguild-6db4f494)
+
 Membership is free. New members join through the waitlist at `/waitlist`.
 See [membership and the waitlist](docs/membership.md); legacy Stripe configuration below
 is retained for existing invoices and subscriptions, not new checkout or access gates.
