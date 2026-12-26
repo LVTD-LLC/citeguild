@@ -1,3 +1,7 @@
+## 2026-12-26
+
+- Stop link suggestions that no editor would use. Privacy, terms, contact and sign-in pages are no longer suggested, from or to. Edited copies, such as the same help page on two sites, are recognised by the sentences they share and skipped. A sentence printed on both pages is never quoted as the place for a link. Before this, two members' matching privacy policies ranked among the strongest network suggestions. Pages are recognised by common English, German, French and Spanish paths. Articles are compared again after the release, 200 per half hour; approved, dismissed and linked suggestions are kept.
+
 ## 2026-12-25
 
 - Publish a guide to finding internal linking opportunities with an AI agent. A standard-library `link_worklist.py` reads a sitemap, lists the pages that few other pages link to in their text, and can save each page's text for an agent to search. The guide has an agent rule for proposing links by reading, and reports what we found on our own blogs on December 25, 2026: 32 of 194 posts had no link in text from another post, an AI agent asked to judge like a careful editor approved 6 of 26 links picked by title-word matching, and an agent that read the pages proposed links for 13 of 24 neglected pages. Tests run the exact published script. Link it from the home page, the SaaS publisher page, the outbound-links and research-methods guides, the footer and `/llms.txt`.
