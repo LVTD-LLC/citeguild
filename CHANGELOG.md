@@ -1,6 +1,6 @@
 ## 2026-12-26
 
-- Stop link suggestions that no editor would use. Privacy, terms, contact and sign-in pages are no longer suggested, from or to. Edited copies, such as the same help page on two sites, are recognised by the sentences they share and skipped. A sentence printed on both pages is never quoted as the place for a link. Before this, two members' matching privacy policies ranked among the strongest network suggestions. Every article is compared again after the release, 200 per half hour; approved, dismissed and linked suggestions are kept.
+- Stop link suggestions that no editor would use. Privacy, terms, contact and sign-in pages are no longer suggested, from or to. Edited copies, such as the same help page on two sites, are recognised by the sentences they share and skipped. A sentence printed on both pages is never quoted as the place for a link. Before this, two members' matching privacy policies ranked among the strongest network suggestions. Pages are recognised by common English, German, French and Spanish paths. Articles are compared again after the release, 200 per half hour; approved, dismissed and linked suggestions are kept.
 
 ## 2026-12-25
 

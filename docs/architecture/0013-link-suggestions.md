@@ -18,8 +18,9 @@ per layer that:
 - score at least `LINK_SUGGESTION_MIN_RELEVANCE` and below 0.97 (near copies),
 - do not share five or more sentences that make up at least 40% of the shorter
   page (edited copies, which score below 0.97),
-- are not a legal, contact or sign-in page, judged by the whole URL path; such a
-  page is never a source either,
+- are not a legal, contact or sign-in page, judged by the whole URL path against
+  common English, German, French and Spanish names; such a page is never a source
+  either,
 - share the article's primary language,
 - are not already linked from the article, by resolved target or any known URL,
 - have a sentence in the source article that shares at least two topic terms
@@ -44,7 +45,8 @@ unique. When the crawler has observed the link, an open or approved row becomes
 `linked`, which is terminal.
 
 When the matching rules change, a migration clears `LinkSuggestionScan` so every
-article is compared again in batches. Suggestions and decisions are not touched
+article is compared again in batches. An old worker that scans during the deploy
+leaves its batch on the old rules until the weekly rescan. Suggestions and decisions are not touched
 until an article's rescan, which then follows the rules above.
 
 ## Access

@@ -19,6 +19,7 @@ from urllib.parse import unquote, urlsplit
 from uuid import UUID
 
 from django.conf import settings
+from django.conf.locale import LANG_INFO
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.db import transaction
@@ -75,15 +76,19 @@ DECISIONS = {
 # Pages every site has. They match each other closely and never need a link.
 _UTILITY_SLUGS = frozenset(
     """
-    accessibility accessibility-statement acceptable-use-policy contact contact-us
-    cookie-policy cookie-notice cookies-policy disclaimer dmca gdpr impressum imprint
-    legal legal-notice log-in login privacy privacy-notice privacy-policy refund-policy
-    register sign-in sign-up signin signup terms terms-and-conditions terms-of-service
-    terms-of-use tos
+    accessibility-statement acceptable-use-policy contact contact-us cookie-notice
+    cookie-policy cookies-policy disclaimer dmca imprint legal legal-notice log-in login
+    privacy privacy-notice privacy-policy refund-policy register sign-in sign-up signin
+    signup terms terms-and-conditions terms-of-service terms-of-use tos
+    agb datenschutz datenschutzerklaerung datenschutzerklärung impressum kontakt
+    mentions-legales mentions-légales politique-de-confidentialite
+    politique-de-confidentialité
+    aviso-legal contacto politica-de-privacidad política-de-privacidad
     """.split()
 )
-_UTILITY_PARENTS = frozenset({"about", "company", "legal", "pages", "policies"})
-_LANGUAGE_SEGMENT_RE = re.compile(r"[a-z]{2}(?:-[a-z]{2})?")
+_UTILITY_PARENTS = frozenset(
+    {"about", "account", "accounts", "auth", "company", "legal", "pages", "policies"}
+)
 _PAGE_SUFFIX_RE = re.compile(r"\.(?:html?|php|aspx?)$")
 _TERM_RE = re.compile(r"[^\W_]{3,}", re.UNICODE)
 _SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
@@ -124,12 +129,13 @@ def _is_utility_page(url: str) -> bool:
 
     `/privacy` and `/legal/privacy` count; `/blog/privacy` may be a real article.
     """
-    segments = [segment for segment in unquote(urlsplit(url).path).casefold().split("/") if segment]
+    path = unquote(urlsplit(url).path).casefold().replace("_", "-")
+    segments = [segment for segment in path.split("/") if segment]
     if not segments:
         return False
     *parents, slug = segments
     return _PAGE_SUFFIX_RE.sub("", slug) in _UTILITY_SLUGS and all(
-        parent in _UTILITY_PARENTS or _LANGUAGE_SEGMENT_RE.fullmatch(parent) for parent in parents
+        parent in _UTILITY_PARENTS or parent in LANG_INFO for parent in parents
     )
 
 
