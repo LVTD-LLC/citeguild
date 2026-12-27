@@ -1,3 +1,7 @@
+## 2026-12-27
+
+- Publish a guide to archiving the sources an article cites. A standard-library `archive_check.py` finds the newest Wayback Machine copy of each cited page and checks that it contains the cited passage, reading the same `evidence.json` as the citation check. The guide has an archive rule for agents, steps for repairing a dead citation, and a survey of 91 pages our guides link to, made on December 27, 2026: 83 had an archived copy, and on 20 of the 77 we could compare, the newest copy lacked at least one sentence sampled from the live page. Tests run the exact published script. Link it from the citation-check, outbound-links and publication-date guides and `/llms.txt`.
+
 ## 2026-12-26
 
 - Stop link suggestions that no editor would use. Privacy, terms, contact and sign-in pages are no longer suggested, from or to. Edited copies, such as the same help page on two sites, are recognised by the sentences they share and skipped. A sentence printed on both pages is never quoted as the place for a link. Before this, two members' matching privacy policies ranked among the strongest network suggestions. Pages are recognised by common English, German, French and Spanish paths. Articles are compared again after the release, 200 per half hour; approved, dismissed and linked suggestions are kept.

@@ -1988,3 +1988,154 @@ def test_blog_post_tool_is_optional_and_must_be_known(client, blog_posts_dir):
     assert "data-citation-checker" in with_tool
     with pytest.raises(BlogPostValidationError, match="known blog tool"):
         load_blog_post(path, content_dir=blog_posts_dir)
+
+
+def test_archive_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    post = get_blog_post("archive-cited-sources")
+
+    assert len(post.description) <= 155
+    assert {item["@type"] for item in blog_post_schema(post)["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    for question, answer in post.faqs:
+        assert f"### {question}\n\n{answer}" in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    rendered = client.get(post_path).content.decode()
+    for anchor in re.findall(r"\]\(#([a-z-]+)\)", post.content):
+        assert f'id="{anchor}"' in rendered
+
+    for slug in (
+        "stop-ai-inventing-citations",
+        "outbound-links-ai-writing",
+        "find-web-page-publication-date",
+    ):
+        assert f"]({post_path}" in get_blog_post(slug).content
+    assert post_path in client.get("/llms.txt").content.decode()
+    # The two published scripts read the same evidence file.
+    assert "evidence.json" in get_blog_post("stop-ai-inventing-citations").content
+
+
+PASSAGE = "The limit is 40 requests per minute."
+COPY = "https://web.archive.org/web/20260102030405id_/https://source.example/limits"
+
+
+def _run_archive_check(monkeypatch, tmp_path, pages, rows, *args):
+    """Run the exact script printed in the guide on pages held in memory."""
+    import types
+    import urllib.error
+
+    post = (Path(__file__).parent / "posts" / "archive-cited-sources.md").read_text()
+    script = re.search(r"```python\n(.*?)```", post, re.S).group(1)
+    module = types.ModuleType("archive_check")
+    exec(compile(script, "archive_check.py", "exec"), module.__dict__)  # noqa: S102
+
+    requested = []
+
+    def get(url):
+        requested.append(url)
+        if "/cdx/search/cdx?" in url:
+            if pages.get("cdx") == "refused":
+                raise urllib.error.URLError("[Errno 111] Connection refused")
+            found = COPY in pages
+            return "20260102030405 https://source.example/limits\n" if found else "", "", url
+        page = pages.get(url, 404)
+        if isinstance(page, int):
+            raise urllib.error.HTTPError(url, page, "error", HTTPMessage(), None)
+        body, final = page if isinstance(page, tuple) else (page, url)
+        return body, "text/html; charset=utf-8", final
+
+    monkeypatch.setattr(module, "get", get)
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+    source = tmp_path / ("draft.md" if isinstance(rows, str) else "evidence.json")
+    source.write_text(rows if isinstance(rows, str) else json.dumps(rows))
+    return module.main([str(source), *args]), requested
+
+
+HAS = "<p>The <b>limit</b> is 40&nbsp;requests per minute.</p>"
+LACKS = "<p>The limit is 60 requests per minute.</p>"
+
+
+@pytest.mark.parametrize(
+    ("copy", "live", "verdict"),
+    [
+        (HAS, HAS, "ARCHIVED"),
+        (HAS, 404, "ARCHIVED"),
+        (HAS, LACKS, "ARCHIVED"),
+        # An older or different copy does not back the citation.
+        (LACKS, HAS, "SAVE"),
+        (None, HAS, "SAVE"),
+        (None, 404, "LOST"),
+        (LACKS, 410, "LOST"),
+        (LACKS, LACKS, "NOT FOUND"),
+        # Text inside a script is not text a reader sees.
+        (f"<script>{PASSAGE}</script>", LACKS, "NOT FOUND"),
+        # A page that could not be read is never a pass.
+        (503, HAS, "UNCHECKED"),
+        (None, 403, "UNCHECKED"),
+    ],
+)
+def test_published_archive_check_script_verdicts(
+    monkeypatch, tmp_path, capsys, copy, live, verdict
+):
+    pages = {"https://source.example/limits": live}
+    if copy is not None:
+        pages[COPY] = copy
+    rows = [{"url": "https://source.example/limits#rate", "passage": PASSAGE}]
+    status, _ = _run_archive_check(monkeypatch, tmp_path, pages, rows, "--json")
+
+    (row,) = json.loads(capsys.readouterr().out)
+    assert row["verdict"] == verdict
+    assert status == (0 if verdict == "ARCHIVED" else 1)
+    assert row["missing"] == ([PASSAGE] if verdict in {"SAVE", "LOST", "NOT FOUND"} else [])
+    if copy is not None:
+        assert row["archived_url"] == COPY.replace("id_/", "/")
+
+
+def test_published_archive_check_script_reports_the_capture_it_read(monkeypatch, tmp_path, capsys):
+    served = COPY.replace("20260102030405", "20250607080910")
+    pages = {COPY: (HAS, served), "https://source.example/limits": HAS}
+    rows = [{"url": "https://source.example/limits", "passage": PASSAGE}]
+    assert _run_archive_check(monkeypatch, tmp_path, pages, rows, "--json")[0] == 0
+    (row,) = json.loads(capsys.readouterr().out)
+    assert "/web/20250607080910/" in row["archived_url"]
+
+
+def test_published_archive_check_script_does_not_pass_a_row_without_a_passage(
+    monkeypatch, tmp_path, capsys
+):
+    pages = {COPY: HAS, "https://source.example/limits": HAS}
+    rows = [
+        {"url": "https://source.example/limits", "passage": PASSAGE},
+        {"url": "https://source.example/limits", "passage": " "},
+    ]
+    assert _run_archive_check(monkeypatch, tmp_path, pages, rows)[0] == 1
+    assert capsys.readouterr().out.startswith("COPY ONLY  https://source.example/limits\n")
+
+    draft = "See [limits](https://source.example/limits#a).\n\n```\n<https://code.example/>\n```\n"
+    assert _run_archive_check(monkeypatch, tmp_path, pages, draft)[0] == 1
+    out = capsys.readouterr().out
+    assert "COPY ONLY" in out and "code.example" not in out
+
+
+def test_published_archive_check_script_stops_when_the_archive_refuses(
+    monkeypatch, tmp_path, capsys
+):
+    rows = [{"url": f"https://source.example/{n}", "passage": PASSAGE} for n in range(3)]
+    status, requested = _run_archive_check(monkeypatch, tmp_path, {"cdx": "refused"}, rows)
+    assert status == 1
+    assert len(requested) == 1
+    assert capsys.readouterr().out.count("UNCHECKED") == 3
+
+
+def test_published_archive_check_script_refuses_other_schemes(monkeypatch, tmp_path):
+    post = (Path(__file__).parent / "posts" / "archive-cited-sources.md").read_text()
+    scope = {"__name__": "archive_check"}
+    exec(re.search(r"```python\n(.*?)```", post, re.S).group(1), scope)  # noqa: S102
+    with pytest.raises(ValueError, match="not an http address"):
+        scope["get"]("file:///etc/passwd")
