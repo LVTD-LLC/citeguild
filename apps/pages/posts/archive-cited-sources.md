@@ -24,18 +24,18 @@ faqs:
   - question: "Should I link to the original page or to the archived copy?"
     answer: "Link to the original while it works and still says what you cite. It is the publisher's own page, and it can carry corrections. Switch to the archived copy when the original is gone or no longer contains the passage, and tell the reader that the link is an archived copy with its date."
   - question: "Does a page in the Wayback Machine prove my citation?"
-    answer: "Only if the copy contains the passage. When we checked 77 pages that our guides cite, the newest copy lacked at least one of the sampled sentences on 20 of them. Open the copy and look for the words you rely on."
+    answer: "Only if the copy contains the passage. When we checked 77 pages that our guides cite, the newest copy lacked at least one of the sampled sentences on 19 of them. Open the copy and look for the words you rely on."
   - question: "Can I archive a page automatically?"
     answer: "Yes. The Internet Archive makes a WordPress plugin that saves the pages your posts link to, and it documents a Save Page Now API that takes keys from a free account. Either way, check the saved copy afterwards, because a finished capture can still miss text."
   - question: "What if a page cannot be archived?"
     answer: "Some sites block archiving, and some pages need a login. Keep the exact passage, the address and the date you read it in your notes, with a private copy for your own records. If the claim matters, look for a second source that can be archived."
 ---
 
-*We tested the script on this page on December 27, 2026, and used an earlier version of it to check 91 pages that our own guides link to. Documentation was read the same day.*
+*We tested the script on this page on December 27, 2026, and used it to check 91 pages that our own guides link to. Documentation was read the same day.*
 
 To protect a citation from link rot, save the cited page in the Wayback Machine before you publish. Then check that the saved copy contains the passage you rely on. Keep the copy's address in your notes, and leave the article linked to the original until that page disappears or changes.
 
-The middle step is easy to skip. We looked up the pages our own guides cite, and 83 of 91 already had an archived copy. That sounds safe. But for 20 of the 77 pages we could compare, the newest copy was missing at least one of the sentences we sampled from the live page. An archived copy existed. It might not have backed the citation.
+The middle step is easy to skip. We looked up the pages our own guides cite, and 83 of 91 already had an archived copy. That sounds safe. But for 19 of the 77 pages we could compare, the newest copy was missing at least one of the sentences we sampled from the live page. An archived copy existed. It might not have backed the citation.
 
 This guide covers how to save a page, a script that checks the copy for your passage, a rule for writing agents, and what to do when a source is already gone.
 
@@ -57,9 +57,9 @@ On December 27, 2026, we took the external pages linked from the guides on this 
 | --- | --- |
 | No archived copy | 8 |
 | Copy exists, but we could not compare it | 6 |
-| Copy has every sampled sentence | 57 |
+| Copy has every sampled sentence | 58 |
 | Copy lacks some of the sampled sentences | 14 |
-| Copy has none of them | 6 |
+| Copy has none of them | 5 |
 
 Two of the six pages we could not compare refused our request. The other four had no paragraph sentences long enough to sample.
 
@@ -114,17 +114,23 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
+from html import unescape
 from html.parser import HTMLParser
 
-AGENT = {"User-Agent": "archive-check/1.1", "Accept-Encoding": "gzip"}
+AGENT = {"User-Agent": "archive-check/1.2", "Accept-Encoding": "gzip"}
 ERRORS = (OSError, ValueError, LookupError, EOFError, zlib.error, http.client.HTTPException)
 ADDRESS = r"https?://(?:[^()\s<>]|\([^()\s<>]*\))+"
-LINK = re.compile(rf'\]\(\s*<?({ADDRESS})|<({ADDRESS})>|href="(https?://[^"]+)"'
+LINK = re.compile(rf'\]\(\s*<?({ADDRESS})|<({ADDRESS})>|href=["\'](https?://[^"\']+)["\']'
                   rf"|^ {{0,3}}\[[^\]]+\]:\s*<?({ADDRESS})", re.M)
-FENCE = re.compile(r"^(`{3}|~{3}).*?^\1", re.M | re.S)
-HIDDEN = ("script", "style", "noscript", "template")
-INLINE = {"a", "abbr", "b", "bdi", "code", "em", "font", "i", "kbd", "mark", "s", "small",
-          "span", "strong", "sub", "sup", "u", "var", "wbr"}
+FENCE = re.compile(r"^[ \t]*(`{3}|~{3}).*?^[ \t]*\1", re.M | re.S)
+HIDDEN = ("script", "style", "noscript", "template", "del", "s", "strike")
+INLINE = {"a", "abbr", "b", "bdi", "cite", "code", "dfn", "em", "font", "i", "ins", "kbd",
+          "label", "mark", "q", "samp", "small", "span", "strong", "time", "u", "var", "wbr"}
+SAME = str.maketrans({"\u2026": "...",
+                      **dict.fromkeys("\u2018\u2019\u201b", "'"),
+                      **dict.fromkeys("\u201c\u201d", '"'),
+                      **dict.fromkeys("\u2010\u2011\u2012\u2013\u2014\u2015\u2212", "-"),
+                      **dict.fromkeys("\u00ad\u200b\u200c\u200d\u2060\ufeff", None)})
 PAUSE = 5  # seconds between requests; the archive refuses connections when hurried
 
 
@@ -132,35 +138,43 @@ class ArchiveBusy(Exception):
     """The archive is refusing requests."""
 
 
-def squash(text):
-    """Ignore case, spacing and most punctuation. Keep words, numbers and the
-    symbols that change a fact: currency, signs, comparisons, 1.5 and 1,5."""
-    text = unicodedata.normalize("NFKC", text).lower()
-    text = re.sub(r"[\u2010-\u2015\u2212]", "-", text)
-    text = re.sub(r"(?<![\w-])-(?=[\d.$€£¥])", " \u2212 ", text)  # a minus, not a hyphen
-    text = re.sub(r"([%$€£¥₹+<>=#≤≥±\u2212])", r" \1 ", text)
-    text = re.sub(r"(?<!\d)[.,:]|[.,:](?!\d)|[^\w%$€£¥₹+<>=#≤≥±\u2212.,:]", " ", text)
-    return " " + " ".join(text.split()) + " "
+class Compressed(ValueError):
+    """The page is compressed in a way Python cannot open on its own."""
+
+
+def plain(text):
+    """Level out case and the style of quotes and dashes. Keep everything else."""
+    return unicodedata.normalize("NFC", text).translate(SAME).lower()
+
+
+def contains(text, passage):
+    """Is the passage in the text, whatever the spacing, and not as part of a longer
+    word or number? "costs $5" is not in "costs $5.99", nor "refundable" in "non-refundable"."""
+    parts = re.findall(r"\w+|[^\w\s]", plain(passage).strip().rstrip("."))
+    before = r"(?<![\w.,$\u20ac\u00a3-])" if parts[0].isdigit() else r"(?<!\w)(?<!\w-)"
+    after = r"(?!\w|\s*[.,:/]\d|\s*%)" if parts[-1].isdigit() else r"(?!\w)"
+    return bool(re.search(before + r"\s*".join(map(re.escape, parts)) + after, text))
 
 
 class PageText(HTMLParser):
+    """Collect visible text. Tags such as <b> do not split a word; the others do."""
+
     def __init__(self):
         super().__init__()
-        self.pieces, self.joined, self.skip = [], "", 0
+        self.pieces, self.skip = [], 0
 
     def handle_starttag(self, tag, attrs):
         self.skip += tag in HIDDEN
-        self.joined += "" if tag in INLINE else " "
+        self.pieces.append("" if tag in INLINE else " ")
 
     def handle_endtag(self, tag):
         if tag in HIDDEN and self.skip:
             self.skip -= 1
-        self.joined += "" if tag in INLINE else " "
+        self.pieces.append("" if tag in INLINE else " ")
 
     def handle_data(self, data):
         if not self.skip:
             self.pieces.append(data)
-            self.joined += data
 
 
 def get(url):
@@ -181,17 +195,25 @@ def get(url):
         body = response.read()
         if body[:2] == b"\x1f\x8b":
             body = gzip.decompress(body)
-        kind = response.headers.get("Content-Type", "")
+        elif response.headers.get("Content-Encoding", "identity").lower() not in ("identity", ""):
+            raise Compressed("compressed in a way this script does not read")
+        kind = response.headers.get("Content-Type", "").lower()
         declared = re.search(rb"<meta[^>]*charset=[\"']?([\w-]+)", body[:2048], re.I)
         charset = (response.headers.get_content_charset()
-                   or (declared and declared[1].decode()) or "utf-8")
+                   or (declared and declared[1].decode()) or "utf-8").lower()
+        charset = "cp1252" if charset in ("iso-8859-1", "latin-1", "latin1") else charset
         return body.decode(charset, "replace"), kind, response.geturl()
 
 
 def find(address, passages):
     """Return which passages are on a page, why it was not read, and its final address."""
     try:
-        html, kind, final = get(address)
+        try:
+            html, kind, final = get(address)
+        except Compressed:
+            if "id_/" not in address:
+                raise
+            html, kind, final = get(address.replace("id_/", "/", 1))  # the archive's own view
         if "html" not in kind:
             raise ValueError(f"not an HTML page ({kind.split(';')[0] or 'no type'})")
         page = PageText()
@@ -201,9 +223,8 @@ def find(address, passages):
         return [None] * len(passages), f"HTTP {error.code}", address
     except ERRORS as error:
         return [None] * len(passages), str(error) or repr(error), address
-    # Tags can split a word or separate two, so accept either reading.
-    text = squash(" ".join(page.pieces)) + "|" + squash(page.joined)
-    return [squash(p) in text for p in passages], "", final
+    text = plain("".join(page.pieces))
+    return [contains(text, p) for p in passages], "", final
 
 
 def newest_copy(url):
@@ -211,7 +232,11 @@ def newest_copy(url):
     query = urllib.parse.urlencode({"url": url, "matchType": "exact", "limit": -1,
                                     "filter": "statuscode:200", "fl": "timestamp,original"})
     line = get(f"https://web.archive.org/cdx/search/cdx?{query}")[0].strip()
-    return line.splitlines()[-1].split(" ", 1) if line else None
+    if not line:
+        return None
+    if not re.fullmatch(r"\d{14} \S+", line.splitlines()[-1]):
+        raise ValueError("the archive sent an answer this script does not understand")
+    return line.splitlines()[-1].split(" ", 1)
 
 
 def judge(copy, in_copy, copy_error, on_live, live_error):
@@ -276,7 +301,8 @@ def read_input(path):
     cited = {}
     if rows is None:
         for match in LINK.finditer(FENCE.sub("", text)):
-            cited.setdefault(next(g for g in match.groups() if g).split("#", 1)[0], [None])
+            url = unescape(next(g for g in match.groups() if g))
+            cited.setdefault(url.split("#", 1)[0], [None])
         return cited
     for number, row in enumerate(rows if isinstance(rows, list) else [rows], 1):
         url = row.get("url") if isinstance(row, dict) else None
@@ -293,6 +319,8 @@ def main(args):
     paths = [a for a in args if a != "--json"]
     if len(paths) != 1 or paths[0].startswith("-"):
         sys.exit(__doc__)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     results, busy = [], False
     for url, passages in read_input(paths[0]).items():
         rows = [("UNCHECKED", "the archive is refusing requests: try again later", None)]
@@ -357,16 +385,16 @@ The second page had a copy that was 17 days old. A check that only asked whether
 
 | Verdict | What it means | What to do |
 | --- | --- | --- |
-| `ARCHIVED` | The newest copy contains the passage | Store the archived address. Read the note: it tells you when the live page is gone or lacks the passage |
+| `ARCHIVED` | The newest copy contains the passage | Store the archived address. Read the note: it tells you when the live page is gone, unreadable or lacks the passage |
 | `SAVE` | The live page has the passage, but there is no copy, or the newest one lacks it. In a draft: there is no copy | Save the page now, then run the check again. A new capture can take hours to appear |
 | `NOT FOUND` | The passage is neither on the live page nor in the newest copy | Check the wording. If it was right when you read it, look through older copies |
-| `LOST` | The live page is gone, and the newest copy doesn't have the passage | Look through older copies, or find another source |
+| `LOST` | The live page is gone, and there is no copy, or the newest one lacks the passage | Look through older copies if there are any, or find another source |
 | `COPY ONLY` | A copy exists, but you gave no passage to look for | Add the passage, or open the copy yourself. Links in a Markdown draft never get further than this |
-| `UNCHECKED` | The archive or the page could not be read | Open it yourself. This is not a pass |
+| `UNCHECKED` | The archive or the page could not be read | Open it yourself, and save it if there is no copy. This is not a pass |
 
 Each passage gets its own verdict, so two citations of the same page can differ. The exit status is `0` only when every row is `ARCHIVED`. Add `--json` to get the results in a form you can store.
 
-You can also pass a Markdown draft instead of the JSON file to see which of its links have a copy. It reads inline and reference links, links in angle brackets and `href` attributes. It skips code blocks and addresses written as plain text.
+You can also pass a Markdown draft instead of the JSON file to see which of its links have a copy. It reads inline and reference links, links in angle brackets and `href` attributes. It skips fenced code blocks and addresses written as plain text.
 
 Two practical points:
 
@@ -389,8 +417,7 @@ An agent that finds an archived address will tend to treat the job as done. The 
   addresses the script printed.
 - Link the article to the original page. Link to an archived copy only when
   the original is gone or no longer has the passage, and say so in the text.
-- Only ARCHIVED is a pass. Report every other verdict, and every note that
-  says the live page is gone or lacks the passage.
+- Only ARCHIVED is a pass. Report every other verdict and every note.
 ```
 
 The ban on hand-built addresses matters. An archived address follows an obvious pattern, so a model can easily produce one that looks right for a capture that was never made.
@@ -414,8 +441,9 @@ Run the check again every few months on the articles that matter most, and read 
 - **It is not guaranteed to stay.** Site owners can ask the Internet Archive to exclude their pages. For claims you may have to defend, keep a private copy for your own records as well. Don't republish it.
 - **It does not prove that the source is right.** It shows what the page said at that time.
 - **It may be a poor copy.** The script reads the page's HTML and does not run JavaScript. Text that appears only after scripts run is reported as missing, even if you can see it in a browser. PDFs are reported as `UNCHECKED`.
-- **It ignores most punctuation.** Currency signs, plus and minus signs, comparison signs and decimal points count. Quotation marks, brackets and commas between words don't.
+- **It compares words, not meaning.** Numbers, currency signs and punctuation have to match. Spacing, capitals and the style of quotes and dashes don't. A passage that starts in the middle of a sentence can match a page that says "not" just before it.
 - **A match can be accidental.** A passage of two or three common words may appear anywhere on the page. Record a full sentence.
+- **It can report text as missing when you can see it.** Joined tags or a footnote number in the middle of a passage can cause this. It also counts text that is hidden on the page. Open the page when a verdict surprises you.
 - **The script reads only the newest successful copy.** An older one may have your passage, so `NOT FOUND` and `LOST` are a reason to look, not a final answer.
 
 If you need to know when a page first appeared, use the archive the other way round: see [how to find a page's publication date](/blog/find-web-page-publication-date#archive-test).
@@ -436,7 +464,7 @@ Link to the original while it works and still says what you cite. It is the publ
 
 ### Does a page in the Wayback Machine prove my citation?
 
-Only if the copy contains the passage. When we checked 77 pages that our guides cite, the newest copy lacked at least one of the sampled sentences on 20 of them. Open the copy and look for the words you rely on.
+Only if the copy contains the passage. When we checked 77 pages that our guides cite, the newest copy lacked at least one of the sampled sentences on 19 of them. Open the copy and look for the words you rely on.
 
 ### Can I archive a page automatically?
 

@@ -2127,6 +2127,14 @@ def test_published_archive_check_script_reports_the_capture_it_read(monkeypatch,
         ("Revenue moved by −5% last year", "Revenue moved by 5% last year"),
         ("Teams of > 10 seats", "Teams of < 10 seats"),
         ("Bindings for C++ are included", "Bindings for C# are included"),
+        ("Each call costs $.50 today", "Each call costs $50 today"),
+        ("Run it when status != 200", "Run it when status = 200"),
+        ("The plan costs $5.", "The plan costs $5.99"),
+        ("It can drop to 5 degrees", "It can drop to -5 degrees"),
+        ("Supported on Windows", "Unsupported on Windows"),
+        ("Refundable within 30 days", "Non-refundable within 30 days"),
+        ("Sales grew by 5", "Sales grew by 5%"),
+        ("It holds 40 users", "It holds 140 users"),
         ("The limit is 1.5 seconds", "The limit is 1,5 seconds"),
         ("The limit is 1.5 seconds", "The limit is 15 seconds"),
     ],
@@ -2140,6 +2148,64 @@ def test_published_archive_check_script_keeps_symbols_that_change_a_fact(
         pages = {COPY: f"<p>{html.escape(text)}</p>", url: f"<p>{html.escape(passage)}</p>"}
         _run_archive_check(monkeypatch, tmp_path, pages, rows, "--json")
         assert json.loads(capsys.readouterr().out)[0]["verdict"] == verdict
+
+
+@pytest.mark.parametrize(
+    ("passage", "markup"),
+    [
+        ("The plan costs $5", "The plan costs $5<sup>.99</sup>"),
+        ("It can drop to 5 degrees", "It can drop to −<span>5</span> degrees"),
+        ("Supported on Windows", "<em>Un</em>supported on Windows"),
+        ("About 106 cells", "About 10<sup>6</sup> cells"),
+        ("It costs $10 a month", "<del>It costs $10 a month</del>"),
+    ],
+)
+def test_published_archive_check_script_reads_across_tags(passage, markup):
+    scope = _archive_check_scope()
+    scope["get"] = lambda url: (f"<p>{markup}</p>", "text/html", url)
+    assert scope["find"]("https://source.example/", [passage])[0] == [False]
+
+
+@pytest.mark.parametrize(
+    ("passage", "markup"),
+    [
+        ("Use the document today", "Use the docu&shy;ment to&#8203;day"),
+        ("It doesn’t read “this”", 'It doesn\'t <i>read</i> "this"'),
+        ("It works on Linux.", "It works on Linux.<sup>3</sup> Next"),
+        ("Foo bar", "<span>Foo</span><span>bar</span>"),
+        ("Between 5%-10% of users", "Between 5% – 10% of users"),
+    ],
+)
+def test_published_archive_check_script_finds_text_a_reader_sees(passage, markup):
+    scope = _archive_check_scope()
+    scope["get"] = lambda url: (f"<p>{markup}</p>", "text/html", url)
+    assert scope["find"]("https://source.example/", [passage])[0] == [True]
+
+
+def test_published_archive_check_script_never_judges_a_body_it_cannot_read(monkeypatch):
+    import io
+    import urllib.request
+
+    requested = []
+
+    def urlopen(request, timeout):
+        requested.append(request.full_url)
+        headers = HTTPMessage()
+        headers["Content-Type"] = "text/html"
+        body = io.BytesIO(f"<p>{PASSAGE}</p>".encode())
+        if "id_/" in request.full_url or "source.example" in request.full_url[:30]:
+            headers["Content-Encoding"] = "zstd"
+            body = io.BytesIO(b"\x28\xb5\x2f\xfd")
+        body.headers, body.geturl = headers, lambda: request.full_url
+        return body
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    find = _archive_check_scope()["find"]
+    # The archive has a second view of the same capture. A live page does not.
+    assert find(COPY, [PASSAGE])[0] == [True]
+    assert requested == [COPY, COPY.replace("id_/", "/")]
+    found, reason, _ = find("https://source.example/limits", [PASSAGE])
+    assert found == [None] and "compressed" in reason
 
 
 def test_published_archive_check_script_judges_each_passage(monkeypatch, tmp_path, capsys):
