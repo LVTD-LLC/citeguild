@@ -41,6 +41,7 @@ Key facts:
 - [How to restrict an AI agent's web search to trusted domains]({{ public_site_url }}{% url 'blog_post' slug='restrict-ai-agent-web-search-domains' %}): Domain filters compared across providers, with a policy file and a link checker.
 - [Outbound links in AI-written posts]({{ public_site_url }}{% url 'blog_post' slug='outbound-links-ai-writing' %}): A link policy for writing agents: anchors, rel values, and linting.
 - [How to find internal linking opportunities with an AI agent]({{ public_site_url }}{% url 'blog_post' slug='internal-linking-opportunities' %}): A script that lists the pages a site rarely links to, a rule for an agent that proposes links by reading, and what a trial on two blogs found.
+- [robots.txt for AI crawlers]({{ public_site_url }}{% url 'blog_post' slug='robots-txt-ai-crawlers' %}): Which crawlers find pages to cite and which collect training data, what the shared training opt-out changes, a checker script, and a survey of 5,586 robots.txt files.
 - [Original research methods template]({{ public_site_url }}{% url 'blog_post' slug='original-research-methods-template' %}): A methods template for publishing research another writer can check.
 - [7 best HARO alternatives]({{ public_site_url }}{% url 'blog_post' slug='haro-alternatives' %}): Current source-request services compared by workflow, audience, pricing, and limits.
 

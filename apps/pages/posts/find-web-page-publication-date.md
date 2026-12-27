@@ -376,7 +376,7 @@ In the article itself, plain wording is enough: "Exa's search reference (undated
 
 <h2 id="your-pages">Make the dates on your own pages easy to read</h2>
 
-If you publish work you want others to cite, the same checks apply to you:
+If you publish work you want others to cite, the same checks apply to you. First make sure AI search tools [are allowed to read the page](/blog/robots-txt-ai-crawlers). Then:
 
 - **Show the date and label it.** Google's guidance suggests text such as "Published" or "Last updated" in a prominent place.
 - **Repeat it in structured data.** Use `datePublished` and `dateModified`, and make them match the visible date.

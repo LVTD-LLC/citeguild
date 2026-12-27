@@ -1459,7 +1459,7 @@ def test_publisher_methods_worksheet_is_rendered_and_discoverable(settings, clie
     article = next(item for item in schema["@graph"] if item["@type"] == "BlogPosting")
     assert article["url"] == f"https://citeguild.com{path}"
     assert article["datePublished"].startswith("2026-10-21")
-    assert article["dateModified"].startswith("2026-12-25")
+    assert article["dateModified"].startswith("2026-12-27")
     faq = next(item for item in schema["@graph"] if item["@type"] == "FAQPage")
     assert all(question["name"] in rendered for question in faq["mainEntity"])
     for route in ("landing", "blog_posts"):
@@ -2295,3 +2295,157 @@ def test_published_archive_check_script_blames_the_right_host(monkeypatch, url, 
 def test_published_archive_check_script_refuses_other_schemes():
     with pytest.raises(ValueError, match="not an http address"):
         _archive_check_scope()["get"]("file:///etc/passwd")
+
+
+def _ai_access_scope():
+    post = (Path(__file__).parent / "posts" / "robots-txt-ai-crawlers.md").read_text()
+    scope = {"__name__": "ai_access"}
+    exec(re.search(r"```python\n(.*?)```", post, re.S).group(1), scope)  # noqa: S102
+    return scope
+
+
+def _published_robots_files():
+    post = (Path(__file__).parent / "posts" / "robots-txt-ai-crawlers.md").read_text()
+    return re.findall(r"```txt\n(.*?)```", post, re.S)
+
+
+def test_ai_crawler_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    post = get_blog_post("robots-txt-ai-crawlers")
+
+    assert len(post.title) <= 60
+    assert len(post.description) <= 155
+    assert {item["@type"] for item in blog_post_schema(post)["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    for question, answer in post.faqs:
+        assert f"### {question}\n\n{answer}" in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    rendered = client.get(post_path).content.decode()
+    for anchor in re.findall(r"\]\(#([a-z-]+)\)", post.content):
+        assert f'id="{anchor}"' in rendered
+    for slug in ("original-research-methods-template", "find-web-page-publication-date"):
+        assert f"]({post_path}" in get_blog_post(slug).content
+    assert post_path in client.get("/llms.txt").content.decode()
+
+
+def test_recommended_robots_file_keeps_search_open_and_refuses_training():
+    check = _ai_access_scope()
+    groups = check["parse"](_published_robots_files()[0])
+
+    for name in [*check["SEARCH"], *check["ON_REQUEST"], "Google-Extended", "Amzn-SearchBot"]:
+        assert check["allowed"](groups, name, "/blog/post"), name
+        assert not check["allowed"](groups, name, "/account/"), name
+    for name in (
+        "GPTBot",
+        "ClaudeBot",
+        "Applebot-Extended",
+        "Amazonbot",
+        "MistralAI-Training",
+        "CCBot",
+        check["SHARED"],
+    ):
+        assert not check["allowed"](groups, name, "/blog/post"), name
+    assert list(check["warnings"](groups, "/blog/post")) == []
+
+
+def test_ai_access_warns_about_the_mistakes_the_guide_names():
+    check = _ai_access_scope()
+    lost_rules = check["parse"](_published_robots_files()[-1])
+    assert check["allowed"](lost_rules, "OAI-SearchBot", "/drafts/a")
+    assert not check["allowed"](lost_rules, "PerplexityBot", "/drafts/a")
+    assert "/drafts/" in next(check["warnings"](lost_rules, "/blog/post"))
+
+    shared = check["parse"](_published_robots_files()[1])
+    assert "Google-Extended" in next(check["warnings"](shared, "/"))
+    old = check["parse"]("User-agent: Claude-Web\nDisallow: /")
+    assert "ClaudeBot" in next(check["warnings"](old, "/"))
+
+
+@pytest.mark.parametrize(
+    ("robots", "path", "expected"),
+    [
+        ("User-agent: *\nDisallow: /", "/a", False),
+        ("User-agent: *\nDisallow:", "/a", True),
+        ("", "/a", True),
+        ("User-agent: gptbot/1.2\nDisallow: /", "/a", False),
+        ("User-agent: *\nDisallow: /\nUser-agent: GPTBot\nAllow: /", "/a", True),
+        ("User-agent: GPTBot\nDisallow: /a\nAllow: /a/b", "/a/b", True),
+        ("User-agent: GPTBot\nDisallow: /a\nAllow: /a", "/a", True),
+        ("User-agent: GPTBot\nDisallow: /*.pdf$", "/x.pdf", False),
+        ("User-agent: GPTBot\nDisallow: /*.pdf$", "/x.pdf?y=1", True),
+        ("User-agent: GPTBot\nDisallow: /b\n\nUser-agent: GPTBot\nDisallow: /a", "/a", False),
+        ("User-agent: GPTBot # training\nDisallow: /caf\u00e9", "/caf%c3%a9", False),
+        ("Disallow: /\nUser-agent: GPTBot", "/a", True),
+    ],
+)
+def test_ai_access_reads_rules_like_the_standard(robots, path, expected):
+    check = _ai_access_scope()
+    assert check["allowed"](check["parse"](robots), "GPTBot", check["normal"](path)) is expected
+
+
+def test_ai_access_does_not_read_a_training_preference_from_the_wildcard():
+    check = _ai_access_scope()
+    groups = check["parse"]("User-agent: *\nDisallow: /")
+    assert check["allowed"](groups, check["SHARED"], "/")
+    assert not check["allowed"](groups, "GPTBot", "/")
+
+
+@pytest.mark.parametrize(
+    ("robots", "status"),
+    [
+        ("User-agent: GPTBot\nDisallow: /", 0),
+        ("User-agent: PerplexityBot\nDisallow: /blog/", 1),
+        (None, 2),
+    ],
+)
+def test_ai_access_exit_status(tmp_path, capsys, robots, status):
+    path = tmp_path / "robots.txt"
+    if robots is not None:
+        path.write_text(robots)
+    assert _ai_access_scope()["main"](["--file", str(path), "/blog/post"]) == status
+    output = capsys.readouterr()
+    assert ("nothing was checked" in output.err) is (status == 2)
+
+
+@pytest.mark.parametrize(
+    ("code", "readable"), [(404, True), (403, True), (429, False), (503, False)]
+)
+def test_ai_access_treats_only_a_missing_file_as_no_rules(monkeypatch, code, readable):
+    import urllib.error
+    import urllib.request
+
+    def refuse(request, timeout):
+        raise urllib.error.HTTPError(request.full_url, code, "", {}, None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
+    assert _ai_access_scope()["main"](["https://source.example/a"]) == (0 if readable else 2)
+
+
+def test_ai_access_does_not_pass_a_file_it_could_not_use(monkeypatch, tmp_path, capsys):
+    import gzip
+    import io
+    import urllib.request
+
+    main = _ai_access_scope()["main"]
+    page = tmp_path / "robots.txt"
+    page.write_text("\n<!doctype html><title>Not found</title>")
+    assert main(["--file", str(page), "/a"]) == 2
+    page.write_text("User-agent: *\nDissalow: /")
+    assert main(["--file", str(page), "/a"]) == 0
+    assert "'Dissalow: /'" in capsys.readouterr().out
+
+    def serve(body, encoding):
+        reply = io.BytesIO(body)
+        reply.headers = {"Content-Encoding": encoding}
+        monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: reply)
+        return main(["https://source.example/a"])
+
+    packed = gzip.compress(b"User-agent: *\nDisallow: /")
+    assert serve(packed, "GZIP") == 1
+    assert serve(packed[:12] + b"broken" + packed[18:], "gzip") == 2
