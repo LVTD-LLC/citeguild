@@ -2,7 +2,7 @@
 title: "Outbound Links in AI-Written Posts: A Link Policy for Writing Agents"
 description: "A link policy for AI writing agents: link the page behind each claim, write descriptive anchors, pick rel values by relationship and lint the draft."
 published_at: "2026-12-15"
-updated_at: "2026-12-25"
+updated_at: "2026-12-27"
 author: "CiteGuild"
 keywords: ["outbound links in blog posts", "external links best practices", "how many external links per blog post", "AI writing agent link policy", "nofollow vs sponsored"]
 topics: ["AI writing agents", "outbound links", "editorial workflows"]
@@ -62,6 +62,7 @@ Point the link at the page that contains the support, not at the organization th
 - **The primary page when one exists.** A vendor's own pricing page beats a blog post summarizing it. A study beats a news story about the study. If you cite the summary, say so in the sentence.
 - **A clean URL.** Strip tracking parameters such as `utm_source`, `gclid` and `fbclid` that the agent picked up while browsing. They make the link longer, can attribute your readers to someone else's campaign and are not part of the source. If the draft came from a chat app, also look for [leftover citation codes](/blog/ai-citation-markers) such as `turn0search0`.
 - **A section link when the page is long.** If the page has a heading anchor near the passage, link to it, so the reader lands at the evidence instead of the top of a long page.
+- **A page you have saved.** Sources move and get rewritten. [Archive the page before you publish](/blog/archive-cited-sources), and keep the live link in the article until it stops working.
 
 A homepage link is still right when the sentence names the product or organization itself, for example in a list of tools. The check below lets you mark those lines so it stops flagging them.
 

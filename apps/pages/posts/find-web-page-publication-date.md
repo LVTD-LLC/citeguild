@@ -2,11 +2,11 @@
 title: "How to Find the Publication Date of a Web Page"
 description: "Find when a web page was published or updated, know which date to trust, and run a tested script that checks it against the Wayback Machine."
 published_at: "2026-12-22"
-updated_at: "2026-12-22"
+updated_at: "2026-12-27"
 author: "CiteGuild"
 keywords: ["how to find publication date of website", "when was a web page published", "when was a web page last updated", "check source date"]
 topics: ["source selection", "citation verification", "AI writing agents"]
-related: [stop-ai-inventing-citations, find-sources-ai-writing, original-research-methods-template]
+related: [stop-ai-inventing-citations, archive-cited-sources, find-sources-ai-writing]
 howto_steps:
   - name: "Read the date on the page"
     text: "Look near the headline and at the end of the article. Note whether the label says published or updated."
@@ -127,6 +127,8 @@ The test works in one direction only:
 - **A later capture proves nothing.** The archive may have found the page years after it went live, or the site may have moved it to a new URL.
 - **No capture proves nothing.** The Internet Archive says some sites are missing because [its crawlers did not know about them](https://help.archive.org/help/using-the-wayback-machine/), or because access was blocked.
 - **An earlier capture can be a different page.** A URL can change purpose or owner. In our sample, a 2008 capture of a company's home page showed an unrelated site. Open the capture before you draw a conclusion.
+
+The archive also protects the citation itself. Our guide to [archiving the sources you cite](/blog/archive-cited-sources) checks that a copy contains your passage.
 
 <h2 id="script">Check a page's dates with a script</h2>
 

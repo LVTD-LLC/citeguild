@@ -2,11 +2,11 @@
 title: "How to Stop an AI Writing Agent From Inventing Citations"
 description: "Keep a list of what your agent retrieved, record the passage behind each link, and run a pre-publish check that blocks invented or drifted citations."
 published_at: "2026-12-14"
-updated_at: "2026-12-24"
+updated_at: "2026-12-27"
 author: "CiteGuild"
 keywords: ["stop AI from making up citations", "AI fake citations", "AI agent invented sources", "verify AI citations before publishing"]
 topics: ["AI writing agents", "citation verification", "editorial workflows"]
-related: [outbound-links-ai-writing, restrict-ai-agent-web-search-domains, find-web-page-publication-date]
+related: [outbound-links-ai-writing, archive-cited-sources, find-web-page-publication-date]
 howto_steps:
   - name: "Record every source the agent retrieves"
     text: "Before drafting, append each page the agent actually fetched or found to sources.json, with its URL and title. Links that are not in this file may not be cited."
@@ -272,7 +272,7 @@ Each cited link produces one line per evidence row:
 | --- | --- | --- |
 | `FAIL … cited but never retrieved in this run` | The URL is not in `sources.json`. It may be invented, remembered from training data, or retrieved in an earlier session. | Retrieve and read it now, or delete the link and narrow the claim. |
 | `FAIL … cited with no evidence row` | A real retrieved page is linked, but nobody recorded what it supports. | Open the page and add a row, or remove the link. |
-| `FAIL … HTTP 404` | The page is gone or the URL is wrong. | Find the current URL or an archived copy you can cite honestly, or remove the claim. |
+| `FAIL … HTTP 404` | The page is gone or the URL is wrong. | Find the current URL or [an archived copy that still has the passage](/blog/archive-cited-sources#repair), or remove the claim. |
 | `FAIL … passage not on page` | The quoted text is not on the live page. The quote may be paraphrased, invented or out of date. | Copy the passage again from the page, or treat the claim as unsupported. |
 | `FAIL … claim numbers [...] not in passage` | The claim states a number the passage does not. This is the common drift case. | Correct the number, or quote a passage that contains it. |
 | `UNCHECKED …` | The page blocked the request, timed out, returned an error other than 404, or is not HTML (a PDF, for example). | A person opens the page and checks the passage. Do not treat it as a pass. |
@@ -288,7 +288,7 @@ The script proves three narrow things: the agent retrieved the page, the quoted 
 - **A claim that says more than the quote.** "Can reduce" in the passage becomes "reduces" in the draft. Wording changes like this have no number to catch.
 - **A weak source.** The page exists and says what you quoted, but it is an unsourced summary of someone else's study. Trace it back to the [original evidence](/blog/find-sources-ai-writing#trace-original-evidence).
 - **Pages rendered by JavaScript.** If the text is not in the HTML the server returns, the passage will not be found. Confirm by hand and note it in the row.
-- **Pages that changed after you read them.** The check compares against today's page. Record the date you read it and keep a copy when the claim matters. The page's own dates need care too: see [how to find a page's publication date](/blog/find-web-page-publication-date#where-dates-live).
+- **Pages that changed after you read them.** The check compares against today's page. Record the date you read it, and [check that an archived copy has your passage](/blog/archive-cited-sources#check) when the claim matters. That script reads the same `evidence.json`. The page's own dates need care too: see [how to find a page's publication date](/blog/find-web-page-publication-date#where-dates-live).
 
 Use the script to remove the mechanical failures so that an editor's time goes to these judgment calls. The [review after the last rewrite](/blog/find-sources-ai-writing#review-before-publishing) in the source-selection guide lists the editorial checks that still apply.
 
