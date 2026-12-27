@@ -2,11 +2,11 @@
 title: "Original Research Methods Template"
 description: "Publish research another writer can check: copy a methods template, trace a worked example, and keep missing answers out of unsupported claims."
 published_at: "2026-10-21"
-updated_at: "2026-12-25"
+updated_at: "2026-12-27"
 author: "CiteGuild"
 keywords: ["original research methods template", "publisher research methodology", "source-worthy research"]
 topics: ["editorial source discovery", "original research", "publisher workflows"]
-related: [haro-alternatives, find-sources-ai-writing, internal-linking-opportunities]
+related: [robots-txt-ai-crawlers, haro-alternatives, internal-linking-opportunities]
 howto_steps:
   - name: "Define the question and counting rules"
     text: "Name the reader decision, unit, selection rules and treatment of missing evidence before collecting results."
@@ -203,7 +203,7 @@ Keep findings separate from interpretation. “The inspected documentation names
 
 Publish the finding, date, method and appropriate supporting material together. Retain a correction route and a dated account of changes. If a source changes or an error is found, explain what changed in the result. When repeating a study, preserve comparable rules or disclose the differences before presenting a trend.
 
-When the research is public, open the finished article while signed out. Check that the finding and method are readable, then look for the full article URL in your site's public XML sitemap. For example, you can find this article's full URL in [CiteGuild's public sitemap](/sitemap.xml). The sitemap is the list; the article is the evidence.
+When the research is public, open the finished article while signed out. Check that the finding and method are readable, then look for the full article URL in your site's public XML sitemap. For example, you can find this article's full URL in [CiteGuild's public sitemap](/sitemap.xml). The sitemap is the list; the article is the evidence. Then check that your robots.txt file [lets AI search crawlers read the article](/blog/robots-txt-ai-crawlers#checker), because a rule meant for training crawlers can shut them out too.
 
 A new study starts with no links from your older articles. Check which of them discuss the same question, and link to the study where a reader would want the evidence. Our guide to [finding internal linking opportunities](/blog/internal-linking-opportunities) has a script and an agent rule for that.
 
