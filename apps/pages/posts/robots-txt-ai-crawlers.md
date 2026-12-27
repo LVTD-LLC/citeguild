@@ -71,6 +71,8 @@ Two more names are worth knowing. `CCBot` collects pages for Common Crawl, a pub
 
 This file keeps every page except `/account/` open to search crawlers and refuses the training crawlers it names. It allows training by Google, for a reason explained [below](#google), and it does not cover Meta or ByteDance. Change the paths and the sitemap address to your own.
 
+**Before you copy it:** if your pages use `noarchive` or `nocache` to stay out of Bing's AI answers, read the [Bing note](#bing-note). The `__usage_ai-training` line can cancel those tags.
+
 ```txt
 # Everyone, including AI search crawlers
 User-agent: *
