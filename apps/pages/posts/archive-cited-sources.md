@@ -2,7 +2,7 @@
 title: "How to Archive Your Sources Before Link Rot Breaks Your Citations"
 description: "Save a copy of every page you cite, check that the copy still has your passage, and repair dead links honestly. With a tested script and survey."
 published_at: "2026-12-27"
-updated_at: "2026-12-27"
+updated_at: "2026-12-28"
 author: "CiteGuild"
 keywords: ["prevent link rot", "archive a web page for citation", "Wayback Machine Save Page Now", "archive cited sources", "fix broken external links"]
 topics: ["citation verification", "outbound links", "editorial workflows"]
@@ -31,7 +31,7 @@ faqs:
     answer: "Some sites block archiving, and some pages need a login. Keep the exact passage, the address and the date you read it in your notes, with a private copy for your own records. If the claim matters, look for a second source that can be archived."
 ---
 
-*We tested the script on this page on December 27, 2026, and used it to check 91 pages that our own guides link to. Documentation was read the same day.*
+*We tested the script on this page on December 27, 2026, and used it to check 91 pages that our own guides link to. Documentation was read the same day. On December 28 we updated the script to accept passages copied from a Markdown version of a page.*
 
 To protect a citation from link rot, save the cited page in the Wayback Machine before you publish. Then check that the saved copy contains the passage you rely on. Keep the copy's address in your notes, and leave the article linked to the original until that page disappears or changes.
 
@@ -117,11 +117,13 @@ import zlib
 from html import unescape
 from html.parser import HTMLParser
 
-AGENT = {"User-Agent": "archive-check/1.2", "Accept-Encoding": "gzip"}
+AGENT = {"User-Agent": "archive-check/1.3", "Accept-Encoding": "gzip"}
 ERRORS = (OSError, ValueError, LookupError, EOFError, zlib.error, http.client.HTTPException)
 ADDRESS = r"https?://(?:[^()\s<>]|\([^()\s<>]*\))+"
-LINK = re.compile(rf'\]\(\s*<?({ADDRESS})|<({ADDRESS})>|href=["\'](https?://[^"\']+)["\']'
-                  rf"|^ {{0,3}}\[[^\]]+\]:\s*<?({ADDRESS})", re.M)
+LINK = re.compile(rf'\]\(\s*<?({ADDRESS})|<({ADDRESS})>|href\s*=\s*["\']?\s*(https?://[^"\'\s>]+)'
+                  rf"|^[ \t]*(?:(?:[>*+-]|\d+[.)])[ \t]*)*\[[^\]]+\]:\s*<?({ADDRESS})",
+                  re.M | re.I)
+MONEY = "$\u20ac\u00a3\u00a5\u20b9\u20a9"
 FENCE = re.compile(r"^[ \t]*(`{3}|~{3}).*?^[ \t]*\1", re.M | re.S)
 HIDDEN = ("script", "style", "noscript", "template", "del", "s", "strike")
 INLINE = {"a", "abbr", "b", "bdi", "cite", "code", "dfn", "em", "font", "i", "ins", "kbd",
@@ -143,17 +145,42 @@ class Compressed(ValueError):
 
 
 def plain(text):
-    """Level out case and the style of quotes and dashes. Keep everything else."""
-    return unicodedata.normalize("NFC", text).translate(SAME).lower()
+    """Level out case, spacing and the style of quotes and dashes. Keep everything else."""
+    return " ".join(unicodedata.normalize("NFC", text).translate(SAME).lower().split())
+
+
+def unmark(text):
+    """Drop Markdown marks: agents often read pages as Markdown."""
+    # A list, quote or heading mark, unless it may be the sign of a number.
+    marks = rf"^\s*(?:(?:[*+>-]|#{{1,6}}|\d+[.)])\s+)+(?![-+\s\d{MONEY}])"
+    text = re.sub(marks, "", text, flags=re.M)
+    text = re.sub(r"<(https?://[^\s>]+)>", r"\1", text)
+    text = re.sub(r"(!?)\[([^\[\]]*)\](?:\((?:[^()]|\([^()]*\))*\)|\[[^\[\]]*\])",
+                  lambda link: "" if link[1] else link[2], text).replace("`", "")
+    for _ in range(2):  # bold and italic can be nested
+        text = re.sub(r"(?<!\w)(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?!\w)", r"\2", text)
+    text = re.sub(r"(?<!\w)\*\*(?=\S)|(?<=\S)\*\*(?!\w)", "", text)  # half of a pair
+    return re.sub(r"\\([^\w\s])", r"\1", text)
 
 
 def contains(text, passage):
-    """Is the passage in the text, whatever the spacing, and not as part of a longer
-    word or number? "costs $5" is not in "costs $5.99", nor "refundable" in "non-refundable"."""
+    """Is the passage in the text, as written or without its Markdown marks?"""
+    return any(re.search(r"[^\W_]", form) and matches(text, form)
+               for form in (passage, unmark(passage)))
+
+
+def matches(text, passage):
+    """Ignore spacing, but not a longer word or number: "costs $5" is not in
+    "costs $5.99", nor "refundable" in "non-refundable"."""
     parts = re.findall(r"\w+|[^\w\s]", plain(passage).strip().rstrip("."))
-    before = r"(?<![\w.,$\u20ac\u00a3-])" if parts[0].isdigit() else r"(?<!\w)(?<!\w-)"
-    after = r"(?!\w|\s*[.,:/]\d|\s*%)" if parts[-1].isdigit() else r"(?!\w)"
-    return bool(re.search(before + r"\s*".join(map(re.escape, parts)) + after, text))
+    before, after = r"(?<!\w)(?<!\w-)", r"(?!\w)"
+    if parts[0][0].isdigit():
+        before = rf"(?<![\w.,{MONEY}-])(?<![{MONEY}]\s)"
+    if parts[-1][0].isdigit():
+        after = rf"(?!\w|\s*[.,:/]\d|-\d|\s*%|\s?[{MONEY}](?!\s?\d))"
+    pattern = r"\s*".join(map(re.escape, parts))
+    pattern = re.sub(r"(?<=\d)\\s\*(?=\d)", r"\\s+", pattern)  # "1 5" is not "15"
+    return bool(re.search(before + pattern + after, text))
 
 
 class PageText(HTMLParser):
@@ -301,7 +328,8 @@ def read_input(path):
     cited = {}
     if rows is None:
         for match in LINK.finditer(FENCE.sub("", text)):
-            url = unescape(next(g for g in match.groups() if g))
+            url = next(g for g in match.groups() if g)
+            url = re.sub(r"&#?\w+;", lambda entity: unescape(entity[0]), url)
             cited.setdefault(url.split("#", 1)[0], [None])
         return cited
     for number, row in enumerate(rows if isinstance(rows, list) else [rows], 1):
@@ -441,7 +469,7 @@ Run the check again every few months on the articles that matter most, and read 
 - **It is not guaranteed to stay.** Site owners can ask the Internet Archive to exclude their pages. For claims you may have to defend, keep a private copy for your own records as well. Don't republish it.
 - **It does not prove that the source is right.** It shows what the page said at that time.
 - **It may be a poor copy.** The script reads the page's HTML and does not run JavaScript. Text that appears only after scripts run is reported as missing, even if you can see it in a browser. PDFs are reported as `UNCHECKED`.
-- **It compares words, not meaning.** Numbers, currency signs and punctuation have to match. Spacing, capitals and the style of quotes and dashes don't. A passage that starts in the middle of a sentence can match a page that says "not" just before it.
+- **It compares words, not meaning.** Numbers, currency signs and punctuation have to match. Spacing, capitals, common Markdown marks and the style of quotes and dashes don't. A passage that starts in the middle of a sentence can match a page that says "not" just before it.
 - **A match can be accidental.** A passage of two or three common words may appear anywhere on the page. Record a full sentence.
 - **It can report text as missing when you can see it.** Joined tags or a footnote number in the middle of a passage can cause this. It also counts text that is hidden on the page. Open the page when a verdict surprises you.
 - **The script reads only the newest successful copy.** An older one may have your passage, so `NOT FOUND` and `LOST` are a reason to look, not a final answer.
