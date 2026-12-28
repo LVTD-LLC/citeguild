@@ -1,3 +1,7 @@
+## 2026-12-28
+
+- Fix the citation check script in the invented-citations guide. It ignored punctuation when it looked for a quoted passage, so $29 passed on a page that says €29, "-5%" as "+5%" and `!=` as `=`. Symbols now have to match, a claim fails when its passage gives the number with another currency sign, and reference-style links are checked instead of skipped. A draft with evidence rows but no readable links no longer passes. More passages copied from a Markdown version of a page match: of 998 sentences sampled that way from 86 pages our guides cite, the old script found 895 and the new one 974. The archive check script accepts Markdown passages too. The guide says what changed for readers who copied the first version. Tests run both published scripts on the same cases.
+
 ## 2026-12-27
 
 - Publish a guide to robots.txt for AI crawlers. It separates the crawlers that find pages to cite from the ones that collect training data, explains the shared `__usage_ai-training` opt-out announced on October 30, 2026 and the Google-Extended trade-off, and includes a file to copy and a standard-library `ai_access.py` checker. A survey made on December 27, 2026 read 5,586 usable robots.txt files from the 10,000 most popular domains: of the 854 that close `GPTBot` by name, 351 also close at least one AI search crawler on the home page. Tests run the exact published script and the recommended file. Link it from the research-methods and publication-date guides and `/llms.txt`.

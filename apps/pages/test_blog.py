@@ -831,6 +831,151 @@ def test_published_citation_check_script_blocks_invented_and_drifted_citations(t
     assert "OK " not in out
 
 
+def _citation_check_scope():
+    post = (Path(__file__).parent / "posts" / "stop-ai-inventing-citations.md").read_text()
+    scope = {"__name__": "check_citations"}
+    exec(re.search(r"```python\n(.*?)```", post, re.S).group(1), scope)  # noqa: S102
+    return scope
+
+
+def _published_matchers():
+    """Both guides print the same matching code, so a row gets the same answer from each."""
+
+    def on_page(scope, markup, passage):
+        page = scope["PageText"]()
+        page.feed(markup)
+        page.close()
+        return scope["contains"](scope["plain"]("".join(page.pieces)), passage)
+
+    return [
+        lambda markup, passage, scope=scope: on_page(scope, markup, passage)
+        for scope in (_citation_check_scope(), _archive_check_scope())
+    ]
+
+
+@pytest.mark.parametrize(
+    ("passage", "page"),
+    [
+        ("It costs $29 a month", "It costs €29 a month"),
+        ("It costs **$29** a month", "It costs €29 a month"),
+        ("Revenue moved by -5% last year", "Revenue moved by +5% last year"),
+        ("Run it when `status != 200`", "Run it when status = 200"),
+        ("Bindings for C++ are included", "Bindings for C# are included"),
+        ("The plan costs $5.", "The plan costs $5.99"),
+        ("[Supported](https://source.example/) on Windows", "Unsupported on Windows"),
+        # The passage stops at the number, and the page goes on with its currency.
+        ("It costs 29", "It costs 29 € a month"),
+        ("29 a month", "Only € 29 a month"),
+        ("29 a month", "Only ¥29 a month"),
+        ("29 a month", "Only €\n  29 a month"),
+        ("29M last year", "It made €29M last year"),
+        ("29M last year", "It made 3.29M last year"),
+        ("Revenue was 1.5M", "Revenue was 1.5M € in May"),
+        ("Up to 5", "Up to 5-10 users"),
+        ("-   5% on last year", "5% on last year"),
+        ("5 degrees colder", "Now -5 degrees colder"),
+        ("Up to 1 5 users", "Up to 15 users"),
+        ("2 ** 3 is 8", "23 is 8"),
+        ("- 5% on last year", "5% on last year"),
+        ("~~Free~~ for teams", "Free for teams"),
+    ],
+)
+def test_published_scripts_keep_symbols_that_change_a_fact(passage, page):
+    for on_page in _published_matchers():
+        assert not on_page(f"<p>{html.escape(page)}</p>", passage)
+
+
+@pytest.mark.parametrize(
+    ("passage", "markup"),
+    [
+        (
+            "Set `max_uses` in [the API](https://source.example/a_(b)) first",
+            "Set <code>max_uses</code> in <a href='/a'>the API</a> first",
+        ),
+        ("***Both*** plans cost *$29* a month", "<b><i>Both</i></b> plans cost <i>$29</i> a month"),
+        ("**Note:** keep a_b_c as it is", "<b>Note:</b> keep a_b_c as it is"),
+        ("Price.** It costs $29 a month", "<b>Price.</b> It costs $29 a month"),
+        ("- The plan is [free][1] for teams", "The plan is <a href='/f'>free</a> for teams"),
+        ("### 2. Save the page first", "Save the page first"),
+        ("![Chart](https://source.example/a.png) Sales grew", "<img alt='Chart'>Sales grew"),
+        ("See <https://source.example/a> for more", "See https://source.example/a for more"),
+        ("> 5 users need a plan", "&gt; 5 users need a plan"),
+        ("In 2024", "In 2024 €5 was paid"),
+        ("5 \\* 3 is 15", "5 * 3 is 15"),
+    ],
+)
+def test_published_scripts_accept_passages_copied_as_markdown(passage, markup):
+    for on_page in _published_matchers():
+        assert on_page(f"<p>{markup}</p>", passage)
+
+
+@pytest.mark.parametrize("passage", ["", " ", "***", "`_`"])
+def test_published_scripts_never_match_a_passage_without_words(passage):
+    for on_page in _published_matchers():
+        assert not on_page("<p>Any *** text _ here</p>", passage)
+
+
+@pytest.mark.parametrize(
+    ("claim", "passage", "missing"),
+    [
+        ("It costs $29", "Only €29 a month", ["$29"]),
+        ("It costs $29", "Nur 29 € im Monat", ["$29"]),
+        ("It costs €29", "Nur 29 € im Monat", []),
+        ("It costs $29", "It costs ¥29, ₹29 or ₩29", ["$29"]),
+        ("It costs $29", "Only €\n\n29 a month", ["$29"]),
+        ("It costs $29", "It costs 29 dollars", []),
+        ("It holds 1,500 rows", "Up to 1500 rows", []),
+        ("It takes 15 seconds", "It takes 1,5 seconds", ["15"]),
+        ("It grew by 5%", "It grew by 5", ["5%"]),
+        ("Either £5 or $6", "Either £6 or $5", ["£5", "$6"]),
+    ],
+)
+def test_published_citation_check_script_compares_numbers(claim, passage, missing):
+    assert _citation_check_scope()["missing_numbers"](claim, passage) == missing
+
+
+@pytest.mark.parametrize(
+    ("draft", "status", "output"),
+    [
+        ("[a][1]\n\n[1]: https://source.example/Limit_(rate)", 0, "OK "),
+        ("[a](https://source.example/Limit_(rate)#top)", 0, "OK "),
+        ("> [a][1]\n>\n> [1]: <https://source.example/invented>", 1, "never retrieved"),
+        ("- [a][1]\n\n    [1]: https://source.example/invented", 1, "never retrieved"),
+        ("[a](HTTPS://source.example/invented)", 1, "never retrieved"),
+        ("<a HREF = https://source.example/invented>a</a>", 1, "never retrieved"),
+        ("<a href='https://source.example/invented'>a</a>", 1, "never retrieved"),
+        # Evidence without a link to check it against is not a pass.
+        ("See https://source.example/plain", 1, "NOTE no links found in the draft"),
+    ],
+)
+def test_published_citation_check_script_reads_link_styles(tmp_path, capsys, draft, status, output):
+    scope = _citation_check_scope()
+    scope["fetch_text"] = lambda url: "the limit is 40 requests."
+    url = "https://source.example/Limit_(rate)"
+    # A number inside a link address does not support a claim.
+    rows = [{"claim": "40 requests", "url": url, "passage": "The limit is 40 [requests](/v9)"}]
+    files = {"draft.md": draft, "sources.json": json.dumps([{"url": url}])}
+    for name, content in {**files, "evidence.json": json.dumps(rows)}.items():
+        (tmp_path / name).write_text(content)
+    paths = [str(tmp_path / name) for name in ("draft.md", "sources.json", "evidence.json")]
+    assert scope["main"](*paths) == status
+    assert output in capsys.readouterr().out
+
+    rows[0]["claim"] = "9 requests"
+    (tmp_path / "evidence.json").write_text(json.dumps(rows))
+    if output == "OK ":
+        assert scope["main"](*paths) == 1
+
+
+def test_published_citation_check_script_keeps_query_strings():
+    norm_url = _citation_check_scope()["norm_url"]
+    assert norm_url("https://a.example/p?a=1&region=us&copy=2") == (
+        "https://a.example/p?a=1&region=us&copy=2"
+    )
+    assert norm_url("https://a.example/p?a=1&amp;b=2#top") == "https://a.example/p?a=1&b=2"
+    assert norm_url("HTTPS://a.example/P/") == "https://a.example/P"
+
+
 def test_outbound_link_policy_guide_meets_content_contract(settings, client):
     settings.SITE_URL = "https://citeguild.com"
     settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
