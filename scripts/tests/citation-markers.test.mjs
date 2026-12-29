@@ -14,6 +14,9 @@ const statuses = (text) =>
 // and in public bug reports. Wording is ours.
 const LOST = {
   oaicite: "Sales rose :contentReference[oaicite:16]{index=16}.",
+  "content reference": 'Sales rose. :chatgpt-content-reference{index="0"}',
+  "content reference in JSON": 'Sales rose. :chatgpt-content-reference{index=\\"12\\"}',
+  "citation address": "Sales rose (chatgpt://url-citation?citation-number=0).",
   "oaicite two colons": "Sales rose ::contentReference[oaicite:0]{index=0}.",
   "oaicite after a zero-width space": "Sales rose\u200B:contentReference[oaicite:0]{index=0}.",
   "wrapped search": "Sales rose. \uE200cite\uE202turn0search1\uE201",
@@ -50,6 +53,71 @@ for (const [name, text] of Object.entries(LOST)) {
     assert.match(reviewDraft(text)[0].sentence, /Sales rose/);
   });
 }
+
+test("a ChatGPT citation link keeps its words and loses its address", () => {
+  const text = "Sales rose [example.org](chatgpt://url-citation?citation-number=0).";
+  assert.equal(repairDraft(text), "Sales rose example.org [NEEDS SOURCE].");
+  assert.equal(repairDraft(text, { flag: false }), "Sales rose example.org.");
+  assert.deepEqual(statuses(text), ["lost"]);
+  assert.equal(reviewDraft(text)[0].markers[0].detail, "chatgpt://url-citation?citation-number=0");
+});
+
+test("a ChatGPT link on a name is removed without asking for a source", () => {
+  const text =
+    "**[Acme [UK]](chatgpt://generic-entity?number=0)** sells [Pot 2](<chatgpt://product-detail?product-number=1>).";
+  assert.equal(repairDraft(text), "**Acme [UK]** sells Pot 2.");
+  assert.deepEqual(statuses(text), ["app", "app"]);
+  const [entry, ...rest] = reviewDraft(text);
+  assert.deepEqual([entry.sentence, rest], ["Acme [UK]** sells Pot 2.", []]);
+  assert.equal(
+    reviewDraft("Sales fell in May. [Acme](chatgpt://generic-entity?number=0) rose.")[0].sentence,
+    "Acme rose.",
+  );
+  assert.deepEqual(statuses("Open chatgpt://codex or [tabs](chatgpt://settings?tab-number=5)."), []);
+});
+
+test("a citation code inside the words of a ChatGPT link is still found", () => {
+  const text = '[Acme :chatgpt-content-reference{index="0"}](chatgpt://generic-entity?number=0) rose.';
+  assert.deepEqual(statuses(text), ["lost", "app"]);
+  assert.equal(repairDraft(text), "Acme [NEEDS SOURCE] rose.");
+});
+
+test("ChatGPT links side by side do not run together", () => {
+  const cite = (label, number) => `[${label}](chatgpt://url-citation?citation-number=${number})`;
+  const text = `Rose ${cite("x.org", 0)}${cite("y.org", 1)} fast.`;
+  assert.equal(repairDraft(text), "Rose x.org [NEEDS SOURCE] y.org [NEEDS SOURCE] fast.");
+  assert.equal(repairDraft(text, { flag: false }), "Rose x.org y.org fast.");
+  assert.equal(repairDraft("Rose[cite: 1][cite_start]Fell[cite: 2]."), "Rose [NEEDS SOURCE] Fell [NEEDS SOURCE].");
+});
+
+test("a ChatGPT address inside HTML or an image is left alone", () => {
+  for (const text of [
+    '<a href="chatgpt://url-citation?citation-number=0">x</a>',
+    "<chatgpt://url-citation?citation-number=0>",
+    "![logo](chatgpt://generic-entity?number=0)",
+    "See chatgpt://generic-entity?number=0 here.",
+  ]) {
+    assert.deepEqual(statuses(text), ["check"], text);
+    assert.equal(repairDraft(text), text);
+  }
+});
+
+test("a content reference that stands for a reply or a file is left for a person", () => {
+  for (const text of [
+    '::chatgpt-content-reference{index="1" source_message_id="0a-1b"}',
+    'Before.\n\n> ::chatgpt-content-reference{index="0"}',
+    '1. ::chatgpt-content-reference{index="0"}',
+    ':chatgpt-content-reference{index="3"}[report.html](sandbox:/mnt/data/report.html)',
+  ]) {
+    assert.deepEqual(statuses(text), ["check"], text);
+    assert.equal(repairDraft(text), text);
+  }
+  assert.equal(
+    repairDraft('As follows::chatgpt-content-reference{index="0"} next'),
+    "As follows: [NEEDS SOURCE] next",
+  );
+  assert.equal(repairDraft('Rose ::chatgpt-content-reference{index="0"} mid'), "Rose [NEEDS SOURCE] mid");
+});
 
 test("keeps the link that an oai_citation marker still carries, without tracking", () => {
   const text =
@@ -264,6 +332,9 @@ test("review time stays short on awkward input", () => {
     "open tags": "<grok-card ".repeat(18000),
     spaces: `${" ".repeat(200000)}citeturn0search0`,
     brackets: "[".repeat(200000),
+    "open links": "[a [b] ".repeat(30000),
+    "opening tags": "[cite_start]".repeat(15000),
+    "content references": ':chatgpt-content-reference{index="1"}[a '.repeat(5000),
     backticks: "` `` ".repeat(40000),
   })) {
     const started = performance.now();

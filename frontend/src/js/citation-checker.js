@@ -5,6 +5,7 @@ const LABELS = {
   link: "Link kept",
   file: "File name only",
   lost: "Source lost",
+  app: "Link removed, words kept",
   check: "Look at this one",
 };
 
@@ -18,6 +19,7 @@ function summary(entries) {
   const parts = [
     [count("lost") + count("file"), "needs a source", "need a source"],
     [count("link"), "still has a link", "still have a link"],
+    [count("app"), "has a link that only ChatGPT can open", "have links that only ChatGPT can open"],
     [count("check"), "needs a look", "need a look"],
   ]
     .filter(([total]) => total > 0)

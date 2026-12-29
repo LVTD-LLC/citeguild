@@ -1,3 +1,7 @@
+## 2026-12-29
+
+- Explain ChatGPT's newer citation codes in the citation-codes guide: `:chatgpt-content-reference{index="0"}`, `chatgpt://url-citation?citation-number=0` and `chatgpt://generic-entity?number=0`. People already reached the guide by searching for them, but it did not mention them. A new section says what each one stands for, which are not sources at all, and what was left in 470 public files that contain the first code, read on December 29, 2026: 270 had no web address anywhere. The checker on the page and the published `grep` command find the new codes. The checker keeps the words of a `chatgpt://` link, removes the address, and asks for a source only when a citation is missing.
+
 ## 2026-12-28
 
 - Fix the citation check script in the invented-citations guide. It ignored punctuation when it looked for a quoted passage, so $29 passed on a page that says €29, "-5%" as "+5%" and `!=` as `=`. Symbols now have to match, a claim fails when its passage gives the number with another currency sign, and reference-style links are checked instead of skipped. A draft with evidence rows but no readable links no longer passes. More passages copied from a Markdown version of a page match: of 998 sentences sampled that way from 86 pages our guides cite, the old script found 895 and the new one 974. The archive check script accepts Markdown passages too. The guide says what changed for readers who copied the first version. Tests run both published scripts on the same cases.

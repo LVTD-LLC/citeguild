@@ -1899,6 +1899,10 @@ def test_citation_codes_guide_meets_content_contract(settings, client):
 @pytest.mark.parametrize(
     ("line", "found"),
     [
+        ('Rose. :chatgpt-content-reference{index="0"}', True),
+        ("Rose [e.org](chatgpt://url-citation?citation-number=0).", True),
+        ("[Acme](chatgpt://generic-entity?number=0) rose.", True),
+        ("Open chatgpt://codex in the app.", False),
         ("Rose :contentReference[oaicite:0]{index=0}.", True),
         ("Rose [oai_citation:0‡example.org](https://example.org/page).", True),
         ("Rose. citeturn0search0", True),
