@@ -4,6 +4,7 @@
 // status: "link"   the marker still carries a public URL
 //         "file"   it names a file, but not one a reader can open
 //         "lost"   it points at a source without saying which one
+//         "app"    a link that opens nothing outside the app, on words worth keeping
 //         "format" display code around cited text, never a source by itself
 //         "check"  left in place for a person to look at
 export const NEEDS_SOURCE = "[NEEDS SOURCE]";
@@ -18,6 +19,8 @@ const TURN_TYPES =
 // A bracket is too, unless it opens one of the codes below.
 const URL_PART =
   "(?:[^\\s()<>\"`\\[【\\uE000-\\uF8FF]|\\[(?!cite|oai|web:|attached_file|span_)|\\([^\\s()]{0,500}\\))";
+const APP_LINK =
+  "chatgpt://(?:url-citation|generic-entity|product-details?)\\?[a-z-]*number=\\d+(?:&[a-z-]+=[A-Za-z0-9_-]*)*";
 const TRACKING = "utm_source=(?:chatgpt\\.com|openai(?:\\.com)?)";
 
 // Removes only the tracking label. The rest of the address stays byte for byte,
@@ -56,6 +59,46 @@ const RULES = [
     tool: "ChatGPT",
     pattern: /\u200B?:{1,2}contentReference\[oaicite:\d+\](?:\{index=\d+\})?/g,
     read: lost,
+  },
+  {
+    // On a line of its own with two colons, it stands for a whole reply or block.
+    name: "chatgpt-content-reference block",
+    tool: "ChatGPT",
+    pattern:
+      /(?<=^[ \t>*#+-]{0,20}(?:\d{1,9}[.)][ \t]{1,4})?):{2,3}chatgpt-content-reference(?:\{[^}\n]{0,300}\})?/gm,
+    read: check,
+  },
+  {
+    // In front of a file ChatGPT made, it marks the file and not a source.
+    name: "chatgpt-content-reference",
+    tool: "ChatGPT",
+    pattern:
+      /(?:(?<=\s):)?:chatgpt-content-reference(?:\{[^}\n]{0,300}\})?( ?\[[^\]\n]{0,300}\]\((?:sandbox|computer):[^)\n]{0,1000}\))?/g,
+    read: ([, file]) => ({ status: file ? "check" : "lost" }),
+  },
+  {
+    // Links that open nothing outside ChatGPT. The words stay, along with any code
+    // inside them. Only a url-citation stood for a source: the others sit on a name.
+    name: "chatgpt:// link",
+    tool: "ChatGPT",
+    pattern: new RegExp(
+      `(?<!!)\\[((?:[^[\\]\\n]|\\[[^[\\]\\n]*\\]){0,300})\\]\\(<?(${APP_LINK})>?(?:[ \\t]+"[^"\\n]{0,300}")?\\)`,
+      "dg",
+    ),
+    read: ([, , detail]) =>
+      detail.startsWith("chatgpt://url-citation")
+        ? { status: "lost", detail }
+        : { status: "app", detail, text: "", inline: true },
+  },
+  {
+    // The same address outside a Markdown link. Inside HTML or a link that could
+    // not be read, cutting it out would break the markup.
+    name: "chatgpt:// address",
+    tool: "ChatGPT",
+    pattern: new RegExp(`(["'=<]|\\]\\(<?)?${APP_LINK}`, "g"),
+    read: ([raw, before]) => ({
+      status: !before && raw.startsWith("chatgpt://url-citation") ? "lost" : "check",
+    }),
   },
   {
     name: "oai_citation",
@@ -252,6 +295,14 @@ function rebuild(text, markers, replace) {
   let position = 0;
   let previous = "";
   let flagged = false;
+  // Where the text goes on after each marker. Opening tags vanish, so skip those.
+  const visible = markers.map(({ end }) => end);
+  for (let index = markers.length - 2; index >= 0; index -= 1) {
+    const { start, status } = markers[index + 1];
+    if (status === "format" && start === visible[index]) {
+      visible[index] = visible[index + 1];
+    }
+  }
 
   const push = (piece) => {
     if (piece) {
@@ -261,11 +312,11 @@ function rebuild(text, markers, replace) {
     }
   };
 
-  markers.forEach((marker) => {
+  markers.forEach((marker, index) => {
     const { text: literal, flag } = replace(marker);
     let between = text.slice(position, marker.start);
     position = marker.end;
-    const next = text.slice(position, position + 40);
+    const next = text.slice(visible[index], visible[index] + 40);
     const nextIsWord = /^[\p{L}\p{N}]/u.test(next);
 
     if (literal !== undefined) {
@@ -312,7 +363,7 @@ export function repairDraft(text, { flag = true } = {}) {
     if (status === "check") {
       return { text: raw };
     }
-    if (status === "link") {
+    if (status === "link" || status === "app") {
       return { text: link };
     }
     // Opening tags sit against the words they wrap, so only the tag goes.
