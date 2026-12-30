@@ -98,14 +98,27 @@ def n8n_workflow_view(request):
 @require_safe
 def fact_check_skill_view(request):
     """The Claude skill printed in the fact-check guide, as a folder to unpack."""
+    from apps.pages.worksheets import citation_check_script
+
+    try:
+        check_script = citation_check_script()
+    except (BlogPostNotFound, BlogPostValidationError) as exc:
+        raise Http404("Skill not found") from exc
+    files = {
+        "SKILL.md": (FACT_CHECK_SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8"),
+        "scripts/check_citations.py": check_script,
+        "scripts/save_pages.py": (FACT_CHECK_SKILL_ROOT / "scripts/save_pages.py").read_text(
+            encoding="utf-8"
+        ),
+    }
     archive = BytesIO()
     with ZipFile(archive, "w") as bundle:
-        for name in ("SKILL.md", "scripts/check_citations.py", "scripts/save_pages.py"):
+        for name, text in files.items():
             # A fixed date keeps the download identical between requests.
             entry = ZipInfo(f"{FACT_CHECK_SKILL_ROOT.name}/{name}", (2026, 12, 30, 0, 0, 0))
             entry.compress_type = ZIP_DEFLATED
             entry.external_attr = 0o644 << 16
-            bundle.writestr(entry, (FACT_CHECK_SKILL_ROOT / name).read_bytes())
+            bundle.writestr(entry, text)
     response = HttpResponse(archive.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="fact-check-draft.zip"'
     response["X-Robots-Tag"] = "noindex"

@@ -83,8 +83,6 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 "**/migrations/*.py" = ["E501", "F401", "F403", "F405"]
-# A copy of the script printed in the invented-citations guide. A test keeps them identical.
-"apps/pages/content/skills/**/check_citations.py" = ["C901"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["apps", "citeguild"]
@@ -93,8 +91,6 @@ known-first-party = ["apps", "citeguild"]
 max-complexity = 10
 
 [tool.ruff.format]
-# Printed line for line in the invented-citations guide.
-exclude = ["apps/pages/content/skills/**/check_citations.py"]
 quote-style = "double"
 
 [tool.pyscn.output]

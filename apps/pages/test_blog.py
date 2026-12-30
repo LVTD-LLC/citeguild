@@ -2600,13 +2600,21 @@ def test_ai_access_does_not_pass_a_file_it_could_not_use(monkeypatch, tmp_path, 
     assert serve(packed[:12] + b"broken" + packed[18:], "gzip") == 2
 
 
-FACT_CHECK_SKILL = Path(__file__).parent / "content" / "skills" / "fact-check-draft"
-
-
-def test_fact_check_guide_matches_its_downloadable_skill(settings, client):
+def _fact_check_skill_files(client):
+    """Unpack the skill a reader downloads."""
     import io
     import zipfile
 
+    download = client.get(reverse("fact_check_skill"))
+    assert download.status_code == 200
+    assert download["Content-Type"] == "application/zip"
+    assert download["X-Robots-Tag"] == "noindex"
+    assert download.content == client.get(reverse("fact_check_skill")).content
+    bundle = zipfile.ZipFile(io.BytesIO(download.content))
+    return {name: bundle.read(name).decode() for name in bundle.namelist()}
+
+
+def test_fact_check_guide_matches_its_downloadable_skill(settings, client):
     settings.SITE_URL = "https://citeguild.com"
     settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
     post = get_blog_post("claude-fact-check-skill")
@@ -2618,17 +2626,11 @@ def test_fact_check_guide_matches_its_downloadable_skill(settings, client):
         assert f"### {question}" in post.content
         assert answer in post.content
 
-    download = client.get(reverse("fact_check_skill"))
-    assert download.status_code == 200
-    assert download["Content-Type"] == "application/zip"
-    assert download["X-Robots-Tag"] == "noindex"
-    assert download.content == client.get(reverse("fact_check_skill")).content
-    bundle = zipfile.ZipFile(io.BytesIO(download.content))
-    files = {name: bundle.read(name).decode() for name in bundle.namelist()}
+    files = _fact_check_skill_files(client)
     assert set(files) == {
-        f"fact-check-draft/{path.relative_to(FACT_CHECK_SKILL).as_posix()}"
-        for path in FACT_CHECK_SKILL.rglob("*")
-        if path.is_file() and "__pycache__" not in path.parts
+        "fact-check-draft/SKILL.md",
+        "fact-check-draft/scripts/check_citations.py",
+        "fact-check-draft/scripts/save_pages.py",
     }
 
     # The page prints two of the files, and the citation-check guide prints the third.
@@ -2656,7 +2658,7 @@ def test_fact_check_guide_matches_its_downloadable_skill(settings, client):
     assert post_path in client.get("/llms.txt").content.decode()
 
 
-def test_fact_check_skill_saves_pages_its_own_check_accepts(tmp_path):
+def test_fact_check_skill_saves_pages_its_own_check_accepts(settings, client, tmp_path):
     """Save a page, quote it, and pass the quote through the bundled check."""
     import sys
     import threading
@@ -2685,8 +2687,14 @@ def test_fact_check_skill_saves_pages_its_own_check_accepts(tmp_path):
     base = f"http://127.0.0.1:{server.server_port}"
 
     def run(name, *args):
-        command = [sys.executable, "-B", str(FACT_CHECK_SKILL / "scripts" / name), *args]
+        command = [sys.executable, "-B", str(skill / "scripts" / name), *args]
         return subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
+
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    skill = tmp_path / "skills" / "fact-check-draft"
+    (skill / "scripts").mkdir(parents=True)
+    for name, text in _fact_check_skill_files(client).items():
+        (tmp_path / "skills" / name).write_text(text, encoding="utf-8")
 
     (tmp_path / "draft.md").write_text(
         f"Some are faster ([notes]({base}/guide)). See [again]({base}/guide#second), "
