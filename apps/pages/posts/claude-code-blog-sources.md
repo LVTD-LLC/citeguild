@@ -2,11 +2,11 @@
 title: "How to Add Source Search to a Claude Code Blog Workflow"
 description: "Install CiteGuild's Claude Code plugin, sign in once, and add a source step that keeps search results separate from verified citations."
 published_at: "2026-12-09"
-updated_at: "2026-12-21"
+updated_at: "2026-12-30"
 author: "CiteGuild"
 keywords: ["Claude Code plugin for citations", "find sources in Claude Code", "Claude Code blog writing sources", "Claude Code citation workflow"]
 topics: ["AI writing agents", "Claude Code", "MCP", "source selection"]
-related: [codex-writing-sources, stop-ai-inventing-citations, outbound-links-ai-writing]
+related: [claude-fact-check-skill, codex-writing-sources, stop-ai-inventing-citations]
 howto_steps:
   - name: "Install the CiteGuild plugin"
     text: "Add the LVTD-LLC/citeguild-skills marketplace in Claude Code, install citeguild@citeguild-skills and choose user or project scope."
@@ -144,6 +144,8 @@ Two failure patterns are worth naming in your review:
 
 - **The excerpt promises more than the article delivers.** An excerpt is a short extract. Only the full article settles what the author actually claimed and under what conditions.
 - **The topic matches but the claim does not.** An article about Postgres job queues is not evidence that retries stopped failing. If the passage does not say it, narrow the sentence to what the source does say.
+
+When the draft is finished, our free [fact-check skill for Claude Code](/blog/claude-fact-check-skill) compares every linked claim with the full text of the page it cites. It works with any source and needs no CiteGuild account.
 
 <h2 id="unattended-runs">Running it unattended</h2>
 

@@ -2,11 +2,11 @@
 title: "How to Stop an AI Writing Agent From Inventing Citations"
 description: "Keep a list of what your agent retrieved, record the passage behind each link, and run a pre-publish check that blocks invented or drifted citations."
 published_at: "2026-12-14"
-updated_at: "2026-12-28"
+updated_at: "2026-12-30"
 author: "CiteGuild"
 keywords: ["stop AI from making up citations", "AI fake citations", "AI agent invented sources", "verify AI citations before publishing"]
 topics: ["AI writing agents", "citation verification", "editorial workflows"]
-related: [outbound-links-ai-writing, archive-cited-sources, find-web-page-publication-date]
+related: [claude-fact-check-skill, outbound-links-ai-writing, archive-cited-sources]
 howto_steps:
   - name: "Record every source the agent retrieves"
     text: "Before drafting, append each page the agent actually fetched or found to sources.json, with its URL and title. Links that are not in this file may not be cited."
@@ -339,6 +339,8 @@ python3 check_citations.py draft.md sources.json evidence.json
 It reads inline and reference links, links in angle brackets and `href` attributes. An address written as plain text is not checked. Relative links to your own site are ignored. An absolute link to your own site counts as a citation, so either make it relative or treat it like any other source. A `#fragment` is stripped before matching, so a link to a section matches the page's entry in `sources.json`.
 
 In a pipeline, use the exit status: `0` means every cited link passed, anything else stops the publish step. Run it as the final gate in CI, in a pre-commit hook, or as the last instruction in the agent's task. In n8n, a Code node can do a simpler version of this check: our [n8n guide](/blog/n8n-blog-writing-sources#check-links) stops the run when a draft links to a page no search returned.
+
+If the draft already exists and nobody kept these records, use our [Claude fact-check skill](/blog/claude-fact-check-skill). It saves the cited pages, writes the evidence rows for the claims they support and runs this script.
 
 <h2 id="reading-results">5. Read the results and fix each failure</h2>
 

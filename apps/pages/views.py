@@ -1,5 +1,7 @@
 import logging
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import frontmatter
 import markdown
@@ -46,6 +48,7 @@ logger = logging.getLogger(__name__)
 DOCS_CONTENT_ROOT = Path(settings.BASE_DIR) / "apps" / "pages" / "content" / "docs"
 DOCS_NAVIGATION_PATH = DOCS_CONTENT_ROOT / "navigation.yaml"
 N8N_WORKFLOW_PATH = Path(settings.BASE_DIR) / "apps/pages/content/workflows/n8n-source-step.json"
+FACT_CHECK_SKILL_ROOT = Path(settings.BASE_DIR) / "apps/pages/content/skills/fact-check-draft"
 
 
 @require_safe
@@ -88,6 +91,36 @@ def n8n_workflow_view(request):
         content_type="application/json; charset=utf-8",
     )
     response["Content-Disposition"] = 'attachment; filename="citeguild-n8n-source-step.json"'
+    response["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@require_safe
+def fact_check_skill_view(request):
+    """The Claude skill printed in the fact-check guide, as a folder to unpack."""
+    from apps.pages.worksheets import citation_check_script
+
+    try:
+        check_script = citation_check_script()
+    except (BlogPostNotFound, BlogPostValidationError) as exc:
+        raise Http404("Skill not found") from exc
+    files = {
+        "SKILL.md": (FACT_CHECK_SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8"),
+        "scripts/check_citations.py": check_script,
+        "scripts/save_pages.py": (FACT_CHECK_SKILL_ROOT / "scripts/save_pages.py").read_text(
+            encoding="utf-8"
+        ),
+    }
+    archive = BytesIO()
+    with ZipFile(archive, "w") as bundle:
+        for name, text in files.items():
+            # A fixed date keeps the download identical between requests.
+            entry = ZipInfo(f"{FACT_CHECK_SKILL_ROOT.name}/{name}", (2026, 12, 30, 0, 0, 0))
+            entry.compress_type = ZIP_DEFLATED
+            entry.external_attr = 0o644 << 16
+            bundle.writestr(entry, text)
+    response = HttpResponse(archive.getvalue(), content_type="application/zip")
+    response["Content-Disposition"] = 'attachment; filename="fact-check-draft.zip"'
     response["X-Robots-Tag"] = "noindex"
     return response
 

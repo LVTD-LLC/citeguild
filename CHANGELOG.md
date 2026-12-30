@@ -1,3 +1,7 @@
+## 2026-12-30
+
+- Publish a guide with a free Claude skill that fact-checks a draft against the pages it links to. The skill saves the full text of each cited page, compares every linked claim with it, and uses the citation check script from the invented-citations guide to prove that each supporting quote is on the live page. It can be downloaded at `/blog/claude-fact-check-skill/fact-check-draft.zip`. The guide reports our test on December 30, 2026: five runs each on two drafts with 24 planted errors, where a plain prompt found every error too, but accepted a true claim from a long page only with a warning. The download takes the check script from that guide, so there is one copy. Tests keep the page and the download identical and run both scripts from the download. Link it from the invented-citations and Claude Code guides and `/llms.txt`.
+
 ## 2026-12-29
 
 - Explain ChatGPT's newer citation codes in the citation-codes guide: `:chatgpt-content-reference{index="0"}`, `chatgpt://url-citation?citation-number=0` and `chatgpt://generic-entity?number=0`. People already reached the guide by searching for them, but it did not mention them. A new section says what each one stands for, which are not sources at all, and what was left in 470 public files that contain the first code, read on December 29, 2026: 270 had no web address anywhere. The checker on the page and the published `grep` command find the new codes. The checker keeps the words of a `chatgpt://` link, removes the address, and asks for a source only when a citation is missing.

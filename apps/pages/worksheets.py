@@ -1,4 +1,6 @@
-"""Public, blank worksheets derived from the corresponding published guide."""
+"""Public downloads derived from the corresponding published guide."""
+
+import re
 
 from apps.pages.services import BlogPostValidationError, get_blog_post
 
@@ -57,3 +59,12 @@ def source_evidence_worksheet() -> str:
         "credentials out of published or shared copies.\n\n"
         f"## Claim and evidence record\n\n{evidence}\n"
     )
+
+
+def citation_check_script() -> str:
+    """The check script exactly as the invented-citations guide prints it."""
+    post = get_blog_post("stop-ai-inventing-citations")
+    scripts = re.findall(r"^```python\n(#!.*?)^```$", post.content, re.S | re.M)
+    if len(scripts) != 1:
+        raise BlogPostValidationError("Citation check script is unavailable")
+    return scripts[0]

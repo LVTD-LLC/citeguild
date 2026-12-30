@@ -34,6 +34,7 @@ Key facts:
 
 - [Find sources for AI writing]({{ public_site_url }}{% url 'blog_post' slug='find-sources-ai-writing' %}): Find sources, check what each article supports, and use an evidence checklist before citing.
 - [How to stop an AI writing agent from inventing citations]({{ public_site_url }}{% url 'blog_post' slug='stop-ai-inventing-citations' %}): Track what the agent retrieved and block invented or drifted citations before publishing.
+- [A Claude skill that fact-checks a draft against its sources]({{ public_site_url }}{% url 'blog_post' slug='claude-fact-check-skill' %}): A free skill that compares each linked claim with the full text of the cited page and proves the quotes, with a test against a plain prompt.
 - [What AI citation codes mean]({{ public_site_url }}{% url 'blog_post' slug='ai-citation-markers' %}): What chatgpt-content-reference, oaicite, turn0search0, [cite_start] and similar codes mean, which still hold a link, and a browser checker for drafts.
 - [How to find the publication date of a web page]({{ public_site_url }}{% url 'blog_post' slug='find-web-page-publication-date' %}): Tell published, updated and read dates apart, with a script that tests a page's date against its first archived copy.
 - [How to archive your sources before link rot breaks your citations]({{ public_site_url }}{% url 'blog_post' slug='archive-cited-sources' %}): Save cited pages, check that the archived copy contains the cited passage with a script, and repair dead citations. Includes a survey of 91 cited pages.
