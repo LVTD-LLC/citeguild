@@ -31,6 +31,11 @@ urlpatterns = [
         views.n8n_workflow_view,
         name="n8n_source_workflow",
     ),
+    path(
+        "blog/claude-fact-check-skill/fact-check-draft.zip",
+        views.fact_check_skill_view,
+        name="fact_check_skill",
+    ),
     path("blog/<slug:slug>", views.blog_post_view, name="blog_post"),
     path("docs/", views.docs_home_view, name="docs_home"),
     path("docs/<str:category>/<str:page>/", views.docs_page_view, name="docs_page"),

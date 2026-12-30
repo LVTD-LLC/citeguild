@@ -1,5 +1,7 @@
 import logging
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import frontmatter
 import markdown
@@ -46,6 +48,7 @@ logger = logging.getLogger(__name__)
 DOCS_CONTENT_ROOT = Path(settings.BASE_DIR) / "apps" / "pages" / "content" / "docs"
 DOCS_NAVIGATION_PATH = DOCS_CONTENT_ROOT / "navigation.yaml"
 N8N_WORKFLOW_PATH = Path(settings.BASE_DIR) / "apps/pages/content/workflows/n8n-source-step.json"
+FACT_CHECK_SKILL_ROOT = Path(settings.BASE_DIR) / "apps/pages/content/skills/fact-check-draft"
 
 
 @require_safe
@@ -88,6 +91,23 @@ def n8n_workflow_view(request):
         content_type="application/json; charset=utf-8",
     )
     response["Content-Disposition"] = 'attachment; filename="citeguild-n8n-source-step.json"'
+    response["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@require_safe
+def fact_check_skill_view(request):
+    """The Claude skill printed in the fact-check guide, as a folder to unpack."""
+    archive = BytesIO()
+    with ZipFile(archive, "w") as bundle:
+        for name in ("SKILL.md", "scripts/check_citations.py", "scripts/save_pages.py"):
+            # A fixed date keeps the download identical between requests.
+            entry = ZipInfo(f"{FACT_CHECK_SKILL_ROOT.name}/{name}", (2026, 12, 30, 0, 0, 0))
+            entry.compress_type = ZIP_DEFLATED
+            entry.external_attr = 0o644 << 16
+            bundle.writestr(entry, (FACT_CHECK_SKILL_ROOT / name).read_bytes())
+    response = HttpResponse(archive.getvalue(), content_type="application/zip")
+    response["Content-Disposition"] = 'attachment; filename="fact-check-draft.zip"'
     response["X-Robots-Tag"] = "noindex"
     return response
 

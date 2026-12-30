@@ -2598,3 +2598,129 @@ def test_ai_access_does_not_pass_a_file_it_could_not_use(monkeypatch, tmp_path, 
     packed = gzip.compress(b"User-agent: *\nDisallow: /")
     assert serve(packed, "GZIP") == 1
     assert serve(packed[:12] + b"broken" + packed[18:], "gzip") == 2
+
+
+FACT_CHECK_SKILL = Path(__file__).parent / "content" / "skills" / "fact-check-draft"
+
+
+def test_fact_check_guide_matches_its_downloadable_skill(settings, client):
+    import io
+    import zipfile
+
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    post = get_blog_post("claude-fact-check-skill")
+    schema = blog_post_schema(post)
+
+    assert len(post.description) <= 155
+    assert {item["@type"] for item in schema["@graph"]} >= {"BlogPosting", "FAQPage", "HowTo"}
+    for question, answer in post.faqs:
+        assert f"### {question}" in post.content
+        assert answer in post.content
+
+    download = client.get(reverse("fact_check_skill"))
+    assert download.status_code == 200
+    assert download["Content-Type"] == "application/zip"
+    assert download["X-Robots-Tag"] == "noindex"
+    assert download.content == client.get(reverse("fact_check_skill")).content
+    bundle = zipfile.ZipFile(io.BytesIO(download.content))
+    files = {name: bundle.read(name).decode() for name in bundle.namelist()}
+    assert set(files) == {
+        f"fact-check-draft/{path.relative_to(FACT_CHECK_SKILL).as_posix()}"
+        for path in FACT_CHECK_SKILL.rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts
+    }
+
+    # The page prints two of the files, and the citation-check guide prints the third.
+    assert files["fact-check-draft/SKILL.md"].rstrip() in post.content
+    assert files["fact-check-draft/scripts/save_pages.py"].rstrip() in post.content
+    guide = get_blog_post("stop-ai-inventing-citations").content
+    printed = re.search(r"```python\n(#!.*?)```", guide, re.S).group(1)
+    assert files["fact-check-draft/scripts/check_citations.py"] == printed
+
+    # Only the bundled scripts and the working folder are approved in advance.
+    allowed = re.search(r"^allowed-tools: (.*)$", files["fact-check-draft/SKILL.md"], re.M)[1]
+    assert allowed == (
+        "Read Grep Edit(/.fact-check/**) "
+        'Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/save_pages.py" *) '
+        'Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/check_citations.py" *)'
+    )
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    rendered = client.get(post_path).content.decode()
+    assert f'href="{reverse("fact_check_skill")}"' in rendered
+    for anchor in re.findall(r"\]\(#([a-z-]+)\)", post.content):
+        assert f'id="{anchor}"' in rendered
+    for slug in ("stop-ai-inventing-citations", "claude-code-blog-sources"):
+        assert f"]({post_path})" in get_blog_post(slug).content
+    assert post_path in client.get("/llms.txt").content.decode()
+
+
+def test_fact_check_skill_saves_pages_its_own_check_accepts(tmp_path):
+    """Save a page, quote it, and pass the quote through the bundled check."""
+    import sys
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            found = self.path in ("/guide", "/script-only")
+            self.send_response(200 if found else 404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            if self.path == "/guide":
+                filler = "<p>One more line about <b>asyn</b>cio.</p>" * 20
+                self.wfile.write(
+                    "<title>Notes</title><p>Many improvements,\nwith some benchmarks showing\n"
+                    f"a 75% speed up.</p><p>Second &amp; last.</p>{filler}".encode()
+                )
+            elif self.path == "/script-only":
+                self.wfile.write(b"<div id=app></div><script>render()</script>")
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}"
+
+    def run(name, *args):
+        command = [sys.executable, "-B", str(FACT_CHECK_SKILL / "scripts" / name), *args]
+        return subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
+
+    (tmp_path / "draft.md").write_text(
+        f"Some are faster ([notes]({base}/guide)). See [again]({base}/guide#second), "
+        f"[gone]({base}/gone) and [app]({base}/script-only).\n"
+    )
+    work = tmp_path / ".fact-check"
+    work.mkdir()
+    (work / "page-09.txt").write_text("left over from another draft")
+    try:
+        saved = run("save_pages.py", "draft.md")
+        assert saved.returncode == 0, saved.stderr
+        assert "1 of 3 linked pages saved" in saved.stdout
+        assert f"NOT READ {base}/gone: HTTP Error 404" in saved.stdout
+        assert f"NOT READ {base}/script-only: almost no text" in saved.stdout
+        assert [path.name for path in work.glob("page-*.txt")] == ["page-01.txt"]
+        sources = json.loads((work / "sources.json").read_text())
+        assert sources == [{"url": f"{base}/guide", "file": ".fact-check/page-01.txt"}]
+
+        # A sentence split over lines in the HTML stays on one line, so a search finds it.
+        lines = (work / "page-01.txt").read_text().splitlines()
+        passage = "Many improvements, with some benchmarks showing a 75% speed up."
+        assert passage in lines
+        assert "Second & last." in lines
+        assert "One more line about asyncio." in lines
+
+        row = {"claim": "Some are 75% faster", "url": f"{base}/guide", "passage": passage}
+        (work / "evidence.json").write_text(json.dumps([row]))
+        (tmp_path / "one.md").write_text(f"Faster ([notes]({base}/guide)).\n")
+        files = (".fact-check/sources.json", ".fact-check/evidence.json")
+        checked = run("check_citations.py", "one.md", *files)
+        assert checked.returncode == 0, checked.stdout
+        row["passage"] = "Every benchmark showed a 75% speed up."
+        (work / "evidence.json").write_text(json.dumps([row]))
+        assert "passage not on page" in run("check_citations.py", "one.md", *files).stdout
+    finally:
+        server.shutdown()
+        server.server_close()
