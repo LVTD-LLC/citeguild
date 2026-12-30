@@ -93,6 +93,8 @@ known-first-party = ["apps", "citeguild"]
 max-complexity = 10
 
 [tool.ruff.format]
+# Printed line for line in the invented-citations guide.
+exclude = ["apps/pages/content/skills/**/check_citations.py"]
 quote-style = "double"
 
 [tool.pyscn.output]

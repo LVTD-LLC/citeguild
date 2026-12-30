@@ -2695,13 +2695,17 @@ def test_fact_check_skill_saves_pages_its_own_check_accepts(tmp_path):
     work = tmp_path / ".fact-check"
     work.mkdir()
     (work / "page-09.txt").write_text("left over from another draft")
+    (work / "page-notes.txt").write_text("a file of the user's own")
     try:
         saved = run("save_pages.py", "draft.md")
         assert saved.returncode == 0, saved.stderr
         assert "1 of 3 linked pages saved" in saved.stdout
         assert f"NOT READ {base}/gone: HTTP Error 404" in saved.stdout
         assert f"NOT READ {base}/script-only: almost no text" in saved.stdout
-        assert [path.name for path in work.glob("page-*.txt")] == ["page-01.txt"]
+        assert sorted(path.name for path in work.glob("page-*")) == [
+            "page-01.txt",
+            "page-notes.txt",
+        ]
         sources = json.loads((work / "sources.json").read_text())
         assert sources == [{"url": f"{base}/guide", "file": ".fact-check/page-01.txt"}]
 

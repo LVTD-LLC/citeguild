@@ -22,7 +22,7 @@ faqs:
   - question: "Is there a Claude skill for fact-checking?"
     answer: "Yes, many. The one on this page is free, MIT-licensed and made for drafts with links. It saves the full text of each cited page, compares every linked claim with it, and proves that each supporting quote is on the live page. Copy it from this page or download the zip file."
   - question: "Can Claude fact-check an article without a skill?"
-    answer: "Yes. In our test, a plain request to fact-check the draft found every planted error, the same as the skill. The skill adds full page text and a quote check. Without it, Claude read the longest pages partly as a summary and marked a true claim as unconfirmed."
+    answer: "Yes. In our test, a plain request to fact-check the draft found every planted error, the same as the skill. The skill adds the full page text and a quote check. Without it, Claude read the longest pages partly as a summary and could not fully confirm one true claim."
   - question: "Does a passed check mean the article is true?"
     answer: "No. It means the linked pages say what the draft says. A page can be wrong, out of date or a copy of someone else's work. Check that the source is a good one yourself."
   - question: "What does the skill do with claims that have no link?"
@@ -35,7 +35,7 @@ faqs:
 
 This is a free Claude skill that fact-checks a draft against the pages it links to. It saves the full text of each cited page, compares every linked claim with that text, and then proves that each supporting quote is on the live page. [Download the skill](/blog/claude-fact-check-skill/fact-check-draft.zip) or [read the files](#the-files) first.
 
-Do you need it? For finding errors, maybe not. We planted 24 errors in two drafts, and a plain "fact-check this" prompt found all of them, just like the skill. The difference was in the true claims. On long pages, Claude's own page reader gave it the first part of the text and a summary of the rest, so the plain prompt could not confirm everything. The skill could.
+Do you need it? For finding errors, maybe not. We planted 24 errors in two drafts, and a plain "fact-check this" prompt found all of them, just like the skill. The difference was in the evidence. On long pages, Claude's own page reader gave it part of the text and a summary, so the plain prompt accepted some true claims only with a warning. The skill read the full pages and left quotes that a script had found on them. The plain prompt did better once, and [the test section](#test) says where.
 
 On this page: [install it](#install), [run it](#run), [how it works](#how-it-works), [what our test found](#test), [when a plain prompt is enough](#plain-prompt), [what it cannot catch](#limits), [the files](#the-files) and [questions](#questions).
 
@@ -46,7 +46,7 @@ You need Claude Code and Python 3. To use the skill in every project, unpack it 
 ```bash
 curl -fsSLO https://citeguild.com/blog/claude-fact-check-skill/fact-check-draft.zip
 mkdir -p ~/.claude/skills
-unzip fact-check-draft.zip -d ~/.claude/skills
+python3 -m zipfile -e fact-check-draft.zip ~/.claude/skills
 ```
 
 To share it with everyone who works on one repository, unpack it into that project's `.claude/skills` folder and commit it.
@@ -61,7 +61,7 @@ The draft has to be a text file with links next to its claims. Markdown works be
 /fact-check-draft drafts/my-post.md
 ```
 
-You get the claims that need a change first, each with the sentence from your draft, the passage from the page and a corrected sentence. Here is one from our test:
+You get the claims that need a change first, each with the sentence from your draft, the passage from the page and a corrected sentence. Here is one, shortened from our test:
 
 > **Overstated.** Draft: "Asyncio programs run 75% faster."
 > Page: "The asyncio package has had a number of performance improvements, with some benchmarks showing a 75% speed up."
@@ -76,10 +76,10 @@ Add `.fact-check/` to your `.gitignore`. The folder holds copies of other people
 1. **Save the pages.** `save_pages.py` downloads every page the draft links to and writes its text to a file.
 2. **List the claims.** Claude goes through the draft and lists each factual claim that has a link.
 3. **Read and compare.** For each claim, Claude searches the saved text and reads around the match. It compares the number, the subject, the strength of the wording and the conditions.
-4. **Prove the quotes.** Claude copies a passage for each supported claim. `check_citations.py` downloads the page again and fails if those words are not on it, or if a number in the claim is not in the passage.
+4. **Prove the quotes.** Claude copies a passage for each supported claim. `check_citations.py` downloads the page again and fails if those words are not on it. It also fails if Claude's wording of the claim has a number that the passage lacks.
 5. **Report.** Every claim gets one verdict: supported, overstated, contradicted, not on the page, or not read.
 
-The first step is there because of how Claude Code reads web pages. Its documentation says that ["for most pages, Claude doesn't see the full text"](https://code.claude.com/docs/en/tools-reference#webfetch-tool-behavior): a separate model call reads the page and returns an answer. In our runs, the reader received about the first 40,000 characters of a long page, followed by "a model-extracted summary of the rest". That is fine for looking something up. For a fact-check, you want the page.
+The first step is there because of how Claude Code reads web pages. Its documentation says that ["for most pages, Claude doesn't see the full text"](https://code.claude.com/docs/en/tools-reference#webfetch-tool-behavior): a separate model call reads the page and returns an answer. In our runs, the reader received about the first 40,000 characters of a long page, followed by "a model-extracted summary of the rest". On the longest pages the end was left out until Claude asked for it. That is fine for looking something up. For a fact-check, you want the page.
 
 The fourth step uses the same script as our guide to [stopping an AI agent from inventing citations](/blog/stop-ai-inventing-citations#pre-publish-check). That guide sets up the check while an agent writes. This skill is for a draft that already exists, whoever wrote it.
 
@@ -94,17 +94,19 @@ We wrote two drafts with real links and planted errors: swapped figures, "may" t
 | --- | --- | --- |
 | Draft 1: errors found | 10 of 10 in all five runs | 10 of 10 in all five runs |
 | Draft 2: errors found | 14 of 14 in all five runs | 14 of 14 in all five runs |
-| True claims called wrong | None | None |
-| Draft 2: true claims left unconfirmed | At least one in every run | None |
-| Draft 2: supporting quotes checked by a script | No | All of them, in all five runs |
-| Draft 1: cost of a run | $0.24 to $0.38 | $0.21 to $0.35 |
-| Draft 2: cost of a run | $0.17 to $0.22 | $0.20 to $0.32 |
+| True claims listed as wrong | None | None |
+| Draft 2: true claims accepted only with a warning, or left unconfirmed | At least one in every run | None |
+| Draft 2: supporting quotes a script found on the live page | Not checked | All of them, in all five runs |
+| Draft 1: cost of a run | $0.24 to $0.38 | $0.18 to $0.22 |
+| Draft 2: cost of a run | $0.17 to $0.22 | $0.17 to $0.24 |
 
-The claim that the plain prompt kept stumbling over was true: Python 3.13 bundles the mimalloc library by default. The sentence sits far down a very long page. In all five plain runs, Claude said it had seen it only in a summary. One run added that the same summary "got other items wrong, so I wouldn't trust it." That is an honest answer, but it leaves you to open the page.
+**Where the skill did better.** One true claim said that Python 3.13 bundles the mimalloc library by default. The sentence sits far down a very long page. Three of the five plain runs left the claim unconfirmed, and the other two accepted it with a warning that they had relied on a summary. One run added that the same summary "got other items wrong, so I wouldn't trust it." Those are honest answers, but they leave you to open the page.
 
-Our first version of the skill was worse than the plain prompt in one way. In two of five runs on draft 2 it said that a page had no 75% figure. The page has one. Our script had kept the line breaks from the page's code, so a search for the two halves of the sentence on one line found nothing. We fixed the script, told Claude to search twice before it says "not on the page", and ran everything again. The table shows the last version.
+**Where the plain prompt did better.** Draft 1 credited a study to "a Stanford team". The figures are right, but the linked page never mentions Stanford. All five plain runs pointed that out. Only one of the five skill runs did, and the others listed the claim as supported. Check names and affiliations yourself.
 
-**How far to trust this.** It is a small test with one model. We wrote the drafts, planted the errors and improved the skill on the same two drafts. Every page was public and in English, and most were technical documentation. The runs could use only the tools we had approved, and in one skill run on draft 1 that stopped Claude from saving its results file, so we scored its written report instead. Expect worse results on harder material.
+**What we had to fix.** In our first version, two of five runs on draft 2 said that a page had no 75% figure. The page has one. Our script had kept the line breaks from the page's code, so a search for the two halves of the sentence on one line found nothing. We fixed the script, told Claude to search twice before it says "not on the page", and made a few smaller changes. The table shows five new runs per draft with the final skill. The plain runs are the original ones.
+
+**How far to trust this.** It is a small test with one model. We wrote the drafts, planted the errors and improved the skill on the same two drafts. Every page was public and in English, and most were technical documentation. The runs could use only the tools we had approved in advance, so Claude could not ask us for more. That cut the last step short in some skill runs: one on draft 1 never ran the quote check, and others stopped before fixing rows where a claim had a number that its passage lacked. Claude did not always say so. Look at the output of the check, and expect worse results on harder material.
 
 <h2 id="plain-prompt">When a plain prompt is enough</h2>
 
@@ -124,11 +126,11 @@ Use the skill when the sources are long, when you publish often, or when someone
 
 - **A source that is wrong.** The skill compares your draft with its sources. It does not check the sources. Our guide to [finding sources for AI writing](/blog/find-sources-ai-writing#trace-original-evidence) covers how to trace a claim to its original evidence.
 - **Claims with no link.** It lists them for you. If you need a source for a claim about hands-on experience, [CiteGuild's Claude Code plugin](/blog/claude-code-blog-sources) searches articles that members have published. It is a separate, optional step, and the skill works without an account.
-- **Pages it cannot read.** Some sites refuse scripts, some sources are PDFs, and some pages need JavaScript. These are reported as not read. Open them yourself.
+- **Pages it cannot read.** Some sites refuse scripts, some sources are PDFs or plain text files, and some pages need JavaScript. These are reported as not read. Open them yourself. A link that now leads to a login or home page is saved like any other page, so a claim that is "not on the page" can also mean that the link moved.
 - **Links that are not links.** An address written as plain text is skipped, and so are codes such as `oaicite` or `turn0search0` that ChatGPT can leave in copied text. [Find those first](/blog/ai-citation-markers).
 - **A page that changes later.** The check is about today's page. [Archive the sources](/blog/archive-cited-sources) that matter.
 
-The verdict in step 3 is still a model's judgment. The script proves that the words are on the page and that the numbers match. It cannot prove that the passage supports the claim. Read the passages for the claims you would least like to get wrong.
+The verdict in step 3 is still a model's judgment. The script proves that the words are on the page. It cannot prove that the passage supports the claim. Read the passages for the claims you would least like to get wrong.
 
 <h2 id="the-files">The files</h2>
 
@@ -223,9 +225,9 @@ This is `scripts/save_pages.py`:
 #!/usr/bin/env python3
 """Save the text of every page a draft links to, so it can be read in full.
 
-Usage: python3 save_pages.py draft.md [folder]
-Writes one text file per link and a sources.json list to the folder
-(.fact-check by default), and prints which file belongs to which link.
+Usage: python3 save_pages.py draft.md
+Writes one text file per link and a sources.json list to a .fact-check folder
+where you run it, and prints which file belongs to which link.
 """
 
 import json
@@ -257,13 +259,13 @@ def tidy(text):
     return "\n".join(line for line in lines if line)
 
 
-def main(draft_path, folder=".fact-check"):
+def main(draft_path):
     # Read pages exactly as the citation check does, but keep capitals and lines.
     check.PageText, check.plain = Lines, tidy
     draft = pathlib.Path(draft_path).read_text(encoding="utf-8-sig")
-    folder = pathlib.Path(folder)
-    folder.mkdir(parents=True, exist_ok=True)
-    for old in folder.glob("page-*.txt"):
+    folder = pathlib.Path(".fact-check")
+    folder.mkdir(exist_ok=True)
+    for old in folder.glob("page-[0-9]*.txt"):
         old.unlink()
     urls = dict.fromkeys(
         check.norm_url(next(g for g in m.groups() if g)) for m in check.LINK.finditer(draft)
@@ -287,11 +289,11 @@ def main(draft_path, folder=".fact-check"):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
+    if len(sys.argv) != 2:
         sys.exit(__doc__)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    main(*sys.argv[1:])
+    main(sys.argv[1])
 ```
 
 The third file, `scripts/check_citations.py`, is the script [printed in full in our citation-check guide](/blog/stop-ai-inventing-citations#pre-publish-check), without changes. Both scripts use only Python's standard library. The skill has an MIT license.
@@ -304,7 +306,7 @@ Yes, many. The one on this page is free, MIT-licensed and made for drafts with l
 
 ### Can Claude fact-check an article without a skill?
 
-Yes. In our test, a plain request to fact-check the draft found every planted error, the same as the skill. The skill adds full page text and a quote check. Without it, Claude read the longest pages partly as a summary and marked a true claim as unconfirmed.
+Yes. In our test, a plain request to fact-check the draft found every planted error, the same as the skill. The skill adds the full page text and a quote check. Without it, Claude read the longest pages partly as a summary and could not fully confirm one true claim.
 
 ### Does a passed check mean the article is true?
 
