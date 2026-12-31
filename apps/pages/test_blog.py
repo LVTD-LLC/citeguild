@@ -816,6 +816,13 @@ def test_published_citation_check_script_blocks_invented_and_drifted_citations(t
         assert exact.returncode == 0, exact.stdout + exact.stderr
         assert exact.stdout.count("OK ") == 2
 
+        # A form of the address that does not load fails, even after one that does.
+        row = {"claim": "Limit", "url": f"{base}/docs", "passage": "The limit is 40 requests."}
+        for links in (f"<{base}/docs/> <{base}/docs>", f"<{base}/docs> <{base}/docs/>"):
+            both = run(links, [{"url": f"{base}/docs/"}], [row])
+            assert both.returncode == 1
+            assert "HTTP 404" in both.stdout
+
         failing = run(
             "\n".join(
                 [

@@ -186,11 +186,13 @@ def norm_url(url):
 
 
 def cited_links(draft):
-    """Map each cited address, as compared, to the address to open."""
+    """Map each cited address, as compared, to every form of it to open."""
     links = {}
     for match in LINK.finditer(draft):
         url = next(group for group in match.groups() if group)
-        links.setdefault(norm_url(url), full_url(url))
+        forms = links.setdefault(norm_url(url), [])
+        if full_url(url) not in forms:
+            forms.append(full_url(url))
     return links
 
 
@@ -273,8 +275,10 @@ class PageText(HTMLParser):
 def ascii_url(url):
     """Addresses may hold letters such as \u00e9, but a request can only send ASCII."""
     parts = urllib.parse.urlsplit(url)
-    host = parts.netloc if parts.netloc.isascii() else parts.netloc.encode("idna").decode()
-    return urllib.parse.quote(parts._replace(netloc=host).geturl(), safe="%/:=&?~#+!$,;'@()*[]")
+    if not parts.netloc.isascii():
+        host, colon, port = parts.netloc.partition(":")
+        parts = parts._replace(netloc=host.encode("idna").decode() + colon + port)
+    return urllib.parse.quote(parts.geturl(), safe="%/:=&?~#+!$,;'@()*[]")
 
 
 def fetch_text(url):
@@ -315,7 +319,7 @@ def main(draft_path, sources_path, evidence_path):
             problems += 1
             continue
         try:
-            page = fetch_text(cited[url])
+            pages = [fetch_text(address) for address in cited[url]]
         except urllib.error.HTTPError as error:
             status = "FAIL" if error.code in (404, 410) else "UNCHECKED"
             print(f"{status} {url}: HTTP {error.code}")
@@ -327,7 +331,7 @@ def main(draft_path, sources_path, evidence_path):
             continue
         for row in rows:
             missing = missing_numbers(row["claim"], unmark(row["passage"]))
-            if not contains(page, row["passage"]):
+            if not all(contains(page, row["passage"]) for page in pages):
                 print(f"FAIL {url}: passage not on page for: {row['claim'][:60]}")
                 problems += 1
             elif missing:
