@@ -43,9 +43,7 @@ def main(draft_path):
     folder.mkdir(exist_ok=True)
     for old in folder.glob("page-[0-9]*.txt"):
         old.unlink()
-    urls = dict.fromkeys(
-        check.norm_url(next(g for g in m.groups() if g)) for m in check.LINK.finditer(draft)
-    )
+    urls = [forms[0] for forms in check.cited_links(draft).values()]
     sources = []
     for number, url in enumerate(urls, 1):
         try:

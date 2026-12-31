@@ -2,7 +2,7 @@
 title: "How to Stop an AI Writing Agent From Inventing Citations"
 description: "Keep a list of what your agent retrieved, record the passage behind each link, and run a pre-publish check that blocks invented or drifted citations."
 published_at: "2026-12-14"
-updated_at: "2026-12-30"
+updated_at: "2026-12-31"
 author: "CiteGuild"
 keywords: ["stop AI from making up citations", "AI fake citations", "AI agent invented sources", "verify AI citations before publishing"]
 topics: ["AI writing agents", "citation verification", "editorial workflows"]
@@ -31,7 +31,7 @@ faqs:
     answer: "Narrow the claim to what a retrieved source does support, mark it for a person to research, or remove it. Do not attach a related page so that the sentence looks verified."
 ---
 
-*Sources were checked on December 14, 2026. The check script was updated and tested again on December 28, 2026: see [what changed](#script-update).*
+*Sources were checked on December 14, 2026. The check script was updated and tested again on December 31, 2026: see [what changed](#script-update).*
 
 An AI writing agent can invent a citation in two ways. It can cite a source that does not exist or that it never read. More often, it links a real page and then misstates it: the wrong number, the wrong year, "experimental" turned into "default." Both look identical in a draft. Every sentence has a link, so the draft looks well sourced.
 
@@ -149,12 +149,13 @@ import re
 import sys
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 import zlib
 from html import unescape
 from html.parser import HTMLParser
 
-AGENT = {"User-Agent": "citation-check/1.1", "Accept-Encoding": "gzip"}
+AGENT = {"User-Agent": "citation-check/1.2", "Accept-Encoding": "gzip"}
 ERRORS = (OSError, ValueError, LookupError, EOFError, zlib.error, http.client.HTTPException)
 ADDRESS = r"https?://(?:[^()\s<>]|\([^()\s<>]*\))+"
 LINK = re.compile(rf'\]\(\s*<?({ADDRESS})|<({ADDRESS})>|href\s*=\s*["\']?\s*(https?://[^"\'\s>]+)'
@@ -172,10 +173,27 @@ SAME = str.maketrans({"\u2026": "...",
                       **dict.fromkeys("\u00ad\u200b\u200c\u200d\u2060\ufeff", None)})
 
 
-def norm_url(url):
+def full_url(url):
+    """The address as written, without its #fragment."""
     url = re.sub(r"&#?\w+;", lambda entity: unescape(entity[0]), url)
     scheme, _, rest = url.split("#", 1)[0].partition(":")
-    return f"{scheme.lower()}:{rest}".rstrip("/")
+    return f"{scheme.lower()}:{rest}"
+
+
+def norm_url(url):
+    """The address in the form used to compare links. Do not open this one."""
+    return full_url(url).rstrip("/")
+
+
+def cited_links(draft):
+    """Map each cited address, as compared, to every form of it to open."""
+    links = {}
+    for match in LINK.finditer(draft):
+        url = next(group for group in match.groups() if group)
+        forms = links.setdefault(norm_url(url), [])
+        if full_url(url) not in forms:
+            forms.append(full_url(url))
+    return links
 
 
 def numbers(text):
@@ -254,8 +272,17 @@ class PageText(HTMLParser):
             self.pieces.append(data)
 
 
+def ascii_url(url):
+    """Addresses may hold letters such as \u00e9, but a request can only send ASCII."""
+    parts = urllib.parse.urlsplit(url)
+    if not parts.netloc.isascii():
+        host, colon, port = parts.netloc.partition(":")
+        parts = parts._replace(netloc=host.encode("idna").decode() + colon + port)
+    return urllib.parse.quote(parts.geturl(), safe="%/:=&?~#+!$,;'@()*[]")
+
+
 def fetch_text(url):
-    request = urllib.request.Request(url, headers=AGENT)
+    request = urllib.request.Request(ascii_url(url), headers=AGENT)
     with urllib.request.urlopen(request, timeout=20) as response:
         if "html" not in response.headers.get("Content-Type", "").lower():
             raise ValueError("not an HTML page")
@@ -276,7 +303,7 @@ def fetch_text(url):
 
 def main(draft_path, sources_path, evidence_path):
     draft = open(draft_path, encoding="utf-8-sig").read()
-    cited = {norm_url(next(g for g in m.groups() if g)) for m in LINK.finditer(draft)}
+    cited = cited_links(draft)
     retrieved = {norm_url(s["url"]) for s in json.load(open(sources_path, encoding="utf-8"))}
     evidence = json.load(open(evidence_path, encoding="utf-8"))
     problems = 0
@@ -292,7 +319,7 @@ def main(draft_path, sources_path, evidence_path):
             problems += 1
             continue
         try:
-            page = fetch_text(url)
+            pages = [fetch_text(address) for address in cited[url]]
         except urllib.error.HTTPError as error:
             status = "FAIL" if error.code in (404, 410) else "UNCHECKED"
             print(f"{status} {url}: HTTP {error.code}")
@@ -304,7 +331,7 @@ def main(draft_path, sources_path, evidence_path):
             continue
         for row in rows:
             missing = missing_numbers(row["claim"], unmark(row["passage"]))
-            if not contains(page, row["passage"]):
+            if not all(contains(page, row["passage"]) for page in pages):
                 print(f"FAIL {url}: passage not on page for: {row['claim'][:60]}")
                 problems += 1
             elif missing:
@@ -360,9 +387,13 @@ If the script finds no links in the draft, it says that nothing was checked. It 
 
 `UNCHECKED` blocks publishing on purpose. A check that could not run is not a check that passed. Some sites refuse requests that do not come from a browser, and some publish their best evidence as PDFs. Both need a human pass, recorded in the evidence row.
 
-<h2 id="script-update">What changed on December 28, 2026</h2>
+<h2 id="script-update">What changed in the script</h2>
 
-If you copied the script before this date, replace it. The first version ignored punctuation when it looked for a passage, and that included symbols that carry the meaning. A quoted price of $29 passed on a page that said €29, "-5%" passed as "+5%," and `!=` passed as `=`. Links written in reference style (`[text][1]`) or with single quotes around the `href` were skipped without a warning.
+If you copied the script before December 31, 2026, replace it.
+
+**December 31.** Earlier versions removed the slash at the end of an address before opening the page. On a site that needs the slash, a good link was reported as `HTTP 404`. They also could not open an address with a letter such as é in it, and reported it as `UNCHECKED`. Pages are now opened at the address in your draft.
+
+**December 28.** The first version ignored punctuation when it looked for a passage, and that included symbols that carry the meaning. A quoted price of $29 passed on a page that said €29, "-5%" passed as "+5%," and `!=` passed as `=`. Links written in reference style (`[text][1]`) or with single quotes around the `href` were skipped without a warning.
 
 The first version also rejected good quotes. Agents often read a page as Markdown, so a copied passage can contain link addresses, asterisks and backticks that are not in the page's text. We converted 86 pages that our guides cite to Markdown and sampled 998 sentences from them, up to 12 per page. The first version found 895 of those sentences on their own pages. The current one finds 974. More than half of the 24 it misses are table rows.
 

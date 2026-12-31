@@ -732,6 +732,9 @@ def test_published_citation_check_script_blocks_invented_and_drifted_citations(t
             True,
         ),
         "/report.pdf": ("application/pdf", "%PDF-1.4", False),
+        # Only these exact addresses exist, as on servers that need the last slash.
+        "/docs/": ("text/html", "<p>The limit is 40 requests.</p>", False),
+        "/caf%C3%A9?q=%C3%BC": ("text/html", "<p>The bar opened in 1911.</p>", False),
     }
 
     class Handler(BaseHTTPRequestHandler):
@@ -796,6 +799,29 @@ def test_published_citation_check_script_blocks_invented_and_drifted_citations(t
         )
         assert passing.returncode == 0, passing.stdout + passing.stderr
         assert passing.stdout.count("OK ") == 3
+
+        # Pages are opened at the address in the draft, not at the one used to compare.
+        exact = run(
+            f"[limit]({base}/docs/#limits) and [bar]({base}/caf\u00e9?q=\u00fc)",
+            [{"url": f"{base}/docs"}, {"url": f"{base}/caf\u00e9?q=\u00fc"}],
+            [
+                {"claim": "Limit", "url": f"{base}/docs", "passage": "The limit is 40 requests."},
+                {
+                    "claim": "Opened in 1911",
+                    "url": f"{base}/caf\u00e9?q=\u00fc",
+                    "passage": "The bar opened in 1911.",
+                },
+            ],
+        )
+        assert exact.returncode == 0, exact.stdout + exact.stderr
+        assert exact.stdout.count("OK ") == 2
+
+        # A form of the address that does not load fails, even after one that does.
+        row = {"claim": "Limit", "url": f"{base}/docs", "passage": "The limit is 40 requests."}
+        for links in (f"<{base}/docs/> <{base}/docs>", f"<{base}/docs> <{base}/docs/>"):
+            both = run(links, [{"url": f"{base}/docs/"}], [row])
+            assert both.returncode == 1
+            assert "HTTP 404" in both.stdout
 
         failing = run(
             "\n".join(
@@ -2670,11 +2696,11 @@ def test_fact_check_skill_saves_pages_its_own_check_accepts(settings, client, tm
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            found = self.path in ("/guide", "/script-only")
+            found = self.path in ("/guide/", "/script-only")
             self.send_response(200 if found else 404)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
-            if self.path == "/guide":
+            if self.path == "/guide/":
                 filler = "<p>One more line about <b>asyn</b>cio.</p>" * 20
                 self.wfile.write(
                     "<title>Notes</title><p>Many improvements,\nwith some benchmarks showing\n"
@@ -2701,7 +2727,7 @@ def test_fact_check_skill_saves_pages_its_own_check_accepts(settings, client, tm
         (tmp_path / "skills" / name).write_text(text, encoding="utf-8")
 
     (tmp_path / "draft.md").write_text(
-        f"Some are faster ([notes]({base}/guide)). See [again]({base}/guide#second), "
+        f"Some are faster ([notes]({base}/guide/)). See [again]({base}/guide/#second), "
         f"[gone]({base}/gone) and [app]({base}/script-only).\n"
     )
     work = tmp_path / ".fact-check"
@@ -2719,7 +2745,7 @@ def test_fact_check_skill_saves_pages_its_own_check_accepts(settings, client, tm
             "page-notes.txt",
         ]
         sources = json.loads((work / "sources.json").read_text())
-        assert sources == [{"url": f"{base}/guide", "file": ".fact-check/page-01.txt"}]
+        assert sources == [{"url": f"{base}/guide/", "file": ".fact-check/page-01.txt"}]
 
         # A sentence split over lines in the HTML stays on one line, so a search finds it.
         lines = (work / "page-01.txt").read_text().splitlines()
@@ -2730,7 +2756,7 @@ def test_fact_check_skill_saves_pages_its_own_check_accepts(settings, client, tm
 
         row = {"claim": "Some are 75% faster", "url": f"{base}/guide", "passage": passage}
         (work / "evidence.json").write_text(json.dumps([row]))
-        (tmp_path / "one.md").write_text(f"Faster ([notes]({base}/guide)).\n")
+        (tmp_path / "one.md").write_text(f"Faster ([notes]({base}/guide/)).\n")
         files = (".fact-check/sources.json", ".fact-check/evidence.json")
         checked = run("check_citations.py", "one.md", *files)
         assert checked.returncode == 0, checked.stdout
