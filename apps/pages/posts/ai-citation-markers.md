@@ -2,11 +2,11 @@
 title: "oaicite, turn0search0, chatgpt-content-reference, [cite_start]: What AI Citation Codes Mean"
 description: "What codes like chatgpt-content-reference, oaicite and turn0search0 mean, which still hold a link, and how to get the source back before you publish."
 published_at: "2026-12-24"
-updated_at: "2026-12-29"
+updated_at: "2026-12-31"
 author: "CiteGuild"
 keywords: ["chatgpt-content-reference", "chatgpt://url-citation", "oaicite meaning", "contentReference oaicite", "turn0search0", "cite_start gemini", "utm_source=chatgpt.com", "codex-file-citation"]
 topics: ["AI writing agents", "citation verification", "editorial workflows"]
-related: [stop-ai-inventing-citations, outbound-links-ai-writing, find-sources-ai-writing]
+related: [stop-ai-inventing-citations, gemini-grounding-api-redirect-links, find-sources-ai-writing]
 tool: "citation-checker"
 howto_steps:
   - name: "Find every code before you delete any"
@@ -36,7 +36,7 @@ faqs:
     answer: "Yes. The link works without it. The parameter is a tracking label, so leaving it in tells the linked site that your readers came from ChatGPT."
 ---
 
-*The code formats were checked on December 24, 2026, against the vendor documentation, source code and public reports linked below. The newer ChatGPT codes were added on December 29, 2026. We did not reproduce each leak in each product.*
+*The code formats were checked on December 24, 2026, against the vendor documentation, source code and public reports linked below. The newer ChatGPT codes were added on December 29, 2026. Gemini's temporary links were added on December 31, 2026. We did not reproduce each leak in each product.*
 
 You paste an AI answer into a draft and find `:chatgpt-content-reference{index="0"}` at the end of a sentence. Or `:contentReference[oaicite:0]{index=0}`, `citeturn0search0` or `[cite_start]`. Each one is a citation that was meant to appear as a link and did not.
 
@@ -62,6 +62,7 @@ The last column matters most. It tells you whether you can still get to the sour
 | `【6†L9-L11】` | OpenAI's open-weight models, and reported from DeepSeek | Line numbers on a page the model opened. No link. |
 | `:codex-file-citation{path="/tmp/report.xlsx"}` | Codex | Usually a file path on the computer where Codex ran. Sometimes a web address. |
 | `[cite_start]`, `[cite: 1, 2]`, `[span_1](start_span)` | Gemini | Source numbers from that answer. No link. |
+| `vertexaisearch.cloud.google.com/grounding-api-redirect/…` | Gemini's API and tools built on it | A Google link that forwards to the page, [for a limited time](/blog/gemini-grounding-api-redirect-links). |
 | `<grok-card data-id="…">`, `grok_render_citation_card_json` | Grok | An internal card ID. No link. |
 | `[web:1]`, `[attached_file:1]` | Reported from Perplexity | A source number from that answer. No link. |
 | `<cite index="1-1">…</cite>` | Claude's API | Which words had a source, but not the page. |
@@ -116,6 +117,8 @@ Work through the draft one sentence at a time.
 
 **If the code still holds a link,** open it. Check that the page says what your sentence says, then keep the link and drop `utm_source=chatgpt.com`.
 
+**If the link starts with `vertexaisearch.cloud.google.com`,** open it today and copy the address of the page it leads to. These links stop working, and [the address does not say where they went](/blog/gemini-grounding-api-redirect-links).
+
 **If the code only holds a number,** go back to the answer it came from. Open the original conversation, find the same sentence, and open the source shown next to it. Go by the sentence, not by the number: an answer's references can include files and images, so `index="3"` need not be its fourth source. Copy the address from your browser, not from the chat.
 
 **If the conversation is gone,** the code cannot help you. `turn0search0` only means "a search result from the first tool call" in that one response. Asking a new chat what it pointed to will get you a guess. Treat the sentence as a new claim: search for it, or cut it.
@@ -139,7 +142,7 @@ Turn those into ordinary links while you still have the response. After that, on
 Asking for "full links in Markdown, no citation codes" can help, but it is only a request. Add a check that looks at the finished text. This one works with GNU grep and prints each line that holds a code from the table, except the `Wikipedia+1` labels, which look too much like normal writing:
 
 ```bash
-grep -nE 'chatgpt-content-reference|chatgpt://(url-citation|generic-entity|product-details?)\?|contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<cite index=|utm_source=(chatgpt\.com|openai)' draft.md
+grep -nE 'chatgpt-content-reference|chatgpt://(url-citation|generic-entity|product-details?)\?|contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<cite index=|vertexaisearch\.cloud\.google\.com.{1,3}grounding-api-redirect|utm_source=(chatgpt\.com|openai)' draft.md
 ```
 
 `grep` exits with status `0` when it finds a code, `1` when it finds none, and `2` when it cannot read the file. In a publishing script, continue only on `1`. Put these lines right after the command:

@@ -73,7 +73,7 @@ Start the file before the agent writes anything:
 ]
 ```
 
-Append to it from every retrieval route the agent uses: a web fetch, a documentation lookup, a search API. Extra fields such as `found_via` are ignored by the check, so record whatever helps an editor reconstruct the research.
+Append to it from every retrieval route the agent uses: a web fetch, a documentation lookup, a search API. Extra fields such as `found_via` are ignored by the check, so record whatever helps an editor reconstruct the research. Record the page's own address: a search tool built on Gemini may return a [temporary Google link](/blog/gemini-grounding-api-redirect-links) that stops working.
 
 If you are a CiteGuild member, a search response from the REST API can be appended directly. Each result's `canonical_url` becomes a source entry. This uses curl and [jq](https://jqlang.org/), and the field names follow the v1 search response:
 

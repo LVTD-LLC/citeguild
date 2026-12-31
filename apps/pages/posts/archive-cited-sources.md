@@ -2,7 +2,7 @@
 title: "How to Archive Your Sources Before Link Rot Breaks Your Citations"
 description: "Save a copy of every page you cite, check that the copy still has your passage, and repair dead links honestly. With a tested script and survey."
 published_at: "2026-12-27"
-updated_at: "2026-12-28"
+updated_at: "2026-12-31"
 author: "CiteGuild"
 keywords: ["prevent link rot", "archive a web page for citation", "Wayback Machine Save Page Now", "archive cited sources", "fix broken external links"]
 topics: ["citation verification", "outbound links", "editorial workflows"]
@@ -76,7 +76,7 @@ Our guides cite mostly documentation and vendor pages, so don't read these numbe
 Do this on the day you read the source. Tomorrow's copy may be of a different page.
 
 1. **Copy the passage first.** Keep the exact words, the address and the date you read it. If everything else fails, this is what lets you or an editor search for the text later.
-2. **Save the page.** Paste the address into [Save Page Now](https://web.archive.org/save). The Internet Archive says this [saves that one page](https://help.archive.org/help/save-pages-in-the-wayback-machine/), including its images and styles, and gives you a permanent address. It does not save the pages it links to.
+2. **Save the page.** Paste the address into [Save Page Now](https://web.archive.org/save). The Internet Archive says this [saves that one page](https://help.archive.org/help/save-pages-in-the-wayback-machine/), including its images and styles, and gives you a permanent address. It does not save the pages it links to. If your source is a [temporary Gemini link](/blog/gemini-grounding-api-redirect-links), open it and save the page it leads to.
 3. **Open the copy and find your passage.** The archive warns that some sites prohibit crawling and that [pages built with JavaScript are often hard to archive](https://help.archive.org/help/using-the-wayback-machine/).
 4. **Store the copy's address next to the claim.** An archived address contains the date and time of the capture, so it also records when the page said this.
 
