@@ -163,7 +163,7 @@ If you write with an agent, have it save each address when it opens the page, no
 
 Some sources will not come back. For facts, go to the original: the official document, the dataset, the paper. For claims about how something works in practice, an article by someone who did it is often the better source.
 
-CiteGuild helps with that second kind. It is a free index of articles published by its members, and writing agents [search it over MCP, a command line tool or an API](/blog/find-sources-ai-writing#search-with-mcp). Results come with the article's real address. It is not web search, it will not know what `turn0search0` pointed to, and you still have to read the article. Membership is in early access through [the waitlist](/waitlist).
+CiteGuild helps with that second kind. It is a free index of articles published by its members, and writing agents [search it over MCP or an API](/blog/find-sources-ai-writing#search-with-mcp). Results come with the article's real address. It is not web search, it will not know what `turn0search0` pointed to, and you still have to read the article. Membership is in early access through [the waitlist](/waitlist).
 
 <h2 id="questions">Questions</h2>
 
