@@ -2,7 +2,7 @@
 title: "A Claude Skill That Fact-Checks a Draft Against Its Sources"
 description: "A free Claude skill that checks each linked claim against the full page it cites. We tested it against a plain prompt on 24 planted errors."
 published_at: "2026-12-30"
-updated_at: "2026-12-30"
+updated_at: "2026-12-31"
 author: "CiteGuild"
 keywords: ["claude skill fact checker", "claude fact check skill", "claude skill citation checker", "fact check a blog post with Claude", "claude skill for blog writing"]
 topics: ["AI writing agents", "citation verification", "Claude Code"]
@@ -31,7 +31,7 @@ faqs:
     answer: "We tested it only in Claude Code. The two Python scripts run anywhere with Python 3, but the skill finds them through a path variable that Claude Code fills in. In another agent, replace that variable with the folder's real path."
 ---
 
-*Tested on December 30, 2026 with Claude Code 2.1.337 and Claude Sonnet 5.5 on Linux.*
+*Tested on December 30, 2026 with Claude Code 2.1.337 and Claude Sonnet 5.5 on Linux. On December 31 we fixed how the scripts open addresses that end in a slash or contain letters such as é. We did not repeat the test. If you downloaded the skill before then, download it again.*
 
 This is a free Claude skill that fact-checks a draft against the pages it links to. It saves the full text of each cited page, compares every linked claim with that text, and then proves that each supporting quote is on the live page. [Download the skill](/blog/claude-fact-check-skill/fact-check-draft.zip) or [read the files](#the-files) first.
 
@@ -267,9 +267,7 @@ def main(draft_path):
     folder.mkdir(exist_ok=True)
     for old in folder.glob("page-[0-9]*.txt"):
         old.unlink()
-    urls = dict.fromkeys(
-        check.norm_url(next(g for g in m.groups() if g)) for m in check.LINK.finditer(draft)
-    )
+    urls = check.cited_links(draft).values()
     sources = []
     for number, url in enumerate(urls, 1):
         try:
