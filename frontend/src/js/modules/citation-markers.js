@@ -178,6 +178,15 @@ const RULES = [
     read: lost,
   },
   {
+    // Google's temporary link to a source. It may still open, so it stays in place
+    // until a person has copied the address of the page it leads to.
+    name: "grounding-api-redirect",
+    tool: "Gemini (temporary link)",
+    pattern:
+      /(?:https?:(?:\\?\/){2})?vertexaisearch\.cloud\.google\.com\\?\/grounding-api-redirect\\?\/[\w=%+/-]+/gi,
+    read: check,
+  },
+  {
     name: "grok_card",
     tool: "Grok",
     pattern:

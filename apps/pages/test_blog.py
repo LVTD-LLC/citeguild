@@ -1921,6 +1921,10 @@ def test_citation_codes_guide_meets_content_contract(settings, client):
         ("[a page](https://example.org/?utm_source=chatgpt.com)", True),
         ("[a page](https://example.org/?utm_source=openai)", True),
         (
+            "[a](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQabc)",
+            True,
+        ),
+        (
             "Rose [1], see [it](https://example.org/?utm_source=news) and <cite>A Book</cite>.",
             False,
         ),
@@ -2736,3 +2740,98 @@ def test_fact_check_skill_saves_pages_its_own_check_accepts(settings, client, tm
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_gemini_redirect_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    post = get_blog_post("gemini-grounding-api-redirect-links")
+
+    assert len(post.description) <= 155
+    assert {item["@type"] for item in blog_post_schema(post)["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    for question, answer in post.faqs:
+        assert f"### {question}\n\n{answer}" in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    rendered = client.get(post_path).content.decode()
+    for anchor in re.findall(r"\]\(#([a-z-]+)\)", post.content):
+        assert f'id="{anchor}"' in rendered
+    for slug in ("ai-citation-markers", "archive-cited-sources", "stop-ai-inventing-citations"):
+        assert f"]({post_path})" in get_blog_post(slug).content
+    assert post_path in client.get("/llms.txt").content.decode()
+
+
+def test_published_gemini_link_script(tmp_path):
+    """Run the exact script printed in the guide."""
+    import sys
+
+    guide = Path(__file__).parent / "posts" / "gemini-grounding-api-redirect-links.md"
+    text = guide.read_text(encoding="utf-8")
+    script = re.search(r"```python\n(#!.*?)```", text, re.S).group(1)
+    # The guide says the script opens no links, so it must not import a way to.
+    assert re.findall(r"^(?:import|from) .*$", script, re.M) == ["import re", "import sys"]
+    (tmp_path / "grounding_links.py").write_text(script, encoding="utf-8")
+
+    def run(draft, *names):
+        (tmp_path / "draft.md").write_text(draft, encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, "-B", "grounding_links.py", *(names or ("draft.md",))],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+        )
+
+    link = "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQ"
+    # The output printed in the guide.
+    shown = run(f"Intro.\n\nHeat pumps can cut heating bills. [energy.gov]({link}...)\n")
+    expected = re.search(r"```text\n(draft\.md:3 .*?)```", text, re.S).group(1)
+    assert shown.stdout.replace("AUZIYQ\n", "AUZIYQ...\n") == expected
+    assert shown.returncode == 1
+
+    several = run(
+        f"One fact. Bills fell by 12% [a.org]({link}a-_=), [www.b.co.uk]({link}b).\n"
+        f"[1] c.com ({link}c)\n* [{link}d]({link}d)\n* See README.md ({link}e)\n"
+        f"* Again [a.org]({link}a-_=)\n"
+    ).stdout
+    assert re.findall(r"^draft\.md:([\d,]+)  (.*)$", several, re.M) == [
+        ("1,5", "a.org"),
+        ("1", "b.co.uk"),
+        ("2", "c.com"),
+        ("3", "publisher not named"),
+        ("4", "publisher not named"),
+    ]
+    assert several.count("text:   Bills fell by 12%\n") == 2
+    assert f"link:   {link}a-_=\n" in several
+    assert "5 temporary links to replace" in several
+
+    # A name after the link belongs to it, not the one in front of it.
+    after = run(
+        f'<a href="{link}a">a.org</a> and <a href="{link}b">b.org</a>\n'
+        f'{{"uri":"{link}c","title":"c.com"}},{{"uri":"{link}d","title":"d.com"}}\n'
+        f"Rose ({link}e, e.org). Fell ({link}f, f.org).\n"
+    ).stdout
+    names = re.findall(r"^draft\.md:\d  (.*)$", after, re.M)
+    assert names == ["a.org", "b.org", "c.com", "d.com", "e.org", "f.org"]
+
+    # A draft must not pass because the link is written another way.
+    for other in (
+        link.removeprefix("https://"),
+        link.replace("/", "\\/"),
+        link.replace(":", "%3A").replace("/", "%2F"),
+        link.replace("vertexaisearch", "VertexAISearch"),
+    ):
+        assert run(f"Rose ({other}).\n").returncode == 1, other
+    (tmp_path / "wide.txt").write_text(f"Rose ({link}).\n", encoding="utf-16")
+    assert run("", "wide.txt").returncode == 1
+    assert run("", "--help").returncode == 2
+
+    clean = run("Rose ([docs](https://cloud.google.com/vertex-ai)).\n")
+    assert (clean.returncode, clean.stdout) == (0, "0 temporary links to replace\n")
+    missing = run("Fine.\n", "draft.md", "nope.md")
+    assert missing.returncode == 2
+    assert "NOT READ  nope.md" in missing.stdout

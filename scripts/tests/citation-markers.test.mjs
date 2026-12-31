@@ -54,6 +54,19 @@ for (const [name, text] of Object.entries(LOST)) {
   });
 }
 
+test("a temporary Gemini link is reported and left in place", () => {
+  const link = "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQa_b-c==";
+  for (const text of [`Sales rose [energy.gov](${link}).`, `Sales rose (${link}).`]) {
+    assert.deepEqual(statuses(text), ["check"]);
+    assert.equal(repairDraft(text), text);
+    const [entry] = reviewDraft(text);
+    assert.match(entry.sentence, /^Sales rose/);
+    assert.equal(entry.markers[0].raw, link);
+  }
+  assert.deepEqual(statuses(link.replace("https://", "")), ["check"]);
+  assert.deepEqual(statuses(link.replaceAll("/", "\\/")), ["check"]);
+});
+
 test("a ChatGPT citation link keeps its words and loses its address", () => {
   const text = "Sales rose [example.org](chatgpt://url-citation?citation-number=0).";
   assert.equal(repairDraft(text), "Sales rose example.org [NEEDS SOURCE].");
