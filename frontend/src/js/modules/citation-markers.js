@@ -44,8 +44,17 @@ function linkOrLost(url, label) {
 function codexCitation(attributes) {
   const match = /(?:^|\s)path\s*=\s*(?:"([^"\n]*)"|'([^'\n]*)'|([^\s}]+))/.exec(attributes);
   const path = match ? (match[1] ?? match[2] ?? match[3]) : "";
+  // An older form also holds the address of the cited lines on GitHub.
+  const address = /(?:^|\s)git_url\s*=\s*["']?(https?:[^\s"'}]+)/.exec(attributes)?.[1];
+  if (address) {
+    return linkOrLost(address, path);
+  }
   if (/^https?:/i.test(path)) {
     return linkOrLost(path);
+  }
+  // A file Codex made is a result, so the sentence did not lose a source.
+  if (path && /(?:^|\s)purpose\s*=\s*["']?output\b/.test(attributes)) {
+    return { status: "check", detail: path };
   }
   return path ? { status: "file", detail: path } : { status: "lost" };
 }
@@ -153,10 +162,17 @@ const RULES = [
     read: ([, label]) => (hasFileExtension(label) ? { status: "file", detail: label } : lost()),
   },
   {
+    // The format Codex used in 2025: a file in the project and its lines.
+    name: "【F:†】",
+    tool: "Codex",
+    pattern: /【F:([^†】\n]{1,500})†[^】\n]{0,60}】/g,
+    read: ([, path]) => ({ status: "file", detail: path }),
+  },
+  {
     name: "codex-file-citation",
     tool: "Codex",
     pattern:
-      /:{1,3}codex-file-citation\{((?:[^}"'\n]|"[^"\n]{0,1000}"|'[^'\n]{0,1000}'){0,1000})\}/g,
+      /:{1,3}codex-file-citation(?:\[[^\]\n]{0,300}\])?\{((?:[^}"'\n]|"[^"\n]{0,1000}"|'[^'\n]{0,1000}'){0,1000})\}/g,
     read: ([, attributes]) => codexCitation(attributes),
   },
   {

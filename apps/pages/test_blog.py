@@ -1937,6 +1937,7 @@ def test_citation_codes_guide_meets_content_contract(settings, client):
         ("Rose【4:0†source】.", True),
         ("Rose【6†L9-L11】.", True),
         (':codex-file-citation{path="/tmp/report.xlsx"}', True),
+        ("Rose【F:src/app.py†L2-L9】.", True),
         ("[cite_start]Rose", True),
         ("Rose[cite: 1, 2].", True),
         ("[span_1](start_span)Rose", True),
@@ -2859,5 +2860,112 @@ def test_published_gemini_link_script(tmp_path):
     clean = run("Rose ([docs](https://cloud.google.com/vertex-ai)).\n")
     assert (clean.returncode, clean.stdout) == (0, "0 temporary links to replace\n")
     missing = run("Fine.\n", "draft.md", "nope.md")
+    assert missing.returncode == 2
+    assert "NOT READ  nope.md" in missing.stdout
+
+
+def test_codex_file_citation_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    post = get_blog_post("codex-file-citation")
+
+    assert len(post.description) <= 155
+    assert {item["@type"] for item in blog_post_schema(post)["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    for question, answer in post.faqs:
+        assert f"### {question}\n\n{answer}" in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    rendered = client.get(post_path).content.decode()
+    for anchor in re.findall(r"\]\(#([a-z-]+)\)", post.content):
+        assert f'id="{anchor}"' in rendered
+    for slug in ("ai-citation-markers", "codex-writing-sources"):
+        assert f"]({post_path})" in get_blog_post(slug).content
+    assert post_path in client.get("/llms.txt").content.decode()
+
+
+def test_published_codex_link_script(tmp_path):
+    """Run the exact script printed in the guide."""
+    import sys
+
+    guide = Path(__file__).parent / "posts" / "codex-file-citation.md"
+    text = guide.read_text(encoding="utf-8")
+    script = re.search(r"```python\n(#!.*?)\n```", text, re.S).group(1)
+    # The guide says the script makes no requests, so it must not import a way to.
+    assert re.findall(r"^(?:import|from) .*$", script, re.M) == [
+        "import os",
+        "import re",
+        "import sys",
+        "from urllib.parse import quote",
+    ]
+    (tmp_path / "codex_links.py").write_text(script, encoding="utf-8")
+    for name in ("output/visitors.pdf", "docs/a (1) [x].csv", "README.md"):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).touch()
+    notes = tmp_path / "docs" / "notes.md"
+
+    def run(draft, *arguments):
+        notes.write_bytes(draft.encode("utf-8"))
+        return subprocess.run(
+            [sys.executable, "-B", "codex_links.py", *(arguments or ("docs/notes.md",))],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+        )
+
+    def repaired(draft):
+        run(draft, "--write", "docs/notes.md")
+        return notes.read_bytes().decode("utf-8")
+
+    # The output printed in the guide. A preview changes nothing.
+    draft = (
+        "Intro.\n\n"
+        ':codex-file-citation{path="/Users/sam/museum/output/visitors.pdf" purpose="output"}\n\n'
+        'See :codex-file-citation{path="C:\\Users\\sam\\survey.xlsx" purpose="source"}.\n'
+    )
+    shown = run(draft)
+    assert shown.stdout == re.search(r"```text\n(docs/notes\.md:3 .*?)```", text, re.S).group(1)
+    assert shown.returncode == 1
+    assert notes.read_text(encoding="utf-8") == draft
+
+    fixed = "Intro.\n\n[visitors.pdf](../output/visitors.pdf)\n\nSee `survey.xlsx`.\n"
+    assert repaired(draft) == fixed
+    assert (run(fixed).returncode, run(fixed).stdout) == (0, "0 codes found\n")
+
+    for code, expected in (
+        (":codex-file-citation{path=README.md purpose=source}", "[README.md](../README.md)"),
+        ("::codex-file-citation{path='../../README.md'}", "[README.md](../README.md)"),
+        (
+            ':codex-file-citation{path="docs/a (1) [x].csv"}',
+            r"[a (1) \[x\].csv](a%20%281%29%20%5Bx%5D.csv)",
+        ),
+        (
+            ":codex-file-citation[codex-file-citation]{line_range_start=2 line_range_end=9 "
+            'path=src/a.py git_url="https://github.com/o/r/blob/main/src/a.py#L2-L9"}',
+            "[src/a.py](https://github.com/o/r/blob/main/src/a.py#L2-L9)",
+        ),
+        (
+            ':codex-file-citation{path="https://docs.google.com/document/d/1?tab=(a)"}',
+            "[docs.google.com](https://docs.google.com/document/d/1?tab=%28a%29)",
+        ),
+        (':codex-file-citation{path="/tmp/a}b.md" page_number="4"}', "`a}b.md`"),
+    ):
+        assert repaired(f"Rose {code}.\r\nEnd") == f"Rose {expected}.\r\nEnd", code
+
+    # Code samples stay. So does a path that lost its backslashes, but it is still reported.
+    code = ':codex-file-citation{path="README.md"}'
+    for sample in (f"Use `{code}` here.\n", f"```\n{code}\n```\n", f"> ~~~text\n> {code}\n> ~~~\n"):
+        assert repaired(sample) == sample
+        assert run(sample).returncode == 0
+    broken = ':codex-file-citation{path="C:UserssamREADME.md"}\n'
+    assert repaired(broken) == broken
+    assert run(broken).returncode == 1
+
+    assert run("", "--help").returncode == 2
+    missing = run("Fine.\n", "docs/notes.md", "nope.md")
     assert missing.returncode == 2
     assert "NOT READ  nope.md" in missing.stdout
