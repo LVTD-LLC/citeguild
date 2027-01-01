@@ -2953,17 +2953,37 @@ def test_published_codex_link_script(tmp_path):
             "[docs.google.com](https://docs.google.com/document/d/1?tab=%28a%29)",
         ),
         (':codex-file-citation{path="/tmp/a}b.md" page_number="4"}', "`a}b.md`"),
+        (
+            r':codex-file-citation[x]{line\_range\_start=3 path=a.py git\_url="https://e.org/a\_b"}',
+            "[a.py](https://e.org/a_b)",
+        ),
+        (":codex-file-citation{path=/tmp/Sam's.pdf purpose=source}", "`Sam's.pdf`"),
+        (':codex-file-citation{path="README.md:12"}', "[README.md](../README.md)"),
     ):
         assert repaired(f"Rose {code}.\r\nEnd") == f"Rose {expected}.\r\nEnd", code
 
-    # Code samples stay. So does a path that lost its backslashes, but it is still reported.
+    # Code samples stay. So does a code the script cannot use, but it is still reported.
     code = ':codex-file-citation{path="README.md"}'
-    for sample in (f"Use `{code}` here.\n", f"```\n{code}\n```\n", f"> ~~~text\n> {code}\n> ~~~\n"):
+    for sample in (
+        f"Use `{code}` here.\n",
+        f"```\n{code}\n```\n",
+        f"> ~~~text\n> {code}\n> ~~~\n",
+        f"- ```\n  {code}\n  ```\n",
+        f"```\n```python x\n{code}\n```\n",
+    ):
         assert repaired(sample) == sample
         assert run(sample).returncode == 0
-    broken = ':codex-file-citation{path="C:UserssamREADME.md"}\n'
-    assert repaired(broken) == broken
-    assert run(broken).returncode == 1
+    for broken in (
+        ':codex-file-citation{path="C:UserssamREADME.md"}\n',
+        ':codex-file-citation{path="/tmp/a\\"b"}\n',
+        ':codex-file-citation{path="/Users/sam/"}\n',
+    ):
+        assert repaired(broken) == broken
+        assert run(broken).returncode == 1
+    # A sample before a code does not hide it.
+    assert repaired(f"- ```\n  a\n  ```\n```b``` {code}\n").endswith("[README.md](../README.md)\n")
+    by_name = run(':codex-file-citation{path="/Users/sam/other/README.md"}\n')
+    assert "in this project, same name only" in by_name.stdout
 
     assert run("", "--help").returncode == 2
     missing = run("Fine.\n", "docs/notes.md", "nope.md")

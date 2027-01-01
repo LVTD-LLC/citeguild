@@ -30,7 +30,7 @@ faqs:
     answer: "It does no harm to the page, but the path can show your user name and your folder names. More than half of the public files we read had a user's folder in a path. Replace the codes before you share the file."
 ---
 
-*Codex's source code, its bug reports and a copy of its PDF instructions were read on January 1, 2027. On the same day we counted these codes in 402 public files. We did not reproduce each problem in the apps.*
+*Codex's source code, its bug reports and a copy of its PDF instructions were read on January 1, 2027. On the same day we counted these codes in 404 public files. We did not reproduce each problem in the apps.*
 
 You asked ChatGPT or Codex for a report, and the answer has this in it:
 
@@ -38,7 +38,7 @@ You asked ChatGPT or Codex for a report, and the answer has this in it:
 :codex-file-citation{path="/Users/sam/museum/output/visitors.pdf" purpose="output"}
 ```
 
-It is a link to a file, written in a form that only Codex can draw. The file is the one in `path`, and it is on the computer where Codex ran. To open it, copy the text between the quotes and open it there.
+It is a link to a file, written in a form that only Codex can draw. The file is the one in `path`, and it is on the computer where Codex ran. To open it, copy the text between the quotes and open it there. If it starts with `https://`, open it in your browser.
 
 If the code is in a document you plan to share, replace it. Nobody else can open that path, and it often shows your user name.
 
@@ -70,26 +70,26 @@ The two purposes come from instructions that OpenAI gives Codex for working with
 
 Two other problems look related but have another cause. Both were open on January 1, 2027:
 
-- **The file link appears and then vanishes** in the desktop app, on [Windows](https://github.com/openai/codex/issues/38211) and [macOS](https://github.com/openai/codex/issues/56961). In those reports the file was still on disk. Look in the folder, or ask Codex to write the full path as plain text.
+- **The file link is missing from a finished answer** in the desktop app, on [Windows](https://github.com/openai/codex/issues/38211) and [macOS](https://github.com/openai/codex/issues/56961). Some people saw it appear first and then vanish. In those reports the file was still on disk. Look in the folder, or ask Codex to write the full path as plain text.
 - **The link does nothing on your phone.** The file is on the computer that runs the task, and [the mobile app had no working download](https://github.com/openai/codex/issues/36263) for it. The person who reported this copied the file to a synced cloud folder.
 
 <h2 id="what-we-found">What we found in public files</h2>
 
-On January 1, 2027, GitHub's search returned about 1,040 public Markdown and text files that contain the code. We read 910 of them, taking no more than ten from any one repository. Many are instructions or documentation, and some only show the code in a sample. That left 402 files from 235 repositories where the code was left in the text: saved chats, reports, plans and study notes. They hold 1,391 codes, counting a repeated code once per file.
+On January 1, 2027, GitHub's search returned about 1,040 public Markdown and text files that contain the code. We read 910 of them, taking no more than ten from any one repository. Many are instructions or documentation, which we left out by file name, and some only show the code in a sample. That left 404 files from 236 repositories where the code was left in the text: saved chats, reports, plans and study notes. They hold 1,392 codes, counting a repeated code once per file.
 
 | What we counted | Result |
 | --- | --- |
-| Files with a user's home folder in at least one path | 228 of 402 |
-| Codes for a file that is in the repository, at the end of the same path | 358 of 1,391 |
-| Codes with a web address | 248 of 1,391 |
-| Codes for a file we did not find at that path | 783 of 1,391 |
-| Files where no code led to anything a reader could open | 238 of 402 |
+| Files with a named user's home folder in at least one path | 230 of 404 |
+| Codes for a file that is in the repository, at the end of the same path | 312 of 1,392 |
+| Codes with a web address, all in 12 files | 294 of 1,392 |
+| Codes for a file we did not find at that path | 784 of 1,392 |
+| Files where no code led to anything a reader could open | 239 of 404 |
 
 **More than half of the files show a user's folder name,** such as `/Users/sam/` or `C:\Users\sam\`. That is often a real name, next to names of folders nobody meant to publish.
 
-**About a quarter of the codes can become links right away,** because the file is in the same repository. The script below finds those.
+**More than a fifth of the codes can become links right away,** because the file is in the same repository. The script below finds those.
 
-**For most of the rest, the reader gets only a file name.** For 106 of the 783, the repository has a file with that name in another folder, which may or may not be the same file.
+**For most of the rest, the reader gets only a file name.** For 106 of the 784, the repository has a file with that name in another folder, which may or may not be the same file.
 
 These are files that people chose to put on GitHub, and five repositories hold about a third of the codes. Don't read the numbers as a rate for all Codex answers.
 
@@ -115,12 +115,17 @@ import re
 import sys
 from urllib.parse import quote
 
-CODE = re.compile(r""":{1,3}codex-file-citation(?:\[[^\]\n]*\])?\{((?:"[^"\n]*"|'[^'\n]*'|[^}"'\n])*)\}""")
-VALUE = re.compile(r"""([\w-]+)\s*=\s*(?:"([^"\n]*)"|'([^'\n]*)'|([^\s}]+))""")
+START = re.compile(r":{1,3}codex-file-citation(?=[\[{])")
+QUOTED = r""""[^"\n]{0,2000}"|'[^'\n]{0,2000}'|[^\s}"'][^\s}]{0,2000}"""
+CODE = re.compile(r":{1,3}codex-file-citation(?:\[[^\]\n]{0,300}\])?"
+                  rf"\{{((?:[ \t]*[\w\\-]{{1,60}}[ \t]*=[ \t]*(?:{QUOTED})(?=[\s}}])){{1,30}})[ \t]*\}}")
+# Some exports put a backslash in front of each underscore, as in git\_url.
+VALUE = re.compile(rf"([\w\\-]+)[ \t]*=[ \t]*({QUOTED})")
 # Codex leaves the code alone inside code samples, and so does this script.
-SAMPLE = re.compile(r"^[ \t>]*(`{3,}|~{3,}).*?(?:^[ \t>]*\1|\Z)|(?<!`)(`+)(?!`)[^\n]*?(?<!`)\2(?!`)",
-                    re.M | re.S)
-
+SAMPLE = re.compile(r"^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*(`{3,}(?=[^`\n]*$)|~{3,}).*?"
+                    r"(?:^[ \t>]*\1[`~]*[ \t]*\r?$|\Z)|(?<!`)(`+)(?!`)[^\n]*?(?<!`)\2(?!`)", re.M | re.S)
+HOME = re.compile(r"(?:[a-z]:)?[\\/]+(?:users|home)[\\/]+[^\\/]+[\\/]*", re.I)
+LINES = re.compile(r"(?::\d+(?:[:-]\d+)*|#L\d+(?:-L?\d+)?)$")
 
 def link(label, address):
     return "[" + re.sub(r"([\[\]\\])", r"\\\1", label) + f"]({address})"
@@ -136,21 +141,23 @@ def find_here(parts):
 
 def replacement(attributes, folder):
     """Return the new text and a note for the person, or no text to leave it."""
-    values = {m[1]: m[2] or m[3] or m[4] or "" for m in VALUE.finditer(attributes)}
+    values = {m[1].replace("\\", ""): m[2].strip("\"'") for m in VALUE.finditer(attributes)}
     path = values.get("path", "")
+    for web in (values.get("git_url", ""), path):
+        if re.match(r"https?://[^/\s]", web, re.I):
+            address = re.sub(r"[\s<>()]", lambda m: quote(m[0]), web.replace("\\", ""))
+            return link(web.split("/")[2] if web == path or not path else path, address), "web address"
+    path = LINES.sub("", path)
     parts = [part for part in re.split(r"[\\/]+", path) if part not in ("", ".", "..")]
-    web = next((v for v in (values.get("git_url", ""), path) if re.match(r"https?://", v)), "")
-    if web:
-        address = re.sub(r"[\s<>()]", lambda m: quote(m[0]), web)
-        return link(path if web != path else web.split("/")[2], address), "web address"
-    if not parts or re.match(r"[A-Za-z]:[^\\/]", path):
+    if not parts or HOME.fullmatch(path) or re.match(r"[A-Za-z]:[^\\/]", path):
         return "", "no usable path, fix it by hand"
     purpose = values.get("purpose", "file")
     found = find_here([part for part in parts if not part.endswith(":")])
-    if found:
-        address = quote(os.path.relpath(found, folder or ".").replace(os.sep, "/"))
-        return link(parts[-1], address), f"{purpose}, in this project"
-    return f"`{parts[-1]}`", f"{purpose}, NOT in this project"
+    if not found:
+        return f"`{parts[-1]}`", f"{purpose}, NOT in this project"
+    address = quote(os.path.relpath(found, folder or ".").replace(os.sep, "/"))
+    by_name = len(parts) > 1 and found == parts[-1]
+    return link(parts[-1], address), f"{purpose}, in this project" + ", same name only" * by_name
 
 
 def main(arguments):
@@ -168,16 +175,20 @@ def main(arguments):
             print(f"NOT READ  {path}: {error}")
             unread += 1
             continue
-        samples = [match.span() for match in SAMPLE.finditer(text)]
+        # Blank out the samples, so that every position still fits the original text.
+        visible = SAMPLE.sub(lambda match: " " * len(match[0]), text)
         pieces, end = [], 0
-        for match in CODE.finditer(text):
-            if any(start <= match.start() < stop for start, stop in samples):
+        for start in START.finditer(visible):
+            if start.start() < end:
                 continue
-            new, note = replacement(match[1], os.path.dirname(path))
+            match = CODE.match(visible, start.start())
+            new, note = replacement(match[1], os.path.dirname(path)) if match else ("", "fix it by hand")
             total += 1
-            print(f"{path}:{text.count(chr(10), 0, match.start()) + 1}  {new or 'LEFT AS IT IS'}  ({note})")
-            pieces += [text[end:match.start()], new or match[0]]
-            end = match.end()
+            line = text.count("\n", 0, start.start()) + 1
+            print(f"{path}:{line}  {new or 'LEFT AS IT IS'}  ({note})")
+            if new:
+                pieces += [text[end:start.start()], new]
+                end = match.end()
         if write and pieces:
             with open(path, "w", encoding="utf-8", newline="") as handle:
                 handle.write("".join(pieces) + text[end:])
@@ -203,11 +214,11 @@ docs/notes.md:5  `survey.xlsx`  (source, NOT in this project)
 2 codes found
 ```
 
-The script drops folder names from the front of the path until the rest matches a file in the project. So `/Users/sam/museum/output/visitors.pdf` becomes a link to `output/visitors.pdf`, written relative to your document. If nothing matches, it leaves the file name and removes the path, and your user name with it.
+The script drops folder names from the front of the path until the rest matches a file in the project. So `/Users/sam/museum/output/visitors.pdf` becomes a link to `output/visitors.pdf`, written relative to your document. If nothing matches, it leaves only the file name, so the folder names are gone.
 
-Look at each match before you write. A short path such as `README.md` can match a different file with the same name. Page numbers and cell ranges are dropped, so add them to the sentence if a reader needs them. Codes inside code samples stay, and so does a path that lost its backslashes.
+Look at each match before you write. A common name such as `README.md` can match a different file, and the note says "same name only" when the folders did not match. Page, line and cell numbers are dropped, so add them to the sentence if a reader needs them. Codes inside code samples stay. A code the script cannot read is listed as `LEFT AS IT IS`, for you to fix.
 
-The exit status is `0` when no codes are left, `1` when there are some, and `2` when it could not run or read a file. In a publishing step, continue only on `0`.
+The exit status is `0` when it finds no codes outside code samples, `1` when there are some, and `2` when it could not run or read a file. In a publishing step, continue only on `0`.
 
 <h2 id="sources">When the file was a source</h2>
 

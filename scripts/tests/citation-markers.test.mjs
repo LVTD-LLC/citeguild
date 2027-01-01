@@ -172,6 +172,11 @@ test("reads the path from Codex file citations", () => {
     repairDraft(`Rose ${older}.`),
     "Rose [src/a.py](https://github.com/o/r/blob/main/src/a.py#L2-L9).",
   );
+  assert.equal(repairDraft(older.replaceAll("_", "\\_")), repairDraft(older));
+  // Words inside a quoted path are part of the path.
+  for (const path of ["a purpose=output b.pdf", "/a git_url=https://example.org/x.pdf"]) {
+    assert.deepEqual(read(`:codex-file-citation{path="${path}" purpose="source"}`), [["file", path]]);
+  }
   assert.deepEqual(read(':codex-file-citation{path="/tmp/a}b.md"}'), [["file", "/tmp/a}b.md"]]);
   assert.equal(
     read(':codex-file-citation{path="https://example.org/sheet?tab=Q1" purpose="source"}')[0][0],

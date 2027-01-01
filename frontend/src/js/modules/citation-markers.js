@@ -42,21 +42,25 @@ function linkOrLost(url, label) {
 }
 
 function codexCitation(attributes) {
-  const match = /(?:^|\s)path\s*=\s*(?:"([^"\n]*)"|'([^'\n]*)'|([^\s}]+))/.exec(attributes);
-  const path = match ? (match[1] ?? match[2] ?? match[3]) : "";
-  // An older form also holds the address of the cited lines on GitHub.
-  const address = /(?:^|\s)git_url\s*=\s*["']?(https?:[^\s"'}]+)/.exec(attributes)?.[1];
-  if (address) {
-    return linkOrLost(address, path);
+  const values = {};
+  for (const [, key, double, single, bare] of attributes.matchAll(
+    /([\w\\-]{1,60})\s*=\s*(?:"([^"\n]*)"|'([^'\n]*)'|([^\s}]+))/g,
+  )) {
+    // Some exports put a backslash in front of each underscore, as in git\_url.
+    values[key.replaceAll("\\", "")] = double ?? single ?? bare;
   }
-  if (/^https?:/i.test(path)) {
-    return linkOrLost(path);
+  const { path = "", git_url: address = "", purpose } = values;
+  // An older form also holds the address of the cited lines on GitHub.
+  for (const url of [address, path]) {
+    if (/^https?:/i.test(url)) {
+      return linkOrLost(url.trim().replaceAll("\\", "").replace(/\s/g, "%20"), url === path ? "" : path);
+    }
+  }
+  if (!path) {
+    return { status: "lost" };
   }
   // A file Codex made is a result, so the sentence did not lose a source.
-  if (path && /(?:^|\s)purpose\s*=\s*["']?output\b/.test(attributes)) {
-    return { status: "check", detail: path };
-  }
-  return path ? { status: "file", detail: path } : { status: "lost" };
+  return { status: purpose === "output" ? "check" : "file", detail: path };
 }
 
 const lost = () => ({ status: "lost" });
