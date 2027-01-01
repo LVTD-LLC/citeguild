@@ -2,11 +2,11 @@
 title: "oaicite, turn0search0, chatgpt-content-reference, [cite_start]: What AI Citation Codes Mean"
 description: "What codes like chatgpt-content-reference, oaicite and turn0search0 mean, which still hold a link, and how to get the source back before you publish."
 published_at: "2026-12-24"
-updated_at: "2026-12-31"
+updated_at: "2027-01-01"
 author: "CiteGuild"
 keywords: ["chatgpt-content-reference", "chatgpt://url-citation", "oaicite meaning", "contentReference oaicite", "turn0search0", "cite_start gemini", "utm_source=chatgpt.com", "codex-file-citation"]
 topics: ["AI writing agents", "citation verification", "editorial workflows"]
-related: [stop-ai-inventing-citations, gemini-grounding-api-redirect-links, find-sources-ai-writing]
+related: [stop-ai-inventing-citations, gemini-grounding-api-redirect-links, codex-file-citation]
 tool: "citation-checker"
 howto_steps:
   - name: "Find every code before you delete any"
@@ -36,7 +36,7 @@ faqs:
     answer: "Yes. The link works without it. The parameter is a tracking label, so leaving it in tells the linked site that your readers came from ChatGPT."
 ---
 
-*The code formats were checked on December 24, 2026, against the vendor documentation, source code and public reports linked below. The newer ChatGPT codes were added on December 29, 2026. Gemini's temporary links were added on December 31, 2026. We did not reproduce each leak in each product.*
+*The code formats were checked on December 24, 2026, against the vendor documentation, source code and public reports linked below. The newer ChatGPT codes were added on December 29, 2026. Gemini's temporary links were added on December 31, 2026, and the bracketed Codex form on January 1, 2027. We did not reproduce each leak in each product.*
 
 You paste an AI answer into a draft and find `:chatgpt-content-reference{index="0"}` at the end of a sentence. Or `:contentReference[oaicite:0]{index=0}`, `citeturn0search0` or `[cite_start]`. Each one is a citation that was meant to appear as a link and did not.
 
@@ -60,7 +60,8 @@ The last column matters most. It tells you whether you can still get to the sour
 | `({"attribution":{"attributableIndex":"1009-1"}})` | ChatGPT | A number pair. No link. |
 | `【4:0†source】` | OpenAI's file search | A position in that run's file results. No file name. |
 | `【6†L9-L11】` | OpenAI's open-weight models, and reported from DeepSeek | Line numbers on a page the model opened. No link. |
-| `:codex-file-citation{path="/tmp/report.xlsx"}` | Codex | Usually a file path on the computer where Codex ran. Sometimes a web address. |
+| `:codex-file-citation{path="/tmp/report.xlsx"}` | Codex and ChatGPT | Usually a file path on the computer where Codex ran. Sometimes a web address. [How to replace it](/blog/codex-file-citation). |
+| `【F:src/app.py†L2-L9】` | Codex in 2025 | A file in the project and its line numbers. |
 | `[cite_start]`, `[cite: 1, 2]`, `[span_1](start_span)` | Gemini | Source numbers from that answer. No link. |
 | `vertexaisearch.cloud.google.com/grounding-api-redirect/…` | Gemini's API and tools built on it | A Google link that forwards to the page, [for a limited time](/blog/gemini-grounding-api-redirect-links). |
 | `<grok-card data-id="…">`, `grok_render_citation_card_json` | Grok | An internal card ID. No link. |
@@ -72,7 +73,7 @@ Most of the older ChatGPT, Gemini, Grok and Perplexity shapes come from Wikipedi
 
 - **`turn0search0`** is described in OpenAI's [citation formatting guide](https://developers.openai.com/api/docs/guides/citation-formatting). The number after `turn` goes up once per tool call, and the rest names the result.
 - **`【6†L9-L11】`** is the citation format in the browser tool that OpenAI documents for its [gpt-oss models](https://developers.openai.com/cookbook/articles/openai-harmony). Wikipedia's page links this shape to DeepSeek, so do not use it alone to decide which tool wrote a text.
-- **`:codex-file-citation`** is handled in [Codex's own source code](https://github.com/openai/codex/blob/main/codex-rs/tui/src/markdown_render/inline_directives.rs), which turns it into a file link. Outside Codex it stays as plain text.
+- **`:codex-file-citation`** is handled in [Codex's own source code](https://github.com/openai/codex/blob/main/codex-rs/tui/src/markdown_render/inline_directives.rs), which turns it into a file link. Outside Codex it stays as plain text. We have [a guide to this one](/blog/codex-file-citation), with a script that turns it into a link.
 
 The `【4:0†source】` shape shows up in developers' [file search responses](https://community.openai.com/t/when-searching-in-the-assistant-the-file-references-seems-to-be-wrong/515157), where the file it refers to is listed separately. For `[cite_start]` we have only user reports, such as [this one from December 2026](https://github.com/zexadev/gemini-web2api-go/issues/125), which says Gemini's web app hides the code or shows a source button.
 
@@ -142,7 +143,7 @@ Turn those into ordinary links while you still have the response. After that, on
 Asking for "full links in Markdown, no citation codes" can help, but it is only a request. Add a check that looks at the finished text. This one works with GNU grep and prints each line that holds a code from the table, except the `Wikipedia+1` labels, which look too much like normal writing:
 
 ```bash
-grep -nE 'chatgpt-content-reference|chatgpt://(url-citation|generic-entity|product-details?)\?|contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<cite index=|vertexaisearch\.cloud\.google\.com.{1,3}grounding-api-redirect|utm_source=(chatgpt\.com|openai)' draft.md
+grep -nE 'chatgpt-content-reference|chatgpt://(url-citation|generic-entity|product-details?)\?|contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|【F:[^】]+†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<cite index=|vertexaisearch\.cloud\.google\.com.{1,3}grounding-api-redirect|utm_source=(chatgpt\.com|openai)' draft.md
 ```
 
 `grep` exits with status `0` when it finds a code, `1` when it finds none, and `2` when it cannot read the file. In a publishing script, continue only on `1`. Put these lines right after the command:

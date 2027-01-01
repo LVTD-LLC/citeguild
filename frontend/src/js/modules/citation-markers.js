@@ -42,12 +42,25 @@ function linkOrLost(url, label) {
 }
 
 function codexCitation(attributes) {
-  const match = /(?:^|\s)path\s*=\s*(?:"([^"\n]*)"|'([^'\n]*)'|([^\s}]+))/.exec(attributes);
-  const path = match ? (match[1] ?? match[2] ?? match[3]) : "";
-  if (/^https?:/i.test(path)) {
-    return linkOrLost(path);
+  const values = {};
+  for (const [, key, double, single, bare] of attributes.matchAll(
+    /([\w\\-]{1,60})\s*=\s*(?:"([^"\n]*)"|'([^'\n]*)'|([^\s}]+))/g,
+  )) {
+    // Some exports put a backslash in front of each underscore, as in git\_url.
+    values[key.replaceAll("\\", "")] = double ?? single ?? bare;
   }
-  return path ? { status: "file", detail: path } : { status: "lost" };
+  const { path = "", git_url: address = "", purpose } = values;
+  // An older form also holds the address of the cited lines on GitHub.
+  for (const url of [address, path]) {
+    if (/^https?:/i.test(url)) {
+      return linkOrLost(url.trim().replaceAll("\\", "").replace(/\s/g, "%20"), url === path ? "" : path);
+    }
+  }
+  if (!path) {
+    return { status: "lost" };
+  }
+  // A file Codex made is a result, so the sentence did not lose a source.
+  return { status: purpose === "output" ? "check" : "file", detail: path };
 }
 
 const lost = () => ({ status: "lost" });
@@ -153,10 +166,17 @@ const RULES = [
     read: ([, label]) => (hasFileExtension(label) ? { status: "file", detail: label } : lost()),
   },
   {
+    // The format Codex used in 2025: a file in the project and its lines.
+    name: "【F:†】",
+    tool: "Codex",
+    pattern: /【F:([^†】\n]{1,500})†[^】\n]{0,60}】/g,
+    read: ([, path]) => ({ status: "file", detail: path }),
+  },
+  {
     name: "codex-file-citation",
     tool: "Codex",
     pattern:
-      /:{1,3}codex-file-citation\{((?:[^}"'\n]|"[^"\n]{0,1000}"|'[^'\n]{0,1000}'){0,1000})\}/g,
+      /:{1,3}codex-file-citation(?:\[[^\]\n]{0,300}\])?\{((?:[^}"'\n]|"[^"\n]{0,1000}"|'[^'\n]{0,1000}'){0,1000})\}/g,
     read: ([, attributes]) => codexCitation(attributes),
   },
   {

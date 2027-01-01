@@ -153,12 +153,30 @@ test("cleans the tracking parameter from an ordinary link and keeps the rest", (
 
 test("reads the path from Codex file citations", () => {
   const read = (text) => findCitationMarkers(text).map(({ status, detail }) => [status, detail]);
-  assert.deepEqual(read(':codex-file-citation{path="/tmp/report.xlsx" purpose="output"}'), [
+  assert.deepEqual(read(':codex-file-citation{path="/tmp/report.xlsx" purpose="source"}'), [
     ["file", "/tmp/report.xlsx"],
   ]);
-  assert.deepEqual(read(":codex-file-citation{path=/tmp/a.txt purpose=output}"), [
-    ["file", "/tmp/a.txt"],
-  ]);
+  // A file Codex made did not stand for a source, so the draft keeps it to look at.
+  for (const code of [
+    ':codex-file-citation{path="/tmp/a.txt" purpose="output"}',
+    ":codex-file-citation{path=/tmp/a.txt purpose=output}",
+  ]) {
+    assert.deepEqual(read(code), [["check", "/tmp/a.txt"]]);
+    assert.equal(repairDraft(`Done. ${code}`), `Done. ${code}`);
+  }
+  assert.deepEqual(read("Rose【F:src/app.py†L2-L9】."), [["file", "src/app.py"]]);
+  const older =
+    ":codex-file-citation[codex-file-citation]{line_range_start=2 line_range_end=9 " +
+    'path=src/a.py git_url="https://github.com/o/r/blob/main/src/a.py#L2-L9"}';
+  assert.equal(
+    repairDraft(`Rose ${older}.`),
+    "Rose [src/a.py](https://github.com/o/r/blob/main/src/a.py#L2-L9).",
+  );
+  assert.equal(repairDraft(older.replaceAll("_", "\\_")), repairDraft(older));
+  // Words inside a quoted path are part of the path.
+  for (const path of ["a purpose=output b.pdf", "/a git_url=https://example.org/x.pdf"]) {
+    assert.deepEqual(read(`:codex-file-citation{path="${path}" purpose="source"}`), [["file", path]]);
+  }
   assert.deepEqual(read(':codex-file-citation{path="/tmp/a}b.md"}'), [["file", "/tmp/a}b.md"]]);
   assert.equal(
     read(':codex-file-citation{path="https://example.org/sheet?tab=Q1" purpose="source"}')[0][0],
