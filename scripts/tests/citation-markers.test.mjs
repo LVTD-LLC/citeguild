@@ -194,6 +194,12 @@ test("a Grok render tag is a lost source only when it is a citation", () => {
   const image = tag("render_searched_image", "image_id", 2);
   assert.equal(repairDraft(`A map. ${image}`), `A map. ${image}`);
   assert.deepEqual(findCitationMarkers(image).map(({ status }) => status), ["check"]);
+  assert.equal(repairDraft('Rose.<grok:render type="render_inline_citation">10</grok:render>'), "Rose. [NEEDS SOURCE]");
+  // Incomplete or escaped tags stay, but are still listed.
+  for (const broken of ['Rose.<grok:render card_id="07c2c1"', "Rose.\\<grok:render card\\_id=1\\>", "Rose.&lt;grok:render&gt;"]) {
+    assert.deepEqual(findCitationMarkers(broken).map(({ status }) => status), ["check"]);
+    assert.equal(repairDraft(broken), broken);
+  }
 });
 
 test("names the uploaded file when a file search marker does", () => {

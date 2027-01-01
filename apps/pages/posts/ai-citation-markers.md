@@ -64,7 +64,7 @@ The last column matters most. It tells you whether you can still get to the sour
 | `【F:src/app.py†L2-L9】` | Codex in 2025 | A file in the project and its line numbers. |
 | `[cite_start]`, `[cite: 1, 2]`, `[span_1](start_span)` | Gemini | Source numbers from that answer. No link. |
 | `vertexaisearch.cloud.google.com/grounding-api-redirect/…` | Gemini's API and tools built on it | A Google link that forwards to the page, [for a limited time](/blog/gemini-grounding-api-redirect-links). |
-| `<grok:render card_id="…" type="render_inline_citation">` | Grok | A position in that answer's search results, in `citation_id`. No link. [More below](#grok-render). |
+| `<grok:render card_id="…" type="render_inline_citation">` | Grok | Reported to be a position in that answer's search results, in `citation_id`. No link. [More below](#grok-render). |
 | `<grok-card data-id="…">`, `grok_render_citation_card_json` | Grok | An internal card ID. No link. |
 | `[web:1]`, `[attached_file:1]` | Reported from Perplexity | A source number from that answer. No link. |
 | `<cite index="1-1">…</cite>` | Claude's API | Which words had a source, but not the page. |
@@ -115,7 +115,7 @@ A Grok answer can come out with a block like this after a sentence:
 </grok:render>
 ```
 
-The app is meant to draw a source button there. `card_id` names the button and says nothing about the source. `citation_id` is the useful part. [One developer's record of a Grok answer](https://onlyfanout.com/blog/grok-citations) found that it is a position in the full list of results from that answer's searches, counted from 0. The same page can have several numbers. We found no explanation from xAI, and the number is no help without the original conversation.
+The app is meant to draw a source button there. `card_id` is an internal label and says nothing about the source. `citation_id` is the useful part. [One developer's record of a Grok answer](https://onlyfanout.com/blog/grok-citations) found that it is a position in the full list of results from that answer's searches, counted from 0. The same page can have several numbers. We found no explanation from xAI, and the number is no help without the original conversation.
 
 Look at `type` before you treat a tag as a lost source:
 
@@ -124,9 +124,9 @@ Look at `type` before you treat a tag as a lost source:
 | `render_inline_citation` | A source button. Find the source again. |
 | `render_searched_image` | An image Grok found on the web. |
 | `render_generated_image`, `render_edited_image` | An image Grok made. |
-| `render_file` | A file Grok made, with its path on Grok's computer. |
+| `render_file` | A file Grok made, with its path on the computer Grok worked on. |
 
-On January 1, 2027, we read 129 public files with these tags, from 59 repositories. About nine in ten of the 3,436 tags were citations, and 51 of the 129 files had no web address anywhere. GitHub listed about 950 matching files and we read 396, leaving out prompts and documentation. One repository supplied 39% of the tags, so read the counts as examples, not as a rate for Grok.
+On January 1, 2027, we read 129 public files with these tags, from 59 repositories. About nine in ten of the 3,436 tags were citations, and 51 of the 129 files had no web address anywhere. We collected about 960 matching files from GitHub's search and read 395, at most ten per repository. The 129 are what remained without prompts, documentation and files that had no complete tag. One repository supplied 39% of the tags, so read the counts as examples, not as a rate for Grok.
 
 <h2 id="why-they-appear">Why the codes appear</h2>
 

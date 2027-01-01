@@ -211,8 +211,15 @@ const RULES = [
     name: "<grok:render>",
     tool: "Grok",
     pattern:
-      /<grok:render\b([^<>\n]{0,300})>(?:\s{0,20}<argument\b[^<>\n]{0,100}>[^<]{0,2000}<\/argument>){0,10}\s{0,20}<\/grok:render>/g,
-    read: ([, attributes]) => ({ status: /citation/.test(attributes) ? "lost" : "check" }),
+      /<grok:render\b([^<>\n]{0,300})>(?:\s{0,20}<argument\b[^<>\n]{0,100}>[^<]{0,2000}<\/argument>){0,10}\s{0,20}\d{0,6}\s{0,20}<\/grok:render>/g,
+    read: ([, attributes]) => ({ status: /render_inline_citation/.test(attributes) ? "lost" : "check" }),
+  },
+  {
+    // Cut off or escaped: where the tag ends is unclear, so a person removes it.
+    name: "<grok:render>",
+    tool: "Grok",
+    pattern: /(?:\\?<|&lt;)grok:render\b/g,
+    read: check,
   },
   {
     name: "grok_card",
