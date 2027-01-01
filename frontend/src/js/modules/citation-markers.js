@@ -207,6 +207,14 @@ const RULES = [
     read: check,
   },
   {
+    // Only a citation tag stood for a source. The others held an image or a file.
+    name: "<grok:render>",
+    tool: "Grok",
+    pattern:
+      /<grok:render\b([^<>\n]{0,300})>(?:\s{0,20}<argument\b[^<>\n]{0,100}>[^<]{0,2000}<\/argument>){0,10}\s{0,20}<\/grok:render>/g,
+    read: ([, attributes]) => ({ status: /citation/.test(attributes) ? "lost" : "check" }),
+  },
+  {
     name: "grok_card",
     tool: "Grok",
     pattern:

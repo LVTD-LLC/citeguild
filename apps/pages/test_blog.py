@@ -1942,6 +1942,7 @@ def test_citation_codes_guide_meets_content_contract(settings, client):
         ("Rose[cite: 1, 2].", True),
         ("[span_1](start_span)Rose", True),
         ('Rose.<grok-card data-id="e8ff4f">', True),
+        ('Rose.<grok:render card_id="07c2c1" type="render_inline_citation">', True),
         ('[](grok_render_citation_card_json={"cardIds":["3bb883"]})', True),
         ("Rose.[web:1]", True),
         ('<cite index="1-1">Rose.</cite>', True),

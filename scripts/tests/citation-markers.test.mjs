@@ -184,6 +184,18 @@ test("reads the path from Codex file citations", () => {
   );
 });
 
+test("a Grok render tag is a lost source only when it is a citation", () => {
+  const tag = (type, argument, value) =>
+    `<grok:render card_id="07c2c1" card_type="card" type="${type}">\n` +
+    `<argument name="${argument}">${value}</argument>\n</grok:render>`;
+  const citation = tag("render_inline_citation", "citation_id", 15);
+  assert.equal(repairDraft(`Sales rose.${citation}${citation}\nNext.`), "Sales rose. [NEEDS SOURCE]\nNext.");
+  assert.equal(repairDraft(`Sales rose.${citation}`, { flag: false }), "Sales rose.");
+  const image = tag("render_searched_image", "image_id", 2);
+  assert.equal(repairDraft(`A map. ${image}`), `A map. ${image}`);
+  assert.deepEqual(findCitationMarkers(image).map(({ status }) => status), ["check"]);
+});
+
 test("names the uploaded file when a file search marker does", () => {
   const [marker] = findCitationMarkers("Sales rose【4:0†report.pdf】.");
   assert.deepEqual([marker.status, marker.detail], ["file", "report.pdf"]);
@@ -361,6 +373,7 @@ test("review time stays short on awkward input", () => {
     "codes alone": "citeturn0search0\n\n".repeat(10000),
     addresses: "https://example.com/page,".repeat(8000),
     "open tags": "<grok-card ".repeat(18000),
+    "open render tags": '<grok:render a="citation"><argument name="a">1</argument>'.repeat(4000),
     spaces: `${" ".repeat(200000)}citeturn0search0`,
     brackets: "[".repeat(200000),
     "open links": "[a [b] ".repeat(30000),

@@ -36,13 +36,13 @@ faqs:
     answer: "Yes. The link works without it. The parameter is a tracking label, so leaving it in tells the linked site that your readers came from ChatGPT."
 ---
 
-*The code formats were checked on December 24, 2026, against the vendor documentation, source code and public reports linked below. The newer ChatGPT codes were added on December 29, 2026. Gemini's temporary links were added on December 31, 2026, and the bracketed Codex form on January 1, 2027. We did not reproduce each leak in each product.*
+*The code formats were checked on December 24, 2026, against the vendor documentation, source code and public reports linked below. The newer ChatGPT codes were added on December 29, 2026. Gemini's temporary links were added on December 31, 2026, and the bracketed Codex form and Grok's render tags on January 1, 2027. We did not reproduce each leak in each product.*
 
 You paste an AI answer into a draft and find `:chatgpt-content-reference{index="0"}` at the end of a sentence. Or `:contentReference[oaicite:0]{index=0}`, `citeturn0search0` or `[cite_start]`. Each one is a citation that was meant to appear as a link and did not.
 
 It is tempting to delete the codes and move on. But a code marks a sentence that had a source, and most codes do not say what that source was. Once you delete it, nothing shows that the sentence needs checking. So find the source first, then remove the code.
 
-On this page: [what each code means](#what-each-code-means), [the newer ChatGPT codes](#chatgpt-content-reference), [why they appear](#why-they-appear), [get the source back](#get-the-source-back), [if you call an API](#api), [stop them reaching your site](#block-them), and [questions](#questions).
+On this page: [what each code means](#what-each-code-means), [the newer ChatGPT codes](#chatgpt-content-reference), [Grok's render tags](#grok-render), [why they appear](#why-they-appear), [get the source back](#get-the-source-back), [if you call an API](#api), [stop them reaching your site](#block-them), and [questions](#questions).
 
 <h2 id="what-each-code-means">What each code means</h2>
 
@@ -64,6 +64,7 @@ The last column matters most. It tells you whether you can still get to the sour
 | `【F:src/app.py†L2-L9】` | Codex in 2025 | A file in the project and its line numbers. |
 | `[cite_start]`, `[cite: 1, 2]`, `[span_1](start_span)` | Gemini | Source numbers from that answer. No link. |
 | `vertexaisearch.cloud.google.com/grounding-api-redirect/…` | Gemini's API and tools built on it | A Google link that forwards to the page, [for a limited time](/blog/gemini-grounding-api-redirect-links). |
+| `<grok:render card_id="…" type="render_inline_citation">` | Grok | A position in that answer's search results, in `citation_id`. No link. [More below](#grok-render). |
 | `<grok-card data-id="…">`, `grok_render_citation_card_json` | Grok | An internal card ID. No link. |
 | `[web:1]`, `[attached_file:1]` | Reported from Perplexity | A source number from that answer. No link. |
 | `<cite index="1-1">…</cite>` | Claude's API | Which words had a source, but not the page. |
@@ -104,6 +105,29 @@ These are link addresses that only ChatGPT understands. They look alike, but onl
 
 The checker above handles both kinds of link: it keeps the words, removes the address, and marks a sentence only when a citation is missing. An address that is not part of a Markdown link may be left for you to look at.
 
+<h2 id="grok-render">Grok's render tags</h2>
+
+A Grok answer can come out with a block like this after a sentence:
+
+```xml
+<grok:render card_id="07c2c1" card_type="citation_card" type="render_inline_citation">
+<argument name="citation_id">0</argument>
+</grok:render>
+```
+
+The app is meant to draw a source button there. `card_id` names the button and says nothing about the source. `citation_id` is the useful part. [One developer's record of a Grok answer](https://onlyfanout.com/blog/grok-citations) found that it is a position in the full list of results from that answer's searches, counted from 0. The same page can have several numbers. We found no explanation from xAI, and the number is no help without the original conversation.
+
+Look at `type` before you treat a tag as a lost source:
+
+| `type` | What stood there |
+| --- | --- |
+| `render_inline_citation` | A source button. Find the source again. |
+| `render_searched_image` | An image Grok found on the web. |
+| `render_generated_image`, `render_edited_image` | An image Grok made. |
+| `render_file` | A file Grok made, with its path on Grok's computer. |
+
+On January 1, 2027, we read 129 public files with these tags, from 59 repositories. About nine in ten of the 3,436 tags were citations, and 51 of the 129 files had no web address anywhere. GitHub listed about 950 matching files and we read 396, leaving out prompts and documentation. One repository supplied 39% of the tags, so read the counts as examples, not as a rate for Grok.
+
 <h2 id="why-they-appear">Why the codes appear</h2>
 
 The model writes a short code, and the app is supposed to swap it for a link before you see it. The code leaks when that swap does not happen. There are three common ways:
@@ -143,7 +167,7 @@ Turn those into ordinary links while you still have the response. After that, on
 Asking for "full links in Markdown, no citation codes" can help, but it is only a request. Add a check that looks at the finished text. This one works with GNU grep and prints each line that holds a code from the table, except the `Wikipedia+1` labels, which look too much like normal writing:
 
 ```bash
-grep -nE 'chatgpt-content-reference|chatgpt://(url-citation|generic-entity|product-details?)\?|contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|【F:[^】]+†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<cite index=|vertexaisearch\.cloud\.google\.com.{1,3}grounding-api-redirect|utm_source=(chatgpt\.com|openai)' draft.md
+grep -nE 'chatgpt-content-reference|chatgpt://(url-citation|generic-entity|product-details?)\?|contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|【F:[^】]+†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|<grok:render|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<cite index=|vertexaisearch\.cloud\.google\.com.{1,3}grounding-api-redirect|utm_source=(chatgpt\.com|openai)' draft.md
 ```
 
 `grep` exits with status `0` when it finds a code, `1` when it finds none, and `2` when it cannot read the file. In a publishing script, continue only on `1`. Put these lines right after the command:
