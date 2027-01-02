@@ -167,7 +167,7 @@ Turn those into ordinary links while you still have the response. After that, on
 Asking for "full links in Markdown, no citation codes" can help, but it is only a request. Add a check that looks at the finished text. This one works with GNU grep and prints each line that holds a code from the table, except the `Wikipedia+1` labels, which look too much like normal writing:
 
 ```bash
-grep -nE 'chatgpt-content-reference|chatgpt://(url-citation|generic-entity|product-details?)\?|contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|【F:[^】]+†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|<grok:render|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<cite [^>]*index=|vertexaisearch\.cloud\.google\.com.{1,3}grounding-api-redirect|utm_source=(chatgpt\.com|openai)' draft.md
+grep -nE 'chatgpt-content-reference|chatgpt://(url-citation|generic-entity|product-details?)\?|contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|【F:[^】]+†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|<grok:render|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<([a-z]+:)?cite( [^>]*)? index=|vertexaisearch\.cloud\.google\.com.{1,3}grounding-api-redirect|utm_source=(chatgpt\.com|openai)' draft.md
 ```
 
 `grep` exits with status `0` when it finds a code, `1` when it finds none, and `2` when it cannot read the file. In a publishing script, continue only on `1`. Put these lines right after the command:

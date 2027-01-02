@@ -245,14 +245,14 @@ const RULES = [
   {
     name: "<cite index>",
     tool: "Claude",
-    pattern: new RegExp(`${CLAUDE_TAG}((?:(?!</?(?:[a-z]+:)?cite\\b)[\\s\\S])*)</(?:[a-z]+:)?cite>`, "dg"),
+    pattern: new RegExp(`${CLAUDE_TAG}((?:(?!</?(?:[a-z]+:)?cite\\b)[\\s\\S])*)</(?:[a-z]+:)?cite>`, "dgi"),
     read: lost,
   },
   {
     // A tag that is never closed, or that holds another one.
     name: "<cite index>",
     tool: "Claude",
-    pattern: new RegExp(CLAUDE_TAG, "g"),
+    pattern: new RegExp(CLAUDE_TAG, "gi"),
     read: lost,
   },
   {

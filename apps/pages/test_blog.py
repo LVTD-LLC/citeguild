@@ -3032,6 +3032,8 @@ def test_claude_cite_index_guide_meets_content_contract(settings, client):
         ('<cite name="4" index="4-1,5-2:3">Two\nlines</cite>.', "Two\nlines [NEEDS SOURCE]."),
         (r'"<cite index=\"3-16\">Rose.</cite>"', '"Rose. [NEEDS SOURCE]"'),
         ("He wrote <cite>A Book</cite>.", "He wrote <cite>A Book</cite>."),
+        ('<cite data-index="3">A Book</cite>', '<cite data-index="3">A Book</cite>'),
+        ('<CITE INDEX="1-1">Rose.</CITE>', "Rose. [NEEDS SOURCE]"),
     ],
 )
 def test_published_claude_cite_commands(tmp_path, draft, clean):
@@ -3094,3 +3096,7 @@ def test_published_claude_cite_function():
     for unknown in ("0-1", "4-1", "x"):
         assert link(f'<cite index="{unknown}">Rose</cite>', results) == "Rose (NEEDS SOURCE)"
     assert link("<cite>A Book</cite>", results) == "<cite>A Book</cite>"
+    # An unclosed tag must not take the words or the closing tag of the next one.
+    unclosed = '<cite index="1-1">Rose. '
+    assert link(f"{unclosed}<cite>A Book</cite>", results) == f"{unclosed}<cite>A Book</cite>"
+    assert link(f'{unclosed}<cite index="3-1">Fell</cite>', results) == f"{unclosed}Fell ({page_c})"
