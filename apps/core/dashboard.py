@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from django.core.paginator import Page, Paginator
-from django.db.models import Count, F, Q, Window
-from django.db.models.functions import RowNumber
+from django.db.models import Count, F, OuterRef, Q, Subquery, Window
+from django.db.models.functions import Coalesce, Lower, RowNumber
 
 from apps.core.choices import ArticleStates
 from apps.core.models import (
@@ -22,10 +22,62 @@ from apps.core.models import (
 class DashboardData:
     site_count: int
     projects: Page
+    search: str
+    status: str
+    sort: str
+    columns: list[dict[str, str]]
 
 
 class DashboardService:
     SITE_PAGE_SIZE = 10
+    # Public sort keys never double as arbitrary ORM lookups.
+    COLUMNS = {
+        "site": ("Site", "name"),
+        "status": ("Status", "state"),
+        "rating": ("DR", "ahrefs_domain_rating"),
+        "pages": ("Indexed pages", "active_article_count"),
+        "in": ("Links in", "link_total"),
+        "out": ("Links out", "link_total"),
+        "sync": ("Last sync", "last_sync_at"),
+    }
+
+    @classmethod
+    def _ordered(cls, projects, sort):
+        key = sort.removeprefix("-")
+        field = cls.COLUMNS[key][1]
+        if key in ("in", "out"):
+            # Compute only the requested direction across pages, never join
+            # both directions or multiply counts by the number of articles.
+            group = "target_project_id" if key == "in" else "source_article__project_id"
+            counts = (
+                cls._network_links()
+                .filter(**{group: OuterRef("pk")})
+                .order_by()
+                .values(group)
+                .annotate(total=Count("pk"))
+                .values("total")
+            )
+            projects = projects.alias(link_total=Coalesce(Subquery(counts), 0))
+        value = Lower(field) if key == "site" else F(field)
+        order = value.desc if sort.startswith("-") else value.asc
+        return projects.order_by(order(nulls_last=True), "name", "id")
+
+    @classmethod
+    def _columns(cls, sort):
+        columns = []
+        for key, (label, _) in cls.COLUMNS.items():
+            active = sort.removeprefix("-") == key
+            ascending = sort.startswith("-") if active else key in ("site", "status")
+            columns.append(
+                {
+                    "key": key,
+                    "label": label,
+                    "next": key if ascending else f"-{key}",
+                    "direction": ("descending" if ascending else "ascending") if active else "",
+                }
+            )
+        return columns
+
     ARTICLE_COUNT_FIELDS = (
         "inactive_article_count",
         "missing_article_count",
@@ -90,12 +142,16 @@ class DashboardService:
         return {row["project_id"]: row for row in rows}
 
     @staticmethod
+    def _network_links():
+        return DetectedNetworkLink.objects.filter(is_active=True).exclude(
+            source_article__project_id=F("target_project_id")
+        )
+
+    @staticmethod
     def link_counts(
         project_ids: list[int],
     ) -> tuple[dict[int, dict], dict[int, dict]]:
-        cross_project = DetectedNetworkLink.objects.filter(is_active=True).exclude(
-            source_article__project_id=F("target_project_id")
-        )
+        cross_project = DashboardService._network_links()
         given = {
             row["source_article__project_id"]: row
             for row in cross_project.filter(source_article__project_id__in=project_ids)
@@ -181,10 +237,27 @@ class DashboardService:
         owner: Profile,
         *,
         site_page=1,
+        search: str = "",
+        status: str = "",
+        sort: str = "site",
     ) -> DashboardData:
+        search = search.strip()[:253]
+        queryset = cls.projects_for_owner(owner)
+        if search:
+            queryset = queryset.filter(
+                Q(name__icontains=search) | Q(normalized_host__icontains=search)
+            )
+        if status in ("active", "suspended"):
+            queryset = queryset.filter(state=status)
+        elif status == "empty":
+            queryset = queryset.filter(active_article_count=0)
+        else:
+            status = ""
+        if sort.removeprefix("-") not in cls.COLUMNS:
+            sort = "site"
         projects = cls._hydrate_page(
             cls._page(
-                cls.projects_for_owner(owner),
+                cls._ordered(queryset, sort),
                 site_page,
                 page_size=cls.SITE_PAGE_SIZE,
             )
@@ -192,4 +265,8 @@ class DashboardService:
         return DashboardData(
             site_count=projects.paginator.count,
             projects=projects,
+            search=search,
+            status=status,
+            sort=sort,
+            columns=cls._columns(sort),
         )

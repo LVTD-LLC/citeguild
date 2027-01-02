@@ -202,6 +202,9 @@ class HomeView(LoginRequiredMixin, TemplateView):
         dashboard = DashboardService.for_owner(
             profile,
             site_page=self.request.GET.get("site_page", 1),
+            search=self.request.GET.get("q", ""),
+            status=self.request.GET.get("status", ""),
+            sort=self.request.GET.get("sort", "site"),
         )
         context["dashboard"] = dashboard
         context["projects"] = dashboard.projects
