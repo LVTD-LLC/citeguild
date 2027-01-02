@@ -160,9 +160,10 @@
                                     <tr class="group hover:bg-sunk tabular-nums">
                                         <th scope="row"
                                             class="sticky left-0 bg-paper px-3 py-3 font-normal group-hover:bg-sunk">
-                                            <a class="app-focus block max-w-32 truncate sm:max-w-48 py-2 font-medium hover:text-accent lg:max-w-64"
+                                            <a class="app-focus block max-w-32 truncate sm:max-w-48 py-2 font-medium underline decoration-rule-strong underline-offset-4 hover:text-accent lg:max-w-64"
                                                href="{% url 'sitemap_details' project.uuid %}"
-                                               title="{{ project.name }}">{{ project.name }}</a>
+                                               aria-label="View details for {{ project.name }}"
+                                               title="View details for {{ project.name }}">{{ project.name }}</a>
                                             <a href="{{ project.normalized_sitemap_url }}"
                                                target="_blank"
                                                rel="noopener noreferrer"
