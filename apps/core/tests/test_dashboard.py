@@ -241,3 +241,35 @@ def test_dashboard_empty_activity_has_clear_non_marketplace_copy(auth_client, pr
     assert "Links in" in content
     assert "0 domains" in content
     assert "CiteGuild does not guarantee placements" not in content
+
+
+@pytest.mark.django_db
+def test_sites_table_filters_and_sorts_before_pagination(auth_client, profile, monkeypatch):
+    subscribe(profile)
+    monkeypatch.setattr(DashboardService, "SITE_PAGE_SIZE", 1)
+    target = create_article(profile, "alpha.example", "guide")
+    source = create_article(
+        profile,
+        "zulu.example",
+        "post",
+        links=({"url": target.normalized_canonical_url, "anchor_text": "Guide"},),
+    )
+    DetectedNetworkLinkService.reconcile_article(source)
+    create_article(other_profile(), "zulu-private.example", "post")
+    home = reverse("home")
+    response = auth_client.get(home, {"sort": "-out", "q": "EXAMPLE", "status": "active"})
+    assert response.context["projects"][0].pk == source.project_id
+    assert response.context["dashboard"].site_count == 2
+    assert 'aria-sort="descending"' in response.content.decode()
+    assert "sort=-out&amp;q=EXAMPLE&amp;status=active&amp;site_page=2" in response.content.decode()
+    response = auth_client.get(home, {"sort": "-in"})
+    assert response.context["projects"][0].pk == target.project_id
+    response = auth_client.get(home, {"sort": "in"})
+    assert response.context["projects"][0].pk == source.project_id
+    response = auth_client.get(home, {"sort": "-in", "q": "zulu"})
+    assert response.context["dashboard"].site_count == 1
+    assert response.context["projects"][0].pk == source.project_id
+    response = auth_client.get(home, {"sort": "owner__user", "status": "bad"})
+    assert response.context["projects"][0].pk == target.project_id
+    response = auth_client.get(home, {"status": "suspended"})
+    assert "No matching sites" in response.content.decode()
