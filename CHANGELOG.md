@@ -1,3 +1,8 @@
+## 2027-01-02
+
+- Publish a guide to the raw `<cite index="10-1">` tags that Claude leaves in text. Google suggests searches for them, and the citation-codes guide had only one table row. It explains the numbers, why the tags end up in files, and how to find the source, remove the tags or turn them into links from an API response. It shows that browsers and GitHub hide the tags: of 57 HTML files in public repositories, 33 were live pages that still had them on January 2, 2027. A count of 721 public files found no `http` address in 365. The draft checker is on the page too. Tests run the exact published commands and code.
+- Fix the draft checker for Claude's tags. It missed tags with escaped or curly quotes, extra attributes, or no closing tag. In the 721 files, 20 still had a tag after a repair before this change and 13 after it, mostly code samples and stray closing tags. The published `grep` command in the citation-codes guide finds tags with extra attributes too.
+
 ## 2027-01-01
 
 - Explain Grok's `<grok:render>` tags in the citation-codes guide, its checker and its published `grep` command. The guide covered two rarer Grok codes and missed this one. The checker marks a sentence as missing its source only for a citation tag and leaves tags for images and files in place.

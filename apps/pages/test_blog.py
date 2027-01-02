@@ -1946,6 +1946,7 @@ def test_citation_codes_guide_meets_content_contract(settings, client):
         ('[](grok_render_citation_card_json={"cardIds":["3bb883"]})', True),
         ("Rose.[web:1]", True),
         ('<cite index="1-1">Rose.</cite>', True),
+        ('<cite name="4" index="4-1">Rose.</cite>', True),
         ("[a page](https://example.org/?utm_source=chatgpt.com)", True),
         ("[a page](https://example.org/?utm_source=openai)", True),
         (
@@ -2990,3 +2991,112 @@ def test_published_codex_link_script(tmp_path):
     missing = run("Fine.\n", "docs/notes.md", "nope.md")
     assert missing.returncode == 2
     assert "NOT READ  nope.md" in missing.stdout
+
+
+def _claude_cite_guide():
+    guide = Path(__file__).parent / "posts" / "claude-cite-index.md"
+    return guide.read_text(encoding="utf-8")
+
+
+def test_claude_cite_index_guide_meets_content_contract(settings, client):
+    settings.SITE_URL = "https://citeguild.com"
+    settings.BLOG_POSTS_DIR = Path(__file__).parent / "posts"
+    post = get_blog_post("claude-cite-index")
+
+    assert len(post.description) <= 155
+    assert {item["@type"] for item in blog_post_schema(post)["@graph"]} == {
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+    }
+    for question, answer in post.faqs:
+        assert f"### {question}\n\n{answer}" in post.content
+
+    post_path = reverse("blog_post", kwargs={"slug": post.slug})
+    rendered = client.get(post_path).content.decode()
+    for anchor in re.findall(r"\]\(#([a-z-]+)\)", post.content):
+        assert f'id="{anchor}"' in rendered
+    # A browser would hide a tag that is not escaped, which is what the guide is about.
+    assert not re.search(r"</?cite\b", post.html)
+    assert "data-citation-checker" in rendered
+    for slug in ("ai-citation-markers", "claude-fact-check-skill"):
+        assert f"]({post_path})" in get_blog_post(slug).content
+    assert post_path in client.get("/llms.txt").content.decode()
+
+
+@pytest.mark.parametrize(
+    ("draft", "clean"),
+    [
+        ('<cite index="10-1">Rose.</cite> End.', "Rose. [NEEDS SOURCE] End."),
+        ('<cite name="4" index="4-1,5-2:3">Two\nlines</cite>.', "Two\nlines [NEEDS SOURCE]."),
+        (r'"<cite index=\"3-16\">Rose.</cite>"', '"Rose. [NEEDS SOURCE]"'),
+        ("He wrote <cite>A Book</cite>.", "He wrote <cite>A Book</cite>."),
+        ('<cite data-index="3">A Book</cite>', '<cite data-index="3">A Book</cite>'),
+        ('<CITE INDEX="1-1">Rose.</CITE>', "Rose. [NEEDS SOURCE]"),
+    ],
+)
+def test_published_claude_cite_commands(tmp_path, draft, clean):
+    """Run the exact commands printed in the guide."""
+    commands = re.findall(r"```bash\n(.*?)\n```", _claude_cite_guide(), re.S)
+    count, folder, remove, gate = commands
+    (tmp_path / "draft.md").write_text(draft, encoding="utf-8")
+
+    def run(command):
+        return subprocess.run(
+            ["bash", "-c", command], cwd=tmp_path, capture_output=True, text=True, check=False
+        )
+
+    tagged = draft != clean
+    found = run(count.replace("curl -s https://example.com/your-page", "cat draft.md"))
+    assert found.stdout.strip() == str(int(tagged))
+    assert ("draft.md:1:" in run(folder).stdout) is tagged
+    assert ("go on" in run(f"{gate}\necho go on").stdout) is not tagged
+    assert "go on" not in run(f"{gate}\necho go on".replace("draft.md", "missing.md")).stdout
+    assert run(remove).returncode == 0
+    assert (tmp_path / "draft.clean.md").read_text(encoding="utf-8") == clean
+    assert (tmp_path / "draft.md").read_text(encoding="utf-8") == draft
+
+
+def test_published_claude_cite_function():
+    source = re.search(r"```python\n(.*?)\n```", _claude_cite_guide(), re.S).group(1)
+    published = {}
+    exec(source, published)  # noqa: S102
+
+    def result(name):
+        return {
+            "type": "web_search_result",
+            "title": f"Page [{name}]",
+            "url": f"https://e.org/{name}_(x)",
+        }
+
+    def search(content):
+        return {"type": "web_search_tool_result", "tool_use_id": "s", "content": content}
+
+    messages = [
+        {"role": "user", "content": "How many visitors?"},
+        {"role": "assistant", "content": [search([result("a"), result("b")])]},
+        {"role": "user", "content": [{"type": "text", "text": "And now?"}]},
+        {
+            "role": "assistant",
+            "content": [
+                search({"type": "web_search_tool_result_error", "error_code": "unavailable"}),
+                search([result("c")]),
+            ],
+        },
+    ]
+    results = published["search_results"](messages)
+    assert [page["url"][-5] for page in results] == ["a", "b", "c"]
+
+    link = published["link_cites"]
+    page_c = "[Page c](<https://e.org/c_(x)>)"
+    page_a = "[Page a](<https://e.org/a_(x)>)"
+    assert link('<cite index="3-1">Rose</cite>.', results) == f"Rose ({page_c})."
+    assert link('<cite index="3-1,3-2,1-4:6">Rose</cite>', results) == f"Rose ({page_c}, {page_a})"
+    for unknown in ("0-1", "4-1", "x"):
+        assert link(f'<cite index="{unknown}">Rose</cite>', results) == "Rose (NEEDS SOURCE)"
+    assert link("<cite>A Book</cite>", results) == "<cite>A Book</cite>"
+    # An unclosed tag must not take the words or the closing tag of the next one.
+    unclosed = '<cite index="1-1">Rose. '
+    assert link(f"{unclosed}<cite>A Book</cite>", results) == f"{unclosed}<cite>A Book</cite>"
+    assert link(f'{unclosed}<cite index="3-1">Fell</cite>', results) == f"{unclosed}Fell ({page_c})"

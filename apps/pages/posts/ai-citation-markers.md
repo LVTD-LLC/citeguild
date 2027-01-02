@@ -2,7 +2,7 @@
 title: "oaicite, turn0search0, chatgpt-content-reference, [cite_start]: What AI Citation Codes Mean"
 description: "What codes like chatgpt-content-reference, oaicite and turn0search0 mean, which still hold a link, and how to get the source back before you publish."
 published_at: "2026-12-24"
-updated_at: "2027-01-01"
+updated_at: "2027-01-02"
 author: "CiteGuild"
 keywords: ["chatgpt-content-reference", "chatgpt://url-citation", "oaicite meaning", "contentReference oaicite", "turn0search0", "cite_start gemini", "utm_source=chatgpt.com", "codex-file-citation"]
 topics: ["AI writing agents", "citation verification", "editorial workflows"]
@@ -36,7 +36,7 @@ faqs:
     answer: "Yes. The link works without it. The parameter is a tracking label, so leaving it in tells the linked site that your readers came from ChatGPT."
 ---
 
-*The code formats were checked on December 24, 2026, against the vendor documentation, source code and public reports linked below. The newer ChatGPT codes were added on December 29, 2026. Gemini's temporary links were added on December 31, 2026, and the bracketed Codex form and Grok's render tags on January 1, 2027. We did not reproduce each leak in each product.*
+*The code formats were checked on December 24, 2026, against the vendor documentation, source code and public reports linked below. The newer ChatGPT codes were added on December 29, 2026. Gemini's temporary links were added on December 31, 2026, and the bracketed Codex form and Grok's render tags on January 1, 2027. Claude's row was corrected on January 2, 2027. We did not reproduce each leak in each product.*
 
 You paste an AI answer into a draft and find `:chatgpt-content-reference{index="0"}` at the end of a sentence. Or `:contentReference[oaicite:0]{index=0}`, `citeturn0search0` or `[cite_start]`. Each one is a citation that was meant to appear as a link and did not.
 
@@ -67,7 +67,7 @@ The last column matters most. It tells you whether you can still get to the sour
 | `<grok:render card_id="…" type="render_inline_citation">` | Grok | Reported to be a position in that answer's search results, in `citation_id`. No link. [More below](#grok-render). |
 | `<grok-card data-id="…">`, `grok_render_citation_card_json` | Grok | An internal card ID. No link. |
 | `[web:1]`, `[attached_file:1]` | Reported from Perplexity | A source number from that answer. No link. |
-| `<cite index="1-1">…</cite>` | Claude's API | Which words had a source, but not the page. |
+| `<cite index="1-1">…</cite>` | Claude | Which words had a source, and its number in that conversation's search results. No link. [How to read and remove it](/blog/claude-cite-index). |
 | `utm_source=chatgpt.com` or `utm_source=openai` in a link | ChatGPT | **The full link**, plus a tracking label. |
 
 Most of the older ChatGPT, Gemini, Grok and Perplexity shapes come from Wikipedia's [list of AI markup errors](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing/Markup), where editors collect real examples from articles and drafts. The tracking labels are on its [main page about signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). We found no official explanation of the `oaicite` number. Three codes have a first-party source:
@@ -134,7 +134,7 @@ The model writes a short code, and the app is supposed to swap it for a link bef
 
 - **Copy and paste.** The app shows a neat source button, but the copied text carries the code. Wikipedia's editors describe this for `turn0search0`. OpenAI's format wraps it in invisible characters, which is why it can look like one run-together word.
 - **Structured or raw output.** If you ask for JSON or a file, the answer may skip the step that draws links. One ChatGPT user [reported `oaicite` codes](https://community.openai.com/t/contentreference-oaicite-0-index-0-bug/1084445) in web search answers returned as JSON.
-- **An API that did not convert it.** Developers have reported raw `filecite` codes [from OpenAI's file search](https://community.openai.com/t/unexpected-citation-markers-appearing-in-text-output-when-using-file-search/1362380) and raw `<cite index>` tags [from Claude's API](https://github.com/anthropics/anthropic-sdk-typescript/issues/1119).
+- **An API that did not convert it.** Developers have reported raw `filecite` codes [from OpenAI's file search](https://community.openai.com/t/unexpected-citation-markers-appearing-in-text-output-when-using-file-search/1362380) and raw `<cite index>` tags [from Claude's API](https://github.com/anthropics/anthropic-sdk-typescript/issues/1119). Claude also leaves these tags in files it writes, where a browser hides them. We have [a guide to those](/blog/claude-cite-index).
 
 <h2 id="get-the-source-back">Get the source back</h2>
 
@@ -167,7 +167,7 @@ Turn those into ordinary links while you still have the response. After that, on
 Asking for "full links in Markdown, no citation codes" can help, but it is only a request. Add a check that looks at the finished text. This one works with GNU grep and prints each line that holds a code from the table, except the `Wikipedia+1` labels, which look too much like normal writing:
 
 ```bash
-grep -nE 'chatgpt-content-reference|chatgpt://(url-citation|generic-entity|product-details?)\?|contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|【F:[^】]+†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|<grok:render|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<cite index=|vertexaisearch\.cloud\.google\.com.{1,3}grounding-api-redirect|utm_source=(chatgpt\.com|openai)' draft.md
+grep -nE 'chatgpt-content-reference|chatgpt://(url-citation|generic-entity|product-details?)\?|contentReference\[oaicite|oai_citation:|turn[0-9]+[a-z]+[0-9]+|attributableIndex|【[0-9]+(:[0-9]+)?†|【F:[^】]+†|codex-file-citation|\[cite(_start|_end|:)|\((start|end)_span\)|<grok:render|grok-card|grok_render_citation|\[(web|attached_file):[0-9]+\]|<([a-z]+:)?cite( [^>]*)? index=|vertexaisearch\.cloud\.google\.com.{1,3}grounding-api-redirect|utm_source=(chatgpt\.com|openai)' draft.md
 ```
 
 `grep` exits with status `0` when it finds a code, `1` when it finds none, and `2` when it cannot read the file. In a publishing script, continue only on `1`. Put these lines right after the command:
