@@ -334,6 +334,20 @@ test("a marker that is already a link keeps its link", () => {
   assert.deepEqual(statuses("See [web:1](https://a.com/x)."), []);
 });
 
+test("finds every form of Claude's tag and leaves a real cite element alone", () => {
+  for (const tag of [
+    '<cite index="10-1,12-3:4">',
+    '<cite index=\\"10-1\\">',
+    "<cite index=”10-1”>",
+    '<cite name="40" index="40-1">',
+  ]) {
+    assert.equal(repairDraft(`${tag}Rose.</cite> End.`), "Rose. [NEEDS SOURCE] End.", tag);
+  }
+  assert.equal(repairDraft('Rose <cite index="106-1"/> fast.'), "Rose [NEEDS SOURCE] fast.");
+  assert.equal(repairDraft('<cite index="1-1">Rose <cite index="2-1">fast</cite>', { flag: false }), "Rose fast");
+  assert.deepEqual(findCitationMarkers("He wrote <cite>A Book</cite> and <cite class='x'>B</cite>."), []);
+});
+
 test("a cited passage may contain other tags", () => {
   assert.equal(
     repairDraft('<cite index="1-1">Rose <b>fast</b> now.</cite>'),

@@ -21,6 +21,8 @@ const URL_PART =
   "(?:[^\\s()<>\"`\\[【\\uE000-\\uF8FF]|\\[(?!cite|oai|web:|attached_file|span_)|\\([^\\s()]{0,500}\\))";
 const APP_LINK =
   "chatgpt://(?:url-citation|generic-entity|product-details?)\\?[a-z-]*number=\\d+(?:&[a-z-]+=[A-Za-z0-9_-]*)*";
+// Quotes may be curly after a paste, or escaped when the answer was saved as JSON.
+const CLAUDE_TAG = "<(?:[a-z]+:)?cite\\s(?:[^<>\\n]{0,200}\\s)?index=[^<>\\n]{1,400}>";
 const TRACKING = "utm_source=(?:chatgpt\\.com|openai(?:\\.com)?)";
 
 // Removes only the tracking label. The rest of the address stays byte for byte,
@@ -243,7 +245,14 @@ const RULES = [
   {
     name: "<cite index>",
     tool: "Claude",
-    pattern: /<cite index=["'][^"'\n]*["']>((?:(?!<\/?cite\b)[\s\S])*)<\/cite>/dg,
+    pattern: new RegExp(`${CLAUDE_TAG}((?:(?!</?(?:[a-z]+:)?cite\\b)[\\s\\S])*)</(?:[a-z]+:)?cite>`, "dg"),
+    read: lost,
+  },
+  {
+    // A tag that is never closed, or that holds another one.
+    name: "<cite index>",
+    tool: "Claude",
+    pattern: new RegExp(CLAUDE_TAG, "g"),
     read: lost,
   },
   {

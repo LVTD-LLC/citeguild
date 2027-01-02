@@ -6,7 +6,7 @@ updated_at: "2026-12-31"
 author: "CiteGuild"
 keywords: ["claude skill fact checker", "claude fact check skill", "claude skill citation checker", "fact check a blog post with Claude", "claude skill for blog writing"]
 topics: ["AI writing agents", "citation verification", "Claude Code"]
-related: [stop-ai-inventing-citations, claude-code-blog-sources, ai-citation-markers]
+related: [stop-ai-inventing-citations, claude-code-blog-sources, claude-cite-index]
 howto_steps:
   - name: "Install the skill"
     text: "Download the zip file and unpack it into ~/.claude/skills, or into .claude/skills in one project."
@@ -127,7 +127,7 @@ Use the skill when the sources are long, when you publish often, or when someone
 - **A source that is wrong.** The skill compares your draft with its sources. It does not check the sources. Our guide to [finding sources for AI writing](/blog/find-sources-ai-writing#trace-original-evidence) covers how to trace a claim to its original evidence.
 - **Claims with no link.** It lists them for you. If you need a source for a claim about hands-on experience, [CiteGuild's Claude Code plugin](/blog/claude-code-blog-sources) searches articles that members have published. It is a separate, optional step, and the skill works without an account.
 - **Pages it cannot read.** Some sites refuse scripts, some sources are PDFs or plain text files, and some pages need JavaScript. These are reported as not read. Open them yourself. A link that now leads to a login or home page is saved like any other page, so a claim that is "not on the page" can also mean that the link moved.
-- **Links that are not links.** An address written as plain text is skipped, and so are codes such as `oaicite` or `turn0search0` that ChatGPT can leave in copied text. [Find those first](/blog/ai-citation-markers).
+- **Links that are not links.** An address written as plain text is skipped, and so are codes such as `oaicite` or `turn0search0` that ChatGPT can leave in copied text. [Find those first](/blog/ai-citation-markers). Claude can leave [its own `cite index` tags](/blog/claude-cite-index) in a file it writes.
 - **A page that changes later.** The check is about today's page. [Archive the sources](/blog/archive-cited-sources) that matter.
 
 The verdict in step 3 is still a model's judgment. The script proves that the words are on the page. It cannot prove that the passage supports the claim. Read the passages for the claims you would least like to get wrong.
